@@ -47,5 +47,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      # GitHub đôi khi chưa thấy gói vừa tải lên ("No artifacts named github-pages"): chờ rồi mới đăng, hụt thì thử lại
+      - run: sleep 20
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
