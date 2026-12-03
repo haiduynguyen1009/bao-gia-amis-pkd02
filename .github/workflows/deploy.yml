@@ -30,7 +30,8 @@ jobs:
             grep -q "</html>" "$f" || { echo "$f bị cắt cụt"; exit 1; }
           done
           # Chặn lỡ đẩy khóa bí mật lên trang công khai
-          if grep -rIlE "(sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----)" --exclude-dir=.git .; then
+          # Chỉ bắt chuỗi đứng riêng, bỏ qua chuỗi trùng ngẫu nhiên trong dữ liệu font base64
+          if grep -rIlE "(^|[^A-Za-z0-9+/_-])(sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{36}|gho_[A-Za-z0-9]{36})([^A-Za-z0-9+/=_-]|$)|-----BEGIN [A-Z ]*PRIVATE KEY-----" --exclude-dir=.git .; then
             echo "Phát hiện chuỗi giống khóa bí mật, dừng deploy"; exit 1
           fi
 
