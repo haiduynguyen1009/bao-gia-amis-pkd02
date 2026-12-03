@@ -183,23 +183,65 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       }
       const h = hs.reduce((a, b) => a + b, 0);
       const model = { type: 'table', cols: cols.slice(), rows: rows.map(r => r.min || 0), cells: cells.map(c => ({ r: c.r, c: c.c, rs: c.rs || 1, cs: c.cs || 1, paras: c.paras, fill: c.fill, valign: c.valign })) };
-      return {
-        h, model, draw(page, y0) {
-          const ys = [y0]; hs.forEach(v => ys.push(ys[ys.length - 1] + v));
-          for (const cl of cells) {
-            const x0 = cols[cl.c], x1 = cols[cl.c + (cl.cs || 1)], ya = ys[cl.r], yb = ys[cl.r + (cl.rs || 1)];
-            if (cl.fill) page.drawRectangle({ x: x0, y: H - yb, width: x1 - x0, height: yb - ya, color: hex(P, cl.fill) });
-            const ch = cl.need - 2 * PADY; const top = cl.valign === 'top' ? ya + PADY : ya + (yb - ya - ch) / 2;
-            drawParas(page, cl.laid, x0 + PADX, top, x1 - x0 - 2 * PADX);
-            if (TM.grid === 'full') page.drawRectangle({ x: x0, y: H - yb, width: x1 - x0, height: yb - ya, borderColor: hex(P, TM.border), borderWidth: TM.bw });
-            else {
-              const ln = (yy, c, t) => page.drawLine({ start: { x: x0, y: H - yy }, end: { x: x1, y: H - yy }, thickness: t, color: hex(P, c) });
-              ln(ya, TM.border, TM.bw); ln(yb, TM.border, TM.bw);
-              if (cl.head && TM.thRule) ln(yb, TM.thRule, 1.2);
-            }
-          }
+      // ---- cắt bảng qua trang: chỉ cắt ở ranh giới hàng không bị ô gộp nào vắt qua
+      //      (trừ ô mô tả bên trái 'flow' chảy tiếp và ô ưu đãi chung 'repeat' lặp lại); dòng tiêu đề lặp ở trang sau
+      const nR = hs.length, Y0 = [0]; hs.forEach(v => Y0.push(Y0[Y0.length - 1] + v));
+      const RH = (a, b) => Y0[b] - Y0[a];
+      const HR = cells.some(c => c.head) ? 1 : 0;
+      const brk = []; for (let b = HR + 1; b < nR; b++) if (cells.every(c => c.split || !(c.r < b && c.r + (c.rs || 1) > b))) brk.push(b);
+      for (const cl of cells) if (cl.split === 'flow') { cl.fl = []; for (const lp of cl.laid) { if (lp.kv) cl.fl.push({ lp, h: lp.h, kv: true }); else lp.lines.forEach(ln => cl.fl.push({ lp, ln, h: lp.lh })); } }
+      const sliceLaid = items => { const out = []; for (const it of items) { if (it.kv) { out.push(it.lp); continue; } const last = out[out.length - 1]; if (last && last._src === it.lp) { last.lines.push(it.ln); last.h += it.lp.lh; } else out.push({ p: it.lp.p, lines: [it.ln], lh: it.lp.lh, h: it.lp.lh, _src: it.lp }); } return out; };
+      function drawCell(page, cl, x0, x1, ya, yb, laid, need, valign) {
+        if (cl.fill) page.drawRectangle({ x: x0, y: H - yb, width: x1 - x0, height: yb - ya, color: hex(P, cl.fill) });
+        const ch = need - 2 * PADY; const top = valign === 'top' ? ya + PADY : ya + (yb - ya - ch) / 2;
+        drawParas(page, laid, x0 + PADX, top, x1 - x0 - 2 * PADX);
+        if (TM.grid === 'full') page.drawRectangle({ x: x0, y: H - yb, width: x1 - x0, height: yb - ya, borderColor: hex(P, TM.border), borderWidth: TM.bw });
+        else {
+          const ln = (yy, c, t) => page.drawLine({ start: { x: x0, y: H - yy }, end: { x: x1, y: H - yy }, thickness: t, color: hex(P, c) });
+          ln(ya, TM.border, TM.bw); ln(yb, TM.border, TM.bw);
+          if (cl.head && TM.thRule) ln(yb, TM.thRule, 1.2);
         }
-      };
+      }
+      function part(r0, r1, flowStart) {
+        const idx = []; for (let k = 0; k < HR; k++) idx.push(k); for (let k = r0; k < r1; k++) idx.push(k);
+        const whole = r0 === HR && r1 === nR;
+        const flow = new Map(); let extra = 0;
+        if (!whole) for (const cl of cells) if (cl.split === 'flow') {
+          const a = Math.max(cl.r, r0), b = Math.min(cl.r + (cl.rs || 1), r1); if (a >= b) continue;
+          let cap = RH(a, b) - 2 * PADY, i = flowStart.get(cl) || 0; const items = []; const last = cl.r + (cl.rs || 1) <= r1;
+          while (i < cl.fl.length && (last || cap - cl.fl[i].h >= -0.01)) { cap -= cl.fl[i].h; items.push(cl.fl[i]); i++; }
+          if (last && cap < 0) extra = Math.max(extra, -cap);
+          flow.set(cl, { items, next: i });
+        }
+        const loc = idx.map(k => hs[k]); if (extra) loc[loc.length - 1] += extra;
+        const ph = loc.reduce((x, v) => x + v, 0);
+        const own = brk.filter(b => b > r0 && b < r1);
+        const pt = {
+          h: ph, model, minH: own.length ? RH(0, HR) + RH(r0, own[0]) : ph,
+          draw(page, y0) {
+            const ys = new Map(); let yy = y0; idx.forEach((k, i) => { ys.set(k, yy); yy += loc[i]; }); const yEnd = yy;
+            const yA = a => a < HR ? ys.get(a) : ys.get(Math.max(a, r0));
+            const yB = b => b < HR ? ys.get(b) : b === HR ? (ys.has(r0) && r0 < r1 ? ys.get(r0) : yEnd) : b >= r1 ? yEnd : ys.get(b);
+            for (const cl of cells) {
+              let a = cl.r, b = cl.r + (cl.rs || 1);
+              if (cl.r >= HR) { a = Math.max(a, r0); b = Math.min(b, r1); if (a >= b) continue; }
+              const x0 = cols[cl.c], x1 = cols[cl.c + (cl.cs || 1)], f = flow.get(cl);
+              if (f) drawCell(page, cl, x0, x1, yA(a), yB(b), sliceLaid(f.items), 0, 'top');
+              else drawCell(page, cl, x0, x1, yA(a), yB(b), cl.laid, cl.need, cl.valign);
+            }
+          },
+          split(avail) {
+            const ok = own.filter(b => RH(0, HR) + RH(r0, b) <= avail); if (!ok.length) return null;
+            const b = ok[ok.length - 1]; const p1 = part(r0, b, flowStart); const fs = new Map(flowStart);
+            for (const [cl, f] of p1._flow) fs.set(cl, f.next);
+            return [p1, part(b, r1, fs)];
+          },
+          _flow: flow
+        };
+        if (!own.length) delete pt.split;
+        return pt;
+      }
+      return part(HR, nR, new Map());
     }
     const T = (s, size, align, base) => String(s).split('\n').map(x => para(x, size, align, base));
     const headRow = labels => labels.map((s, c) => ({ r: 0, c, head: true, paras: T(s, 9.8, c === 0 ? 'left' : 'center', { b: true, c: TM.thText || undefined }), fill: TM.thFill || undefined }));
@@ -302,7 +344,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
           { r: r + 1, c: 2, cs: 2, paras: [para(ts.pmLabelBold ? '[B|Chi phí trung bình/tháng]' : 'Chi phí trung bình/tháng', 9.3, 'center')] },
           { r: r + 1, c: 4, paras: [para((ts.pmBold ? '[B#1c4587|' : '[#1c4587|') + d.pm + ']', 9.3, 'center')] });
       });
-      cells.push({ r: 1, c: 0, rs: 2 * terms.length, paras: pk.desc.map(s => para(s, 8.8)) });
+      cells.push({ r: 1, c: 0, rs: 2 * terms.length, split: 'flow', paras: pk.desc.map(s => para(s, 8.8)) });
       secs.push(table(COLS, rows, cells)); no++;
     }
     for (const key of ['meinvoice', 'mtt', 'inbot', 'bankhub', 'bhxh', 'tncn', 'cks']) {
@@ -326,11 +368,11 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
           { r, c: 4, paras: [para('[B' + TM.totalText + '|' + total + ']', 9.3, 'center')], fill: TM.totalFill || undefined });
         if (it.disc) cells.push({ r, c: 3, paras: [para(it.disc, 9.3, 'center')] });
       });
-      if (ad.sharedFmt && !ad.mtt && !b1g1) cells.push({ r: 1, c: 3, rs: items.length, paras: [para(ad.sharedFmt(fmtPct(pct)), 9.3, 'center', { c: ad.sharedColor })] });
-      cells.push({ r: 1, c: 0, rs: items.length, paras: [...ad.desc, ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
+      if (ad.sharedFmt && !ad.mtt && !b1g1) cells.push({ r: 1, c: 3, rs: items.length, split: 'repeat', paras: [para(ad.sharedFmt(fmtPct(pct)), 9.3, 'center', { c: ad.sharedColor })] });
+      cells.push({ r: 1, c: 0, rs: items.length, split: 'flow', paras: [...ad.desc, ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
       secs.push(table(COLS, rows, cells)); no++;
     }
-    if (secs.length) { blocks.push({ keep: true, ...band('A. BÁO GIÁ PHẦN MỀM MISA') }); secs.forEach((s, k) => blocks.push(TM === QUOTE_THEMES.goc || k === secs.length - 1 ? s : Object.assign({}, s, { h: s.h + 8 }))); }
+    if (secs.length) { blocks.push({ keep: true, ...band('A. BÁO GIÁ PHẦN MỀM MISA') }); secs.forEach((s, k) => { if (TM !== QUOTE_THEMES.goc) s.gapAfter = 8; blocks.push(s); }); }
 
     // B, C, D
     const box = (paras) => table([L, R], [{ min: 10 }], [{ r: 0, c: 0, paras, valign: 'top' }]);
@@ -355,11 +397,18 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       y = PTOP;
     };
     newPage();
+    const MINLEFT = 90; // còn ít hơn ngần này thì sang trang mới, không cắt bảng
+    const firstH = bk => bk.split ? bk.minH : bk.h;
     for (let i = 0; i < blocks.length; i++) {
-      let need = blocks[i].h; let j = i;
-      while (blocks[j].keep && j + 1 < blocks.length) { j++; need += blocks[j].h; if (!blocks[j].keep) break; }
+      let blk = blocks[i], need = firstH(blk), j = i;
+      while (blocks[j].keep && j + 1 < blocks.length) { j++; need += firstH(blocks[j]); if (!blocks[j].keep) break; }
       if (y + need > PBOT && y > PTOP + 1) newPage();
-      blocks[i].draw(page, y); y += blocks[i].h;
+      while (y + blk.h > PBOT && blk.split) {
+        const parts = PBOT - y >= MINLEFT ? blk.split(PBOT - y) : null;
+        if (!parts) { if (y > PTOP + 1) { newPage(); continue; } break; }
+        parts[0].draw(page, y); newPage(); blk = parts[1];
+      }
+      blk.draw(page, y); y += blk.h + (blocks[i].gapAfter || 0);
     }
     if (TM.footer) { const ps = doc.getPages(); ps.forEach((pg, k) => {
       pg.drawLine({ start: { x: L, y: H - 815 }, end: { x: R, y: H - 815 }, thickness: 0.5, color: hex(P, '#d0d5dd') });
