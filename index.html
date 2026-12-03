@@ -7,7 +7,7 @@
 <meta name="description" content="Tạo báo giá và hợp đồng AMIS cho PKD02">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#effbfc; --card:#ffffff; --ink:#063f4a; --mute:#4b7c85; --line:#c6eef2;
@@ -21,7 +21,7 @@
   --bg:#042b33; --card:#08404b; --ink:#e3fbfd; --mute:#9fd3da; --line:#16606d;
   --aqua-soft:#0a4c58; --green-soft:#0d4a37; color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito",system-ui,-apple-system,sans-serif}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 "Times New Roman",Tinos,Times,serif}
 header{color:#fff;padding:clamp(32px,6vw,64px) max(5vw,16px) clamp(64px,8vw,96px);background:linear-gradient(135deg,#0aa9bd 0%,#12c2d6 45%,#5fe0ec 100%)}
 header h1{margin:0;font-weight:800;font-size:clamp(30px,5vw,48px);line-height:1.1;text-wrap:balance}
 header p{margin:10px 0 0;font-weight:600;max-width:60ch;color:#effeff}
@@ -41,6 +41,13 @@ a.tool p{margin:0;color:var(--mute)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hd .go{color:#5fd3a2}}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 32px}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#12c2d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PKD02">
 </head>
 <body>
 <header>
@@ -62,5 +69,6 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 32px}
   </a>
 </main>
 <footer>PKD02 · MISA</footer>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));</script>
 </body>
 </html>

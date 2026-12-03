@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tạo hợp đồng cung cấp phần mềm – PKD02</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f2faf6; --card:#ffffff; --ink:#10302a; --muted:#5a786e; --line:#d3eadf;
@@ -13,7 +13,7 @@
   --ok:#1f8a4c; --warn:#b26a00; --warn-soft:#fff1d6; --err:#c0392b; --err-soft:#fdecea;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);font-size:14px;line-height:1.45;
+body{margin:0;font-family:"Times New Roman",Tinos,Times,serif;color:var(--ink);font-size:14px;line-height:1.45;
   background:
     radial-gradient(circle at 12px 12px, rgba(15,138,95,.10) 2.5px, transparent 3px) 0 0/48px 48px,
     radial-gradient(circle at 36px 36px, rgba(245,179,1,.14) 2.5px, transparent 3px) 0 0/48px 48px,
@@ -25,7 +25,7 @@ header::before{content:"";position:absolute;inset:0;background:
 header > *{position:relative}
 .logo{font-size:36px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));animation:spin 9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-header h1{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:24px;margin:0;font-weight:800;letter-spacing:.2px;
+header h1{font-family:"Times New Roman",Tinos,Times,serif;font-size:24px;margin:0;font-weight:800;letter-spacing:.2px;
   background:linear-gradient(180deg,#fff6c9,#ffd65a 60%,#f5b301);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 2px 0 rgba(0,0,0,.08)}
 header .sub{opacity:.92;font-size:12.5px;margin-top:2px}
 header .sub b{color:var(--gold2)}
@@ -37,7 +37,7 @@ nav button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:
 .streak b{font-size:16px;color:var(--gold2)}
 main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 0 rgba(10,92,65,.05),0 10px 26px -18px rgba(10,92,65,.35);position:relative}
-.card h2{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:19px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:10px;color:var(--brand2)}
+.card h2{font-family:"Times New Roman",Tinos,Times,serif;font-size:19px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:10px;color:var(--brand2)}
 .card h2 .n{background:radial-gradient(circle at 35% 30%,#fff3b0,var(--gold) 55%,var(--gold-deep));color:#4a3000;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px;font-weight:800;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 2px 4px rgba(178,122,0,.35);border:1.5px solid #e2a100}
 .grid{display:grid;gap:10px 14px;grid-template-columns:repeat(12,1fr)}
 .f{display:flex;flex-direction:column;gap:4px}
@@ -69,7 +69,7 @@ td input{padding:6px 7px}
 .row-warn td{background:var(--warn-soft)}
 .totals{display:grid;grid-template-columns:1fr auto;gap:6px 24px;max-width:480px;margin-left:auto;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,#effbf5,#fff7d9);border:1px dashed #9fd8bf;border-radius:14px;padding:14px 18px}
 .totals .k{color:var(--muted)}.totals .v{text-align:right;font-weight:600}
-.totals .big{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:26px;font-weight:800;color:var(--brand);line-height:1.1}
+.totals .big{font-family:"Times New Roman",Tinos,Times,serif;font-size:26px;font-weight:800;color:var(--brand);line-height:1.1}
 .totals .big::before{content:"🍀 ";font-size:20px}
 .words{grid-column:1/-1;text-align:right;font-style:italic;color:var(--muted);font-size:12.5px}
 .msg{border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
@@ -77,7 +77,7 @@ td input{padding:6px 7px}
 .msg.err{background:var(--err-soft);color:var(--err)}
 .msg.ok{background:#e9f7ee;color:var(--ok)}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.pill{display:inline-block;font-size:11.5px;padding:3px 10px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-weight:600;font-family:"Be Vietnam Pro",sans-serif}
+.pill{display:inline-block;font-size:11.5px;padding:3px 10px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-weight:600;font-family:"Times New Roman",Tinos,Times,serif}
 .pill.grey{background:#e8f1ed;color:var(--muted)}
 .hidden{display:none!important}
 .sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 35%);padding:18px 0 4px;z-index:5}
@@ -203,8 +203,8 @@ body.m-sme .qp{display:none}
 #win .reels span.spin{filter:blur(1.2px)}
 #win .reels span.land{animation:land .35s ease-out}
 @keyframes land{0%{transform:translateY(-12px)}60%{transform:translateY(4px)}100%{transform:translateY(0)}}
-#win h3{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:30px;margin:8px 0 4px;font-weight:800;background:linear-gradient(180deg,#fff6c9,#ffd65a 60%,#f5b301);-webkit-background-clip:text;background-clip:text;color:transparent}
-#win .money{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:28px;font-weight:800;color:var(--gold2);margin:6px 0 2px}
+#win h3{font-family:"Times New Roman",Tinos,Times,serif;font-size:30px;margin:8px 0 4px;font-weight:800;background:linear-gradient(180deg,#fff6c9,#ffd65a 60%,#f5b301);-webkit-background-clip:text;background-clip:text;color:transparent}
+#win .money{font-family:"Times New Roman",Tinos,Times,serif;font-size:28px;font-weight:800;color:var(--gold2);margin:6px 0 2px}
 #win p{margin:4px 0;opacity:.95}
 #win .cust{font-size:13px;opacity:.85}
 #win .btn{margin-top:16px}
@@ -215,18 +215,18 @@ body.m-sme .qp{display:none}
   --brand:#0a8fa1; --brand2:#075e6e; --brand-soft:#dff8fb; --aqua:#12c2d6; --sky:#5fe0ec;
   --gold:#ff7a6b; --gold2:#ffb3a8; --gold-deep:#e0574a;
 }
-body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:
+body{font-family:"Times New Roman",Tinos,Times,serif;background:
   radial-gradient(circle at 8% 30%,#d4f6f9 0 140px,transparent 141px),
   radial-gradient(circle at 96% 70%,#d4f6f9 0 110px,transparent 111px),var(--bg)}
 header{background:linear-gradient(135deg,#0aa9bd 0%,#12c2d6 45%,#5fe0ec 100%);border-bottom:0}
 header::before{background:radial-gradient(circle at 90% -10%,rgba(255,255,255,.35),transparent 40%),radial-gradient(circle at 10% 140%,rgba(255,255,255,.25),transparent 45%)}
-header h1,#win h3{font-family:"Nunito",system-ui,sans-serif;background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff;text-shadow:0 2px 10px rgba(4,60,70,.25)}
+header h1,#win h3{font-family:"Times New Roman",Tinos,Times,serif;background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff;text-shadow:0 2px 10px rgba(4,60,70,.25)}
 header .sub b{color:#fff}
 nav button{border-color:rgba(255,255,255,.65);background:rgba(255,255,255,.14)}
 nav button.on{background:#fff;color:var(--brand2);border-color:#fff}
 .streak{background:rgba(4,60,70,.18);border-color:rgba(255,255,255,.6)}.streak b{color:#fff}
 .card{border-radius:20px;box-shadow:0 14px 40px -22px rgba(7,94,110,.45)}
-.card h2,.totals .big,#win .money{font-family:"Nunito",system-ui,sans-serif;font-weight:800}
+.card h2,.totals .big,#win .money{font-family:"Times New Roman",Tinos,Times,serif;font-weight:800}
 .card h2 .n{background:var(--aqua);color:#fff;border:0;box-shadow:none}
 input:focus,select:focus,textarea:focus{border-color:var(--aqua);box-shadow:0 0 0 3px rgba(18,194,214,.22)}
 th{color:var(--brand2);border-bottom:2px solid var(--sky);background:linear-gradient(180deg,transparent,rgba(95,224,236,.12))}
@@ -257,9 +257,23 @@ code{background:#e3f7f9}
 #win .reels span{border-color:#fff;background:linear-gradient(180deg,#fff,#e3f7f9 50%,#fff);box-shadow:inset 0 6px 10px rgba(0,0,0,.12),0 4px 0 #075e6e}
 #win .money{color:#fff}
 @keyframes flash{0%{background:#d4f6f9;border-color:var(--aqua)}100%{background:#fff}}
+.pkd-nav{position:sticky;top:0;z-index:60;display:flex;margin:0;width:auto;align-items:center;gap:4px;padding:6px max(12px,env(safe-area-inset-left,0px));background:#064e5c;font:15px/1.2 "Times New Roman",Tinos,Times,serif;overflow-x:auto;scrollbar-width:none}
+.pkd-nav::-webkit-scrollbar{display:none}
+.pkd-nav a{color:#bff4f8;text-decoration:none;padding:7px 12px;border-radius:999px;white-space:nowrap;font-weight:700}
+.pkd-nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.pkd-nav a[aria-current="page"]{background:#fff;color:#064e5c}
+.pkd-nav .home{margin-right:6px;color:#fff}
 </style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#12c2d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PKD02">
 </head>
 <body>
+<nav class="pkd-nav" aria-label="Công cụ PKD02"><a class="home" href="../">⌂ PKD02</a><a href="../bao-gia/">🧾 Báo giá</a><a href="../hop-dong/" aria-current="page">📝 Hợp đồng</a></nav>
 <header>
   <div class="logo" aria-hidden="true">🍀</div>
   <div>
@@ -1339,5 +1353,6 @@ $("qp").addEventListener("change", e=>{
   }).catch(()=>{});
 })();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
 </body>
 </html>

@@ -25,7 +25,7 @@ jobs:
 
       - name: Kiểm tra trước khi đăng
         run: |
-          for f in index.html bao-gia/index.html hop-dong/index.html chung/du-lieu-amis.js chung/tinh-gia-amis.js chung/chot-phuong-an.js; do
+          for f in index.html bao-gia/index.html hop-dong/index.html chung/du-lieu-amis.js chung/tinh-gia-amis.js chung/chot-phuong-an.js sw.js manifest.webmanifest icons/icon-192.png bao-gia/lib/pdf-lib.min.js bao-gia/assets/LiberationSerif-Regular.ttf; do
             test -s "$f" || { echo "Thiếu $f"; exit 1; }
             case "$f" in *.html) grep -q "</html>" "$f" || { echo "$f bị cắt cụt"; exit 1; };; esac
           done
@@ -38,7 +38,9 @@ jobs:
       - name: Gom file trang web
         run: |
           mkdir -p _site
-          cp -r index.html .nojekyll bao-gia hop-dong chung _site/
+          cp -r index.html .nojekyll sw.js manifest.webmanifest icons bao-gia hop-dong chung _site/
+          # Mỗi lần deploy đổi tên bộ nhớ đệm để máy nhân viên lấy bản mới
+          sed -i "s/__BUILD__/${GITHUB_SHA::8}/" _site/sw.js
           [ -f CNAME ] && cp CNAME _site/ || true
 
       - uses: actions/configure-pages@v5
