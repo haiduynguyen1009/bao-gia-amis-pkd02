@@ -7,6 +7,22 @@
 const W = 595.28, H = 841.89, L = 18, R = 577.3, BOTTOM = 812, TOP = 79.5;
 const COLS = [L, 249.4, 399.2, 453.8, 518.7, R];
 const GRAY = '#efefef', BAND = '#c9daf8', TITLE_BG = '#f3f3f3', YEL = '#fff2cc';
+// Kiểu trình bày PDF. 'goc' = mẫu MISA hiện hành. Các kiểu khác chỉ đổi màu, khung, đầu/cuối trang; số liệu giữ nguyên.
+// Kiểu đang dùng cho PDF (anh Hải duyệt Mẫu 1 ngày 03/12/2026). Muốn quay về mẫu cũ: đổi thành 'goc'.
+const QUOTE_THEME_MAC_DINH = 'chuan';
+const QUOTE_THEMES = {
+  goc: { label: 'Mẫu gốc', title: 'box', band: 'fill', bandFill: BAND, bandText: null, thFill: GRAY, thText: null, thRule: null,
+    grid: 'full', border: '#000000', bw: 0.5, totalFill: YEL, totalText: '#ff0000', ink: null, cmap: {}, headRule: null, footer: false, top: TOP, bottom: BOTTOM },
+  chuan: { label: 'Chuẩn mực MISA', title: 'left', band: 'fill', bandFill: '#142057', bandText: '#ffffff', thFill: '#eef3fe', thText: '#142057', thRule: null,
+    grid: 'full', border: '#c3cddf', bw: 0.6, totalFill: '#fff6db', totalText: '#d92d20', ink: '#181d27', cmap: { '#1c4587': '#245fdf', '#ff0000': '#d92d20' },
+    accent: '#245fdf', titleColor: '#142057', headRule: ['#245fdf'], footer: true, top: 92, bottom: 808 },
+  navy: { label: 'Navy nổi bật', title: 'banner', band: 'fill', bandFill: '#245fdf', bandText: '#ffffff', thFill: '#1b2559', thText: '#ffffff', thRule: null,
+    grid: 'rows', border: '#d5dcea', bw: 0.6, totalFill: '#eef3fe', totalText: '#1b4cc0', ink: '#181d27', cmap: { '#1c4587': '#245fdf', '#ff0000': '#e5402f' },
+    accent: '#245fdf', titleColor: '#ffffff', headRule: ['#00c2e0', '#245fdf'], footer: true, top: 92, bottom: 800 },
+  toigian: { label: 'Tối giản thanh lịch', title: 'minimal', band: 'rule', bandFill: null, bandText: '#142057', thFill: null, thText: '#535862', thRule: '#142057',
+    grid: 'rows', border: '#e4e7ec', bw: 0.6, totalFill: '#fbf7ee', totalText: '#b42318', ink: '#1f2430', cmap: { '#1c4587': '#1f4fb8', '#ff0000': '#b42318' },
+    accent: '#1f4fb8', titleColor: '#142057', headRule: ['#d0d5dd'], footer: true, top: 92, bottom: 800 }
+};
 
 function hex(PDFLib, h) { h = (h || '#000000').replace('#', ''); return PDFLib.rgb(parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255); }
 
@@ -89,6 +105,8 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       return out;
     }
     const P = PDFLib;
+    const TM = QUOTE_THEMES[o.theme] || QUOTE_THEMES[QUOTE_THEME_MAC_DINH], PTOP = TM.top, PBOT = TM.bottom;
+    const col = c => hex(P, c ? (TM.cmap[String(c).toLowerCase()] || c) : (TM.ink || '#000000'));
 
     // ---- chữ: tách dòng ----
     function wrap(runs, size, width) {
@@ -127,17 +145,17 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         const p = lp.p;
         if (lp.kv) {
           const yb = H - (y + p.size * 0.88);
-          page.drawText(p.k, { x: x + 34, y: yb, size: p.size, font: F.r });
+          page.drawText(p.k, { x: x + 34, y: yb, size: p.size, font: F.r, color: col(null) });
           let xx = x + 100;
-          for (const r of parseRuns(p.v)) { const f = fontOf(r); page.drawText(r.t, { x: xx, y: yb, size: p.size, font: f, color: hex(P, r.c) }); xx += f.widthOfTextAtSize(r.t, p.size); }
+          for (const r of parseRuns(p.v)) { const f = fontOf(r); page.drawText(r.t, { x: xx, y: yb, size: p.size, font: f, color: col(r.c) }); xx += f.widthOfTextAtSize(r.t, p.size); }
           y += lp.h; continue;
         }
         for (const ln of lp.lines) {
           let xx = (p.align === 'center' ? x + (width - ln.w) / 2 : p.align === 'right' ? x + width - ln.w : x) + (ln.ind || 0);
           const yb = H - (y + p.size * 0.88);
           for (const pc of ln.pieces) {
-            if (pc.t) page.drawText(pc.t, { x: xx, y: yb, size: p.size, font: fontOf(pc.r), color: hex(P, pc.r.c) });
-            if (pc.r.u) page.drawLine({ start: { x: xx, y: yb - 1 }, end: { x: xx + pc.w, y: yb - 1 }, thickness: 0.5, color: hex(P, pc.r.c) });
+            if (pc.t) page.drawText(pc.t, { x: xx, y: yb, size: p.size, font: fontOf(pc.r), color: col(pc.r.c) });
+            if (pc.r.u) page.drawLine({ start: { x: xx, y: yb - 1 }, end: { x: xx + pc.w, y: yb - 1 }, thickness: 0.5, color: col(pc.r.c) });
             xx += pc.w;
           }
           y += lp.lh;
@@ -148,7 +166,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
     // ---- bảng ----
     // cells: [{r,c,rs,cs,paras,fill,valign}], rows: [{min, flex}]
     function table(cols, rows, cells) {
-      for (const cl of cells) cl.paras = expand(cl.paras);
+      for (const cl of cells) { cl.paras = expand(cl.paras); if (cl.dark) cl.paras.forEach(p => { if (p.tr) p.s = p.s.split(TRC).join('#c9d8fb'); }); }
       const hs = rows.map(r => r.min || 0);
       for (const cl of cells) {
         const w = cols[cl.c + (cl.cs || 1)] - cols[cl.c] - 2 * PADX;
@@ -173,26 +191,44 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
             if (cl.fill) page.drawRectangle({ x: x0, y: H - yb, width: x1 - x0, height: yb - ya, color: hex(P, cl.fill) });
             const ch = cl.need - 2 * PADY; const top = cl.valign === 'top' ? ya + PADY : ya + (yb - ya - ch) / 2;
             drawParas(page, cl.laid, x0 + PADX, top, x1 - x0 - 2 * PADX);
-            page.drawRectangle({ x: x0, y: H - yb, width: x1 - x0, height: yb - ya, borderColor: P.rgb(0, 0, 0), borderWidth: 0.5 });
+            if (TM.grid === 'full') page.drawRectangle({ x: x0, y: H - yb, width: x1 - x0, height: yb - ya, borderColor: hex(P, TM.border), borderWidth: TM.bw });
+            else {
+              const ln = (yy, c, t) => page.drawLine({ start: { x: x0, y: H - yy }, end: { x: x1, y: H - yy }, thickness: t, color: hex(P, c) });
+              ln(ya, TM.border, TM.bw); ln(yb, TM.border, TM.bw);
+              if (cl.head && TM.thRule) ln(yb, TM.thRule, 1.2);
+            }
           }
         }
       };
     }
     const T = (s, size, align, base) => String(s).split('\n').map(x => para(x, size, align, base));
-    const headRow = labels => labels.map((s, c) => ({ r: 0, c, paras: T(s, 9.8, c === 0 ? 'left' : 'center', { b: true }), fill: GRAY }));
+    const headRow = labels => labels.map((s, c) => ({ r: 0, c, head: true, paras: T(s, 9.8, c === 0 ? 'left' : 'center', { b: true, c: TM.thText || undefined }), fill: TM.thFill || undefined }));
 
     // ---- các khối ----
     const blocks = [];
-    const band = (text, size) => table([L, R], [{ min: 18 }], [{ r: 0, c: 0, paras: [para(text, size || 10.6, 'left', { b: true })], fill: BAND }]);
+    const band = (text, size) => {
+      if (TM.band === 'rule') {
+        const m = /^([A-Z])\.\s*(.*)$/.exec(text); const lab = m ? m[1] : '', rest = m ? m[2] : text;
+        const sz = 11.2;
+        return { h: 30, model: { type: 'table', cols: [L, R], rows: [18], cells: [{ r: 0, c: 0, rs: 1, cs: 1, paras: [para(text, size || 10.6, 'left', { b: true })], fill: BAND }] }, draw(page, y) {
+          const yb = H - (y + 20);
+          if (lab) { page.drawRectangle({ x: L, y: yb - 4, width: 17, height: 17, color: hex(P, TM.accent) }); page.drawText(lab, { x: L + 8.5 - F.b.widthOfTextAtSize(lab, 10) / 2, y: yb + 0.6, size: 10, font: F.b, color: P.rgb(1, 1, 1) }); }
+          page.drawText(rest, { x: L + (lab ? 25 : 0), y: yb, size: sz, font: F.b, color: hex(P, TM.bandText) });
+          page.drawLine({ start: { x: L, y: H - (y + 27) }, end: { x: R, y: H - (y + 27) }, thickness: 1, color: hex(P, TM.bandText) });
+        } };
+      }
+      return table([L, R], [{ min: 18 }], [{ r: 0, c: 0, paras: [para(text, size || 10.6, 'left', { b: true, c: TM.bandText || undefined })], fill: TM.bandFill, dark: TM.bandText === '#ffffff' }]);
+    };
     const pk = D.PKG[o.pkg];
 
     // tiêu đề + kính gửi
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(o.deadline || ''); const dl = m ? m[3] + '/' + m[2] + '/' + m[1] : '';
     const TITLE = 'BÁO GIÁ BỘ GIẢI PHÁP TÀI CHÍNH KẾ TOÁN DOANH NGHIỆP', INTRO = 'Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá như sau:';
+    const nm = clean(o.name);
+    if (TM.title === 'box') {
     const head = [para('[B#1c4587|' + TITLE + ']', 15.2, 'center')];
     if (trl(TITLE)) head.push(para('[BI#1c4587|' + clean(trl(TITLE)) + ']', 10.5, 'center'));
     if (dl) { const d = 'Ưu đãi áp dụng đến hết ngày ' + dl; head.push(para('[BI#ff0000|' + d + (trl(d) ? ' / ' + clean(trl(d)) : '') + ']', 10.3, 'center')); }
-    const nm = clean(o.name);
     const body = [para('[B|Kính gửi' + (trl('Kính gửi') ? ' / ' + trl('Kính gửi') : '') + ': ' + nm + ']', 9.8), para(INTRO, 10.8)];
     if (trl(INTRO)) body.push(para('[I' + TRC + '|' + clean(trl(INTRO)) + ']', 9.8));
     const headL = layoutParas(head, R - L - 8), bodyL = layoutParas(body, R - L - 4);
@@ -204,6 +240,45 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         drawParas(page, bodyL, L + 1, y + TB + 4, R - L - 4);
       }
     });
+    } else {
+    const TC = TM.titleColor, onDark = TM.title === 'banner';
+    const head = [];
+    if (TM.title === 'minimal') head.push(para('[B' + TM.accent + '|MISA AMIS KẾ TOÁN  ·  GÓI ' + String(pk.label).toUpperCase() + ']', 8.6));
+    head.push(para('[B' + TC + '|' + TITLE + ']', TM.title === 'minimal' ? 16 : 16.5));
+    if (trl(TITLE)) head.push(para('[BI' + (onDark ? '#bcd3ff' : TM.accent) + '|' + clean(trl(TITLE)) + ']', 10.2));
+    const KG = 'Kính gửi' + (trl('Kính gửi') ? ' / ' + trl('Kính gửi') : '');
+    const body = [];
+    if (onDark) head.push(para('[#9cc2ff|' + KG + ':  ][B#ffffff|' + nm + ']', 11));
+    else body.push(para('[#535862|' + KG + ':  ][B' + TC + '|' + nm + ']', 11));
+    if (dl) { const d = 'Ưu đãi áp dụng đến hết ngày ' + dl; (onDark ? head : body).push(para('[BI' + (onDark ? '#ffd27a' : TM.cmap['#ff0000']) + '|' + d + (trl(d) ? ' / ' + clean(trl(d)) : '') + ']', 9.8)); }
+    body.push(para(INTRO, 10.4));
+    if (trl(INTRO)) body.push(para('[I' + TRC + '|' + clean(trl(INTRO)) + ']', 9.6));
+    const PADT = onDark ? 16 : 0, IW = R - L - (onDark ? 36 : 14);
+    const headL = layoutParas(head, IW), bodyL = layoutParas(body, IW);
+    const TB = sumH(headL) + (onDark ? 30 : 14), BH = sumH(bodyL) + (onDark ? 14 : 22);
+    blocks.push({
+      model: { type: 'title', head, body }, h: TB + BH + 6, draw(page, y) {
+        if (onDark) {
+          page.drawRectangle({ x: L, y: H - (y + TB), width: R - L, height: TB, color: hex(P, '#0b1033') });
+          for (let k = 0; k < 24; k++) page.drawRectangle({ x: R - 150 + k * 6.25, y: H - (y + TB) + 3, width: 6.25, height: TB - 3, color: hex(P, '#245fdf'), opacity: 0.02 + k * 0.022 });
+          page.drawRectangle({ x: L, y: H - (y + TB), width: (R - L) * 0.5, height: 3, color: hex(P, '#00c2e0') });
+          page.drawRectangle({ x: L + (R - L) * 0.5, y: H - (y + TB), width: (R - L) * 0.5, height: 3, color: hex(P, '#245fdf') });
+          drawParas(page, headL, L + 18, y + PADT, IW);
+          drawParas(page, bodyL, L + 2, y + TB + 8, R - L - 4);
+        } else if (TM.title === 'left') {
+          drawParas(page, headL, L, y + 2, IW);
+          page.drawRectangle({ x: L, y: H - (y + TB - 4), width: 46, height: 3, color: hex(P, TM.accent) });
+          page.drawRectangle({ x: L, y: H - (y + TB + BH), width: R - L, height: BH - 4, color: hex(P, '#f5f7fb') });
+          page.drawRectangle({ x: L, y: H - (y + TB + BH), width: 3, height: BH - 4, color: hex(P, TM.accent) });
+          drawParas(page, bodyL, L + 12, y + TB + 7, IW);
+        } else {
+          drawParas(page, headL, L, y + 2, IW);
+          drawParas(page, bodyL, L, y + TB + 2, IW);
+          page.drawLine({ start: { x: L, y: H - (y + TB + BH - 6) }, end: { x: R, y: H - (y + TB + BH - 6) }, thickness: 0.6, color: hex(P, '#d0d5dd') });
+        }
+      }
+    });
+    }
 
     const secs = [];
     let no = 1;
@@ -223,7 +298,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
           { r, c: 1, rs: 2, paras: d.lines.map(s => para(s, 9.3)), valign: 'middle' },
           { r, c: 2, paras: [para(d.price, 9.3, 'center')] },
           { r, c: 3, paras: [para('[#1c4587|' + d.disc + ']', 9.3, 'center')] },
-          { r, c: 4, paras: [para('[B#ff0000|' + d.total + ']', 9.3, 'center')], fill: YEL },
+          { r, c: 4, paras: [para('[B' + TM.totalText + '|' + d.total + ']', 9.3, 'center')], fill: TM.totalFill || undefined },
           { r: r + 1, c: 2, cs: 2, paras: [para(ts.pmLabelBold ? '[B|Chi phí trung bình/tháng]' : 'Chi phí trung bình/tháng', 9.3, 'center')] },
           { r: r + 1, c: 4, paras: [para((ts.pmBold ? '[B#1c4587|' : '[#1c4587|') + d.pm + ']', 9.3, 'center')] });
       });
@@ -248,19 +323,19 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         cells.push(
           { r, c: 1, paras: T(name, 9.3, 'center') },
           { r, c: 2, paras: [para(price, 9.3, 'center')] },
-          { r, c: 4, paras: [para('[B#ff0000|' + total + ']', 9.3, 'center')], fill: YEL });
+          { r, c: 4, paras: [para('[B' + TM.totalText + '|' + total + ']', 9.3, 'center')], fill: TM.totalFill || undefined });
         if (it.disc) cells.push({ r, c: 3, paras: [para(it.disc, 9.3, 'center')] });
       });
       if (ad.sharedFmt && !ad.mtt && !b1g1) cells.push({ r: 1, c: 3, rs: items.length, paras: [para(ad.sharedFmt(fmtPct(pct)), 9.3, 'center', { c: ad.sharedColor })] });
       cells.push({ r: 1, c: 0, rs: items.length, paras: [...ad.desc, ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
       secs.push(table(COLS, rows, cells)); no++;
     }
-    if (secs.length) { blocks.push({ keep: true, ...band('A. BÁO GIÁ PHẦN MỀM MISA') }); secs.forEach(s => blocks.push(s)); }
+    if (secs.length) { blocks.push({ keep: true, ...band('A. BÁO GIÁ PHẦN MỀM MISA') }); secs.forEach((s, k) => blocks.push(TM === QUOTE_THEMES.goc || k === secs.length - 1 ? s : Object.assign({}, s, { h: s.h + 8 }))); }
 
     // B, C, D
     const box = (paras) => table([L, R], [{ min: 10 }], [{ r: 0, c: 0, paras, valign: 'top' }]);
     blocks.push({ keep: true, ...band('B. THÔNG TIN CHI TIẾT') });
-    blocks.push({ keep: true, ...table([L, R], [{ min: 22 }], [{ r: 0, c: 0, paras: [para('1. Phần mềm MISA AMIS Kế toán - Gói ' + pad + ' người dùng', 9.8, 'center', { b: true })], fill: GRAY }]) });
+    blocks.push({ keep: true, ...table([L, R], [{ min: 22 }], [{ r: 0, c: 0, paras: [para('1. Phần mềm MISA AMIS Kế toán - Gói ' + pad + ' người dùng', 9.8, 'center', { b: true, c: TM.thText || undefined })], fill: TM.thFill || undefined }]) });
     blocks.push(box(pk.bRules.map(s => para(s, 8.4))));
     blocks.push({ keep: true, ...band('C. QUY ĐỊNH CHUNG') });
     blocks.push(box(pk.c.map(s => para(s, 8.8))));
@@ -276,27 +351,33 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       page = doc.addPage([W, H]);
       page.drawImage(logoM, { x: 21.0, y: H - 76.6, width: 53.2, height: 20.3 });
       page.drawImage(logoA, { x: 483.1, y: H - 76.6, width: 89.8, height: 20.3 });
-      y = TOP;
+      if (TM.headRule) { const n = TM.headRule.length, w = (R - L) / n; TM.headRule.forEach((c, k) => page.drawRectangle({ x: L + k * w, y: H - 83.5, width: w, height: n > 1 ? 2 : 0.9, color: hex(P, c) })); }
+      y = PTOP;
     };
     newPage();
     for (let i = 0; i < blocks.length; i++) {
       let need = blocks[i].h; let j = i;
       while (blocks[j].keep && j + 1 < blocks.length) { j++; need += blocks[j].h; if (!blocks[j].keep) break; }
-      if (y + need > BOTTOM && y > TOP + 1) newPage();
+      if (y + need > PBOT && y > PTOP + 1) newPage();
       blocks[i].draw(page, y); y += blocks[i].h;
     }
+    if (TM.footer) { const ps = doc.getPages(); ps.forEach((pg, k) => {
+      pg.drawLine({ start: { x: L, y: H - 815 }, end: { x: R, y: H - 815 }, thickness: 0.5, color: hex(P, '#d0d5dd') });
+      pg.drawText('Công ty Cổ phần MISA  ·  Báo giá MISA AMIS Kế toán', { x: L, y: H - 826, size: 7.6, font: F.r, color: hex(P, '#667085') });
+      const t = 'Trang ' + (k + 1) + '/' + ps.length; pg.drawText(t, { x: R - F.r.widthOfTextAtSize(t, 7.6), y: H - 826, size: 7.6, font: F.r, color: hex(P, '#667085') });
+    }); }
     doc.setTitle('Báo giá MISA - AMIS ' + pk.label + ' - ' + o.name);
     doc.setAuthor('MISA'); doc.setCreator('Tạo báo giá AMIS - PKD02');
     return await doc.save();
   })();
 }
-root.buildQuote = buildQuote;
+root.buildQuote = buildQuote; root.QUOTE_THEMES = QUOTE_THEMES;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Xuất báo giá ra Word (.docx) từ cùng mô hình dữ liệu của bản PDF – dùng thư viện docx */
 (function (root) {
 async function buildDocx(dx, A, D, o) {
-  const m = await root.buildQuote(root.PDFLib, root.fontkit, A, D, Object.assign({}, o, { output: 'model' }));
+  const m = await root.buildQuote(root.PDFLib, root.fontkit, A, D, Object.assign({}, o, { output: 'model', theme: 'goc' }));
   const TW = 20, FONT = { ascii: 'Times New Roman', hAnsi: 'Times New Roman', cs: 'Times New Roman', eastAsia: 'SimSun' }, CW = Math.round((577.3 - 18) * TW);
   const bd = { style: dx.BorderStyle.SINGLE, size: 4, color: '000000' };
   const borders = { top: bd, bottom: bd, left: bd, right: bd };
