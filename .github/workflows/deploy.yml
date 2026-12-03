@@ -25,8 +25,10 @@ jobs:
 
       - name: Kiểm tra trước khi đăng
         run: |
-          test -s index.html || { echo "Thiếu index.html"; exit 1; }
-          grep -q "</html>" index.html || { echo "index.html bị cắt cụt"; exit 1; }
+          for f in index.html bao-gia/index.html hop-dong/index.html; do
+            test -s "$f" || { echo "Thiếu $f"; exit 1; }
+            grep -q "</html>" "$f" || { echo "$f bị cắt cụt"; exit 1; }
+          done
           # Chặn lỡ đẩy khóa bí mật lên trang công khai
           if grep -rIlE "(sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----)" --exclude-dir=.git .; then
             echo "Phát hiện chuỗi giống khóa bí mật, dừng deploy"; exit 1
@@ -35,9 +37,8 @@ jobs:
       - name: Gom file trang web
         run: |
           mkdir -p _site
-          cp index.html .nojekyll _site/
+          cp -r index.html .nojekyll bao-gia hop-dong _site/
           [ -f CNAME ] && cp CNAME _site/ || true
-          [ -d assets ] && cp -r assets _site/ || true
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
