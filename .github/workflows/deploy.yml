@@ -25,9 +25,9 @@ jobs:
 
       - name: Kiểm tra trước khi đăng
         run: |
-          for f in index.html bao-gia/index.html hop-dong/index.html; do
+          for f in index.html bao-gia/index.html hop-dong/index.html chung/du-lieu-amis.js chung/tinh-gia-amis.js chung/chot-phuong-an.js; do
             test -s "$f" || { echo "Thiếu $f"; exit 1; }
-            grep -q "</html>" "$f" || { echo "$f bị cắt cụt"; exit 1; }
+            case "$f" in *.html) grep -q "</html>" "$f" || { echo "$f bị cắt cụt"; exit 1; };; esac
           done
           # Chặn lỡ đẩy khóa bí mật lên trang công khai
           # Chỉ bắt chuỗi đứng riêng, bỏ qua chuỗi trùng ngẫu nhiên trong dữ liệu font base64
@@ -38,7 +38,7 @@ jobs:
       - name: Gom file trang web
         run: |
           mkdir -p _site
-          cp -r index.html .nojekyll bao-gia hop-dong _site/
+          cp -r index.html .nojekyll bao-gia hop-dong chung _site/
           [ -f CNAME ] && cp CNAME _site/ || true
 
       - uses: actions/configure-pages@v5

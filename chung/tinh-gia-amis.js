@@ -1,0 +1,360 @@
+/* Công thức tính giá + dựng PDF báo giá. Dùng chung cho /bao-gia/ và /hop-dong/. */
+/* Dựng file PDF báo giá theo bố cục mẫu MISA bằng pdf-lib.
+   buildQuote(PDFLib, fontkit, assets, data, opts) -> Uint8Array
+   assets: {reg,bold,ital,boldItal,logoMisa,logoAmis} (Uint8Array)
+   opts: {pkg, name, tt, terms:[3,5,7], meinvoice:[ids], inbot:[ids], cks:[ids]} */
+(function (root) {
+const W = 595.28, H = 841.89, L = 18, R = 577.3, BOTTOM = 812, TOP = 79.5;
+const COLS = [L, 249.4, 399.2, 453.8, 518.7, R];
+const GRAY = '#efefef', BAND = '#c9daf8', TITLE_BG = '#f3f3f3', YEL = '#fff2cc';
+
+function hex(PDFLib, h) { h = (h || '#000000').replace('#', ''); return PDFLib.rgb(parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255); }
+
+function parseRuns(s, base) {
+  base = base || {};
+  const out = []; const re = /\[([BIU]*)(#[0-9a-fA-F]{6})?\|([^\]]*)\]/g; let last = 0, m;
+  const plain = t => out.push({ t, b: !!base.b, i: !!base.i, u: !!base.u, c: base.c });
+  while ((m = re.exec(s))) {
+    if (m.index > last) plain(s.slice(last, m.index));
+    out.push({ t: m[3], b: base.b || m[1].includes('B'), i: base.i || m[1].includes('I'), u: m[1].includes('U'), c: m[2] || base.c });
+    last = re.lastIndex;
+  }
+  if (last < s.length) plain(s.slice(last));
+  const res = [];
+  for (const r of out) for (const part of (r.t.match(CJK_SEG) || [''])) res.push(Object.assign({}, r, { t: part, cjk: CJK.test(part) }));
+  return res;
+}
+const CJK = /[\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF]/;
+const CJK_SEG = /[\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF]+|[^\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF]+/g;
+const CJK_TOK = /\s+|[\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF]|[^\s\u2E80-\u9FFF\u3000-\u303F\uFF00-\uFFEF]+/g;
+
+
+// Công thức giá phần mềm (theo anh Hải, 03/12/2026), tính trên giá gốc:
+//  giá gốc 1 năm = giá gói 3 người dùng + số người mua thêm × giá 1 người dùng
+//  năm 1 đúng giá, từ năm thứ 2 giảm 10%; mua từ 3 năm giảm thêm trên tổng: DN thường 15%, DN mới thành lập 20%
+function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function calcSoftware(pk, years, users, newco) {
+  const annual = pk.annual + Math.max(0, users - 3) * pk.extraUser;
+  const list = annual * years;
+  let after = annual + annual * 0.9 * (years - 1);
+  if (years >= 3) after = after * (newco ? 0.8 : 0.85);
+  const total = Math.round(after);
+  return { annual, list, total, disc: list - total, pm: Math.round(total / (years * 12)),
+    price: fmt(list), discS: fmt(list - total), totalS: fmt(total), pmS: fmt(Math.round(total / (years * 12))) };
+}
+// Hóa đơn đầu ra (meInvoice) / đầu vào (Inbot): đơn giá = giá gói + phí dịch vụ 500.000/năm × số năm; giảm theo % trên đơn giá
+function calcAddon(ad, it, years, discPct) {
+  const price = it.pkg + ad.fee * years; const total = Math.round(price * (1 - discPct / 100));
+  return { price, total, disc: price - total, priceS: fmt(price), totalS: fmt(total), discS: fmt(price - total) };
+}
+// AMIS BHXH / Thuế TNCN: giá năm = 240.000 (30 nhân sự) + mỗi 10 nhân sự thêm 80.000; năm 1 đúng giá, từ năm 2 giảm 10%
+function calcHR(ad, staff, years) {
+  const extra = Math.max(0, Math.ceil((staff - ad.baseStaff) / ad.extraBlock));
+  const annual = ad.base + extra * ad.extraPrice; const price = annual * years;
+  const total = Math.round(annual + annual * 0.9 * (years - 1));
+  return { annual, extra, staffBilled: ad.baseStaff + extra * ad.extraBlock, price, total, disc: price - total, priceS: fmt(price), totalS: fmt(total), discS: fmt(price - total) };
+}
+root.calcHR = calcHR;
+function fmtPct(p) { return String(Math.round(p * 10) / 10).replace('.', ','); }
+root.calcSoftware = calcSoftware; root.fmtVND = fmt; root.calcAddon = calcAddon; root.fmtPct = fmtPct;
+function buildQuote(PDFLib, fontkit, A, D, o) {
+  return (async () => {
+    const doc = await PDFLib.PDFDocument.create();
+    doc.registerFontkit(fontkit);
+    const F = {
+      r: await doc.embedFont(A.reg, { subset: true }), b: await doc.embedFont(A.bold, { subset: true }),
+      i: await doc.embedFont(A.ital, { subset: true }), bi: await doc.embedFont(A.boldItal, { subset: true })
+    };
+    const LANG = o.lang === 'en' || o.lang === 'zh' ? o.lang : null; const I18 = root.QUOTE_I18N;
+    if (LANG === 'zh' && A.cjk) F.cjk = await doc.embedFont(A.cjk, { subset: true });
+    const logoM = await doc.embedPng(A.logoMisa), logoA = await doc.embedPng(A.logoAmis);
+    const fontOf = r => r.cjk && F.cjk ? F.cjk : r.b && r.i ? F.bi : r.b ? F.b : r.i ? F.i : F.r;
+    const RE = /\[([BIU]*)(#[0-9a-fA-F]{6})?\|([^\]]*)\]/g;
+    const strip = s => String(s).replace(RE, '$3');
+    const clean = s => String(s).replace(/\[/g, '(').replace(/\]/g, ')');
+    const TRC = '#4a6572';
+    const trl = s => LANG && I18 ? I18.tr(strip(s), LANG) : null;
+    // chèn dòng dịch ngay dưới mỗi đoạn tiếng Việt
+    function expand(paras) {
+      if (!LANG || !I18) return paras;
+      const out = [];
+      for (const p of paras) {
+        out.push(p);
+        if (p.kv) { const tk = I18.tr(p.k, LANG); const tv = I18.tr(strip(p.v), LANG) || strip(p.v); if (tk) out.push({ s: '[I' + TRC + '|' + clean(tk + ' ' + tv) + ']', size: p.size * 0.92, align: 'left', indent: 34, tr: true }); continue; }
+        if (p.tr) continue;
+        let src = p.s, ind = ''; if (src[0] === '>') { ind = '>'; src = src.slice(1); }
+        const t = I18.tr(strip(src), LANG);
+        if (t) out.push({ s: ind + '[I' + TRC + '|' + clean(t) + ']', size: Math.max(6.5, p.size * 0.92), align: p.align, tr: true });
+      }
+      return out;
+    }
+    const P = PDFLib;
+
+    // ---- chữ: tách dòng ----
+    function wrap(runs, size, width) {
+      const out = []; let cur = [], w = 0;
+      const trim = () => { while (cur.length && /^\s*$/.test(cur[cur.length - 1].t)) { w -= cur.pop().w; } const l = cur[cur.length - 1]; if (l) { const t = l.t.replace(/\s+$/, ''); const nw = fontOf(l.r).widthOfTextAtSize(t, size); w -= l.w - nw; l.t = t; l.w = nw; } };
+      for (const r of runs) {
+        const f = fontOf(r);
+        for (const p of (r.cjk ? (r.t.match(CJK_TOK) || []) : r.t.split(/(\s+)/))) {
+          if (!p) continue;
+          const sp = /^\s+$/.test(p); const pw = f.widthOfTextAtSize(p.replace(/\s+/g, ' '), size);
+          if (!sp && w + pw > width && w > 0) { trim(); out.push({ pieces: cur, w }); cur = []; w = 0; }
+          if (sp && w === 0) continue;
+          const t = sp ? ' ' : p; const tw = sp ? f.widthOfTextAtSize(' ', size) : pw;
+          const last = cur[cur.length - 1];
+          if (last && last.r === r) { last.t += t; last.w += tw; } else cur.push({ r, t, w: tw });
+          w += tw;
+        }
+      }
+      trim(); out.push({ pieces: cur, w });
+      return out;
+    }
+    // đoạn văn: {s, size, align, base}
+    function para(s, size, align, base) { return { s, size, align: align || 'left', base }; }
+    const sumH = l => l.reduce((a, b) => a + b.h, 0);
+    function layoutParas(paras, width) {
+      return paras.map(p => {
+        if (p.kv) return { kv: true, p, lines: [{ h: p.size * 1.18 }], h: p.size * 1.18 };
+        let ind = p.indent || 0, src = p.s; if (src[0] === '>') { ind += 7; src = src.slice(1); }
+        const ls = wrap(parseRuns(src, p.base), p.size, width - ind); const lh = p.size * 1.18; ls.forEach(l => l.ind = ind);
+        return { p, lines: ls, lh, h: ls.length * lh };
+      });
+    }
+    function drawParas(page, laid, x, yTop, width) {
+      let y = yTop;
+      for (const lp of laid) {
+        const p = lp.p;
+        if (lp.kv) {
+          const yb = H - (y + p.size * 0.88);
+          page.drawText(p.k, { x: x + 34, y: yb, size: p.size, font: F.r });
+          let xx = x + 100;
+          for (const r of parseRuns(p.v)) { const f = fontOf(r); page.drawText(r.t, { x: xx, y: yb, size: p.size, font: f, color: hex(P, r.c) }); xx += f.widthOfTextAtSize(r.t, p.size); }
+          y += lp.h; continue;
+        }
+        for (const ln of lp.lines) {
+          let xx = (p.align === 'center' ? x + (width - ln.w) / 2 : p.align === 'right' ? x + width - ln.w : x) + (ln.ind || 0);
+          const yb = H - (y + p.size * 0.88);
+          for (const pc of ln.pieces) {
+            if (pc.t) page.drawText(pc.t, { x: xx, y: yb, size: p.size, font: fontOf(pc.r), color: hex(P, pc.r.c) });
+            if (pc.r.u) page.drawLine({ start: { x: xx, y: yb - 1 }, end: { x: xx + pc.w, y: yb - 1 }, thickness: 0.5, color: hex(P, pc.r.c) });
+            xx += pc.w;
+          }
+          y += lp.lh;
+        }
+      }
+    }
+    const PADX = 3, PADY = 3;
+    // ---- bảng ----
+    // cells: [{r,c,rs,cs,paras,fill,valign}], rows: [{min, flex}]
+    function table(cols, rows, cells) {
+      for (const cl of cells) cl.paras = expand(cl.paras);
+      const hs = rows.map(r => r.min || 0);
+      for (const cl of cells) {
+        const w = cols[cl.c + (cl.cs || 1)] - cols[cl.c] - 2 * PADX;
+        cl.laid = layoutParas(cl.paras, w); cl.need = cl.laid.reduce((a, b) => a + b.h, 0) + 2 * PADY;
+      }
+      const sorted = [...cells].sort((a, b) => (a.rs || 1) - (b.rs || 1));
+      for (const cl of sorted) {
+        const rs = cl.rs || 1; let sum = 0; for (let k = 0; k < rs; k++) sum += hs[cl.r + k];
+        if (cl.need > sum) {
+          const extra = cl.need - sum; const idx = []; for (let k = 0; k < rs; k++) idx.push(cl.r + k);
+          const fl = idx.filter(i => rows[i].flex !== 0); const tgt = fl.length ? fl : idx;
+          for (const i of tgt) hs[i] += extra / tgt.length;
+        }
+      }
+      const h = hs.reduce((a, b) => a + b, 0);
+      const model = { type: 'table', cols: cols.slice(), rows: rows.map(r => r.min || 0), cells: cells.map(c => ({ r: c.r, c: c.c, rs: c.rs || 1, cs: c.cs || 1, paras: c.paras, fill: c.fill, valign: c.valign })) };
+      return {
+        h, model, draw(page, y0) {
+          const ys = [y0]; hs.forEach(v => ys.push(ys[ys.length - 1] + v));
+          for (const cl of cells) {
+            const x0 = cols[cl.c], x1 = cols[cl.c + (cl.cs || 1)], ya = ys[cl.r], yb = ys[cl.r + (cl.rs || 1)];
+            if (cl.fill) page.drawRectangle({ x: x0, y: H - yb, width: x1 - x0, height: yb - ya, color: hex(P, cl.fill) });
+            const ch = cl.need - 2 * PADY; const top = cl.valign === 'top' ? ya + PADY : ya + (yb - ya - ch) / 2;
+            drawParas(page, cl.laid, x0 + PADX, top, x1 - x0 - 2 * PADX);
+            page.drawRectangle({ x: x0, y: H - yb, width: x1 - x0, height: yb - ya, borderColor: P.rgb(0, 0, 0), borderWidth: 0.5 });
+          }
+        }
+      };
+    }
+    const T = (s, size, align, base) => String(s).split('\n').map(x => para(x, size, align, base));
+    const headRow = labels => labels.map((s, c) => ({ r: 0, c, paras: T(s, 9.8, c === 0 ? 'left' : 'center', { b: true }), fill: GRAY }));
+
+    // ---- các khối ----
+    const blocks = [];
+    const band = (text, size) => table([L, R], [{ min: 18 }], [{ r: 0, c: 0, paras: [para(text, size || 10.6, 'left', { b: true })], fill: BAND }]);
+    const pk = D.PKG[o.pkg];
+
+    // tiêu đề + kính gửi
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(o.deadline || ''); const dl = m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+    const TITLE = 'BÁO GIÁ BỘ GIẢI PHÁP TÀI CHÍNH KẾ TOÁN DOANH NGHIỆP', INTRO = 'Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá như sau:';
+    const head = [para('[B#1c4587|' + TITLE + ']', 15.2, 'center')];
+    if (trl(TITLE)) head.push(para('[BI#1c4587|' + clean(trl(TITLE)) + ']', 10.5, 'center'));
+    if (dl) { const d = 'Ưu đãi áp dụng đến hết ngày ' + dl; head.push(para('[BI#ff0000|' + d + (trl(d) ? ' / ' + clean(trl(d)) : '') + ']', 10.3, 'center')); }
+    const nm = clean(o.name);
+    const body = [para('[B|Kính gửi' + (trl('Kính gửi') ? ' / ' + trl('Kính gửi') : '') + ': ' + nm + ']', 9.8), para(INTRO, 10.8)];
+    if (trl(INTRO)) body.push(para('[I' + TRC + '|' + clean(trl(INTRO)) + ']', 9.8));
+    const headL = layoutParas(head, R - L - 8), bodyL = layoutParas(body, R - L - 4);
+    const TB = sumH(headL) + 10, BH = sumH(bodyL) + 10;
+    blocks.push({
+      model: { type: 'title', head, body }, h: TB + BH, draw(page, y) {
+        page.drawRectangle({ x: L, y: H - (y + TB), width: R - L, height: TB, color: hex(P, TITLE_BG) });
+        drawParas(page, headL, L + 4, y + 5, R - L - 8);
+        drawParas(page, bodyL, L + 1, y + TB + 4, R - L - 4);
+      }
+    });
+
+    const secs = [];
+    let no = 1;
+    const terms = [1, 2, 3, 5, 7].filter(t => o.terms.includes(t));
+    const ts = o.newco && pk.newco ? pk.newco : { terms: pk.terms, pmBold: pk.pmBold, pmLabelBold: pk.pmLabelBold };
+    const users = Math.max(3, Math.round(o.users || 3)); const pad = String(users).padStart(2, '0');
+    if (terms.length) {
+      const head = pk.swHead.map(h => h.replace('(03 users)', '(' + pad + ' users)').replace('\n3 USER', '\n' + users + ' USER'));
+      const rows = [{ min: 30 }], cells = headRow(head);
+      terms.forEach((t, k) => {
+        const c = calcSoftware(pk, t, users, !!(o.newco && pk.newco)), r = 1 + 2 * k;
+        const lines = [...ts.terms[t].lines];
+        if (users > 3) lines.splice(2, 0, 'Số người dùng: [B|' + pad + '] (3 + ' + (users - 3) + ' mua thêm)');
+        const d = { lines, price: c.price, disc: c.disc ? c.discS : '-', total: c.totalS, pm: c.pmS };
+        rows.push({ min: 44, flex: 1 }, { min: 18, flex: 0 });
+        cells.push(
+          { r, c: 1, rs: 2, paras: d.lines.map(s => para(s, 9.3)), valign: 'middle' },
+          { r, c: 2, paras: [para(d.price, 9.3, 'center')] },
+          { r, c: 3, paras: [para('[#1c4587|' + d.disc + ']', 9.3, 'center')] },
+          { r, c: 4, paras: [para('[B#ff0000|' + d.total + ']', 9.3, 'center')], fill: YEL },
+          { r: r + 1, c: 2, cs: 2, paras: [para(ts.pmLabelBold ? '[B|Chi phí trung bình/tháng]' : 'Chi phí trung bình/tháng', 9.3, 'center')] },
+          { r: r + 1, c: 4, paras: [para((ts.pmBold ? '[B#1c4587|' : '[#1c4587|') + d.pm + ']', 9.3, 'center')] });
+      });
+      cells.push({ r: 1, c: 0, rs: 2 * terms.length, paras: pk.desc.map(s => para(s, 8.8)) });
+      secs.push(table(COLS, rows, cells)); no++;
+    }
+    for (const key of ['meinvoice', 'mtt', 'inbot', 'bankhub', 'bhxh', 'tncn', 'cks']) {
+      const ad = D.ADDONS[key]; const items = ad.items.filter(it => (o[key] || []).includes(it.id));
+      if (!items.length) continue;
+      const rows = [{ min: 30 }], cells = headRow([no + '. ' + ad.title, ...ad.head]);
+      const cfg = (o.addonCfg || {})[key] || {}; const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1)); const pct = cfg.disc != null ? +cfg.disc : ad.disc; const b1g1 = !!(ad.giftMax && cfg.promo === 'b1g1');
+      items.forEach((it, k) => {
+        const r = 1 + k; rows.push({ min: key === 'cks' || key === 'bankhub' || ad.hr ? 44 : 26, flex: 1 });
+        let name = it.name, price = it.price, total = it.total;
+        let tot = null;
+        if (ad.mtt) { const p2 = cfg.disc != null && cfg.disc !== '' ? +cfg.disc : ad.tier(it.count); const c = calcAddon(ad, it, yrs, p2); price = c.priceS; total = c.totalS; tot = c.total; it = Object.assign({}, it, { disc: '[#1c4587|-' + fmtPct(p2) + '%]' }); }
+        else if (ad.fee && b1g1) { const c = calcAddon(ad, it, yrs, 0); price = c.priceS; total = c.totalS; tot = c.total; const g = Math.min(+it.id, ad.giftMax); it = Object.assign({}, it, { gift: g, disc: '[B#ff0000|Tặng ' + fmt(g) + ' hóa đơn]' }); }
+        else if (ad.fee) { const c = calcAddon(ad, it, yrs, pct); price = c.priceS; total = c.totalS; tot = c.total; }
+        if (tot != null) { const n = (it.count || +it.id) + (it.gift || 0); name = it.name + (it.gift ? '\n+ tặng ' + fmt(it.gift) + ' hóa đơn' : '') + '\n[I#1c4587|Tương đương ' + fmt(tot / n) + ' đ/' + (ad.unit || 'hóa đơn') + ']'; }
+        if (ad.hr) { const hs = Math.max(1, Math.round(cfg.staff || ad.staff)); const c = calcHR(ad, hs, it.years);
+          name = '[B|Gói ' + String(it.years).padStart(2, '0') + ' năm - ' + c.staffBilled + ' nhân sự]'; price = c.priceS; total = c.totalS; it = Object.assign({}, it, { disc: c.disc ? c.discS : '-' }); }
+        cells.push(
+          { r, c: 1, paras: T(name, 9.3, 'center') },
+          { r, c: 2, paras: [para(price, 9.3, 'center')] },
+          { r, c: 4, paras: [para('[B#ff0000|' + total + ']', 9.3, 'center')], fill: YEL });
+        if (it.disc) cells.push({ r, c: 3, paras: [para(it.disc, 9.3, 'center')] });
+      });
+      if (ad.sharedFmt && !ad.mtt && !b1g1) cells.push({ r: 1, c: 3, rs: items.length, paras: [para(ad.sharedFmt(fmtPct(pct)), 9.3, 'center', { c: ad.sharedColor })] });
+      cells.push({ r: 1, c: 0, rs: items.length, paras: [...ad.desc, ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
+      secs.push(table(COLS, rows, cells)); no++;
+    }
+    if (secs.length) { blocks.push({ keep: true, ...band('A. BÁO GIÁ PHẦN MỀM MISA') }); secs.forEach(s => blocks.push(s)); }
+
+    // B, C, D
+    const box = (paras) => table([L, R], [{ min: 10 }], [{ r: 0, c: 0, paras, valign: 'top' }]);
+    blocks.push({ keep: true, ...band('B. THÔNG TIN CHI TIẾT') });
+    blocks.push({ keep: true, ...table([L, R], [{ min: 22 }], [{ r: 0, c: 0, paras: [para('1. Phần mềm MISA AMIS Kế toán - Gói ' + pad + ' người dùng', 9.8, 'center', { b: true })], fill: GRAY }]) });
+    blocks.push(box(pk.bRules.map(s => para(s, 8.4))));
+    blocks.push({ keep: true, ...band('C. QUY ĐỊNH CHUNG') });
+    blocks.push(box(pk.c.map(s => para(s, 8.8))));
+    blocks.push({ keep: true, ...band('D. LỘ TRÌNH TRIỂN KHAI') });
+    blocks.push(box(pk.d.map(s => typeof s === 'string' ? para(s, 8.6) : { kv: true, k: s.kv, v: s.v === '{TT}' ? '[B|' + o.tt.replace(/[\[\]]/g, '') + ']' : s.v, size: 8.6 })));
+    { const TH = 'Xin chân thành cảm ơn sự hợp tác của Quý khách hàng!'; const tp = [para('[B|' + TH + ']', 9.8, 'center')]; if (trl(TH)) tp.push(para('[BI' + TRC + '|' + clean(trl(TH)) + ']', 9.2, 'center')); const tl = layoutParas(tp, R - L);
+      blocks.push({ keep: false, model: { type: 'thanks', paras: tp }, h: sumH(tl) + 12, draw(page, y) { drawParas(page, tl, L, y + 8, R - L); } }); }
+
+    if (o.output === 'model') return { title: 'Báo giá MISA - AMIS ' + pk.label + ' - ' + o.name, blocks: blocks.map(b => b.model) };
+    // ---- dàn trang ----
+    let page = null, y = 0;
+    const newPage = () => {
+      page = doc.addPage([W, H]);
+      page.drawImage(logoM, { x: 21.0, y: H - 76.6, width: 53.2, height: 20.3 });
+      page.drawImage(logoA, { x: 483.1, y: H - 76.6, width: 89.8, height: 20.3 });
+      y = TOP;
+    };
+    newPage();
+    for (let i = 0; i < blocks.length; i++) {
+      let need = blocks[i].h; let j = i;
+      while (blocks[j].keep && j + 1 < blocks.length) { j++; need += blocks[j].h; if (!blocks[j].keep) break; }
+      if (y + need > BOTTOM && y > TOP + 1) newPage();
+      blocks[i].draw(page, y); y += blocks[i].h;
+    }
+    doc.setTitle('Báo giá MISA - AMIS ' + pk.label + ' - ' + o.name);
+    doc.setAuthor('MISA'); doc.setCreator('Tạo báo giá AMIS - PKD02');
+    return await doc.save();
+  })();
+}
+root.buildQuote = buildQuote;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Xuất báo giá ra Word (.docx) từ cùng mô hình dữ liệu của bản PDF – dùng thư viện docx */
+(function (root) {
+async function buildDocx(dx, A, D, o) {
+  const m = await root.buildQuote(root.PDFLib, root.fontkit, A, D, Object.assign({}, o, { output: 'model' }));
+  const TW = 20, FONT = { ascii: 'Times New Roman', hAnsi: 'Times New Roman', cs: 'Times New Roman', eastAsia: 'SimSun' }, CW = Math.round((577.3 - 18) * TW);
+  const bd = { style: dx.BorderStyle.SINGLE, size: 4, color: '000000' };
+  const borders = { top: bd, bottom: bd, left: bd, right: bd };
+  const re = /\[([BIU]*)(#[0-9a-fA-F]{6})?\|([^\]]*)\]/g;
+  function runs(s, size, base) {
+    base = base || {}; const out = []; let last = 0, mm; re.lastIndex = 0;
+    const mk = (t, b, i, u, c) => out.push(new dx.TextRun({ text: t, bold: b, italics: i, underline: u ? {} : undefined, color: c ? c.replace('#', '') : undefined, size: Math.round(size * 2), font: FONT }));
+    while ((mm = re.exec(s))) {
+      if (mm.index > last) mk(s.slice(last, mm.index), !!base.b, !!base.i, false, base.c);
+      mk(mm[3], base.b || mm[1].includes('B'), base.i || mm[1].includes('I'), mm[1].includes('U'), mm[2] || base.c);
+      last = re.lastIndex;
+    }
+    if (last < s.length) mk(s.slice(last), !!base.b, !!base.i, false, base.c);
+    return out;
+  }
+  const AL = { left: dx.AlignmentType.LEFT, center: dx.AlignmentType.CENTER, right: dx.AlignmentType.RIGHT };
+  function para(p, keep) {
+    const sp = { before: 0, after: 0, line: 252 };
+    if (p.kv) return new dx.Paragraph({ keepNext: !!keep, keepLines: !!keep, spacing: sp, indent: { left: 680 }, tabStops: [{ type: dx.TabStopType.LEFT, position: 2040 }],
+      children: [new dx.TextRun({ text: p.k, size: Math.round(p.size * 2), font: FONT }), new dx.TextRun({ children: [new dx.Tab()], size: Math.round(p.size * 2), font: FONT }), ...runs(p.v, p.size)] });
+    let s = p.s, ind = Math.round((p.indent || 0) * 20); if (s[0] === '>') { s = s.slice(1); ind += 140; }
+    return new dx.Paragraph({ keepNext: !!keep, keepLines: !!keep, spacing: sp, alignment: AL[p.align] || AL.left, indent: ind ? { left: ind } : undefined, children: runs(s, p.size, p.base) });
+  }
+  function table(t) {
+    const nPara = t.cells.reduce((n, c) => n + c.paras.length, 0);
+    const keepAll = t.rows.length > 1 && nPara <= 34;
+    const widths = []; for (let i = 0; i < t.cols.length - 1; i++) widths.push(Math.round((t.cols[i + 1] - t.cols[i]) * TW));
+    const rows = t.rows.map((min, ri) => {
+      const cells = t.cells.filter(c => c.r === ri).sort((a, b) => a.c - b.c).map(c => {
+        let w = 0; for (let k = 0; k < c.cs; k++) w += widths[c.c + k];
+        return new dx.TableCell({ children: c.paras.map(p => para(p, keepAll)), rowSpan: c.rs > 1 ? c.rs : undefined, columnSpan: c.cs > 1 ? c.cs : undefined,
+          width: { size: w, type: dx.WidthType.DXA }, borders, verticalAlign: c.valign === 'top' ? dx.VerticalAlign.TOP : dx.VerticalAlign.CENTER,
+          margins: { top: 50, bottom: 50, left: 70, right: 70 }, shading: c.fill ? { type: dx.ShadingType.CLEAR, color: 'auto', fill: c.fill.replace('#', '') } : undefined });
+      });
+      return new dx.TableRow({ cantSplit: keepAll, height: min ? { value: Math.round(min * TW), rule: dx.HeightRule.ATLEAST } : undefined, children: cells });
+    });
+    return new dx.Table({ width: { size: CW, type: dx.WidthType.DXA }, columnWidths: widths, layout: dx.TableLayoutType.FIXED, rows });
+  }
+  const gap = () => new dx.Paragraph({ spacing: { before: 0, after: 0, line: 120 }, children: [new dx.TextRun({ text: '', size: 4 })] });
+  const kids = [];
+  for (const b of m.blocks) {
+    if (!b) continue;
+    if (b.type === 'title') {
+      const sh = { type: dx.ShadingType.CLEAR, color: 'auto', fill: 'F3F3F3' };
+      b.head.forEach((p, i) => kids.push(new dx.Paragraph({ alignment: AL.center, shading: sh, spacing: { before: i ? 0 : 40, after: i === b.head.length - 1 ? 40 : 0, line: 276 }, children: runs(p.s, p.size, p.base) })));
+      b.body.forEach((p, i) => kids.push(new dx.Paragraph({ spacing: { before: i ? 0 : 80, after: i === b.body.length - 1 ? 80 : 0 }, children: runs(p.s, p.size, p.base) })));
+    } else if (b.type === 'thanks') {
+      b.paras.forEach((p, i) => kids.push(new dx.Paragraph({ alignment: AL.center, spacing: { before: i ? 0 : 160 }, children: runs(p.s, p.size, p.base) })));
+    } else if (b.type === 'table') { kids.push(table(b)); kids.push(gap()); }
+  }
+  const header = new dx.Header({ children: [new dx.Paragraph({ tabStops: [{ type: dx.TabStopType.RIGHT, position: CW }], children: [
+    new dx.ImageRun({ data: A.logoMisa, transformation: { width: 71, height: 27 } }), new dx.TextRun({ children: [new dx.Tab()] }),
+    new dx.ImageRun({ data: A.logoAmis, transformation: { width: 120, height: 27 } })] })] });
+  const doc = new dx.Document({ creator: 'MISA', title: m.title, styles: { default: { document: { run: { font: FONT, size: 20 } } } },
+    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1600, bottom: 700, left: 360, right: 360, header: 1100, footer: 400 } } },
+      headers: { default: header }, children: kids }] });
+  return dx.Packer.toBlob ? dx.Packer.toBlob(doc) : dx.Packer.toBuffer(doc);
+}
+root.buildDocx = buildDocx;
+})(typeof window !== 'undefined' ? window : globalThis);
+

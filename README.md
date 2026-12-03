@@ -5,8 +5,11 @@ Trang tạo báo giá và hợp đồng AMIS. Chạy hoàn toàn trên trình du
 ## Cấu trúc
 
 - `index.html`: trang chủ, hai nút vào hai công cụ.
-- `bao-gia/index.html`: tạo báo giá AMIS Kế toán (font, logo, thư viện PDF nhúng sẵn).
-- `hop-dong/index.html`: tạo hợp đồng cung cấp phần mềm (bảng giá nhúng giữa `/*CAT*/` và `/*CAT_END*/`).
+- `bao-gia/index.html`: tạo báo giá AMIS Kế toán (font, logo, thư viện PDF nhúng sẵn). Nút "Lập HĐ →" chuyển phương án khách chốt sang hợp đồng.
+- `hop-dong/index.html`: tạo hợp đồng cung cấp phần mềm. Khung "Chọn nhanh AMIS" lấy giá từ `chung/`; tab Bảng giá (nhúng giữa `/*CAT*/` và `/*CAT_END*/`) dành cho SME và dòng nhập tay.
+- `chung/du-lieu-amis.js`: bảng giá + nội dung báo giá AMIS. **Đổi giá ở đây, cả báo giá và hợp đồng đổi theo.**
+- `chung/tinh-gia-amis.js`: công thức tính giá (năm 2 giảm 10%, từ 3 năm giảm 15%/20%...) và dựng PDF báo giá.
+- `chung/chot-phuong-an.js`: quy đổi phương án khách chốt thành dòng hợp đồng; chuyển dữ liệu từ báo giá sang hợp đồng.
 - `.github/workflows/deploy.yml`: mỗi lần push lên `main`, GitHub Actions kiểm tra file rồi đăng lên GitHub Pages.
 - `CNAME` (khi đã gắn tên miền riêng): chứa tên miền.
 
