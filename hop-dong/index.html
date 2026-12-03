@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tạo hợp đồng cung cấp phần mềm – PKD02</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f2faf6; --card:#ffffff; --ink:#10302a; --muted:#5a786e; --line:#d3eadf;
@@ -137,19 +137,41 @@ code{background:#e5f2ec;padding:1px 6px;border-radius:5px;font-size:12px}
 .seg button.on b{color:var(--brand2)}
 body.m-sme .ud-col{display:none!important}
 /* Chọn nhanh AMIS */
-.qp{border:2px dashed var(--brand);background:var(--brand-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.qp{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:0 8px 24px -18px rgba(7,94,110,.45)}
 body.m-sme .qp{display:none}
-.qp-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.qp-head b{color:var(--brand2);font-size:15px}
-.qp-row{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.qp-g{margin-top:10px}.qp-g>span{display:block;font-size:12.5px;font-weight:700;color:var(--brand2);margin-bottom:4px}
-.qp-c{display:flex;flex-wrap:wrap;gap:6px}
-.qp-c button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);min-height:36px}
-.qp-c button small{color:var(--muted);margin-left:4px}
-.qp-c button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}.qp-c button.on small{color:#e1f5ec}
-.qp-c button.no{color:var(--muted)}
-.qp input[type=number]{width:84px}
-.qp details{margin-top:6px}.qp summary{cursor:pointer;font-size:13px;color:var(--brand2);font-weight:600}
-@media(max-width:700px){.qp-c button{min-height:40px}}
+.qp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qp-head b{font-size:15px;color:var(--brand2)}
+.qp-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.qp-seg{display:inline-flex;background:var(--brand-soft);border-radius:999px;padding:3px;gap:2px}
+.qp-seg button{border:0;background:transparent;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;min-height:36px}
+.qp-seg button.on{background:#fff;color:var(--brand2);box-shadow:0 1px 4px rgba(7,94,110,.2)}
+.qp-step{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.qp-step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font:inherit;font-size:18px;line-height:1;cursor:pointer;color:var(--brand2)}
+.qp-step b{color:var(--ink);font-size:15px;min-width:22px;text-align:center;display:inline-block}
+.qp-item{display:grid;grid-template-columns:minmax(130px,170px) 1fr 140px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.qp-item:last-child{border-bottom:0}
+.qp-name{font-weight:700;color:var(--ink)}
+.qp-opts{display:flex;flex-wrap:wrap;gap:6px}
+.qp-opts button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;min-height:36px}
+.qp-opts button:hover{border-color:var(--brand)}
+.qp-opts button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.qp-opts select{width:auto;min-width:170px;font-size:14px}
+.qp-opts select.on{border-color:var(--brand);background:var(--brand-soft);font-weight:700;color:var(--brand2)}
+.qp-ud{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+.qp-ud b{color:var(--brand2);font-weight:700}
+.qp-more{margin-top:4px}
+.qp-more>summary,.qp-cfg>summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--brand);padding:8px 0;list-style:none}
+.qp-more>summary::before,.qp-cfg>summary::before{content:"＋ "}
+.qp-more[open]>summary::before,.qp-cfg[open]>summary::before{content:"－ "}
+.qp-cfg{border-top:1px solid var(--line);margin-top:6px}
+.qp-cfg .qp-row{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:13.5px;color:var(--muted)}
+.qp-cfg input[type=number]{width:80px;padding:6px 8px}
+@media(max-width:700px){
+  .qp-item{grid-template-columns:1fr auto;gap:6px 10px}
+  .qp-opts{grid-column:1/-1;order:3}
+  .qp-opts select{width:100%}
+  .qp-opts button{min-height:40px}
+}
 @media(max-width:700px){.seg{grid-template-columns:1fr}}
 .qf{border:1.5px dashed #9fd8bf;background:linear-gradient(135deg,#f3fcf8,#fffbea);border-radius:14px;padding:12px 14px;margin:0 0 14px}
 .qf-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
@@ -187,6 +209,54 @@ body.m-sme .qp{display:none}
 #win .cust{font-size:13px;opacity:.85}
 #win .btn{margin-top:16px}
 @media (prefers-reduced-motion: reduce){.logo,.btn.primary::after{animation:none}}
+/* ===== Theme aqua: đồng bộ với /bao-gia/ và trang chủ ===== */
+:root{
+  --bg:#effbfc; --card:#ffffff; --ink:#063f4a; --muted:#4b7c85; --line:#c6eef2;
+  --brand:#0a8fa1; --brand2:#075e6e; --brand-soft:#dff8fb; --aqua:#12c2d6; --sky:#5fe0ec;
+  --gold:#ff7a6b; --gold2:#ffb3a8; --gold-deep:#e0574a;
+}
+body{font-family:"Nunito",system-ui,-apple-system,sans-serif;background:
+  radial-gradient(circle at 8% 30%,#d4f6f9 0 140px,transparent 141px),
+  radial-gradient(circle at 96% 70%,#d4f6f9 0 110px,transparent 111px),var(--bg)}
+header{background:linear-gradient(135deg,#0aa9bd 0%,#12c2d6 45%,#5fe0ec 100%);border-bottom:0}
+header::before{background:radial-gradient(circle at 90% -10%,rgba(255,255,255,.35),transparent 40%),radial-gradient(circle at 10% 140%,rgba(255,255,255,.25),transparent 45%)}
+header h1,#win h3{font-family:"Nunito",system-ui,sans-serif;background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff;text-shadow:0 2px 10px rgba(4,60,70,.25)}
+header .sub b{color:#fff}
+nav button{border-color:rgba(255,255,255,.65);background:rgba(255,255,255,.14)}
+nav button.on{background:#fff;color:var(--brand2);border-color:#fff}
+.streak{background:rgba(4,60,70,.18);border-color:rgba(255,255,255,.6)}.streak b{color:#fff}
+.card{border-radius:20px;box-shadow:0 14px 40px -22px rgba(7,94,110,.45)}
+.card h2,.totals .big,#win .money{font-family:"Nunito",system-ui,sans-serif;font-weight:800}
+.card h2 .n{background:var(--aqua);color:#fff;border:0;box-shadow:none}
+input:focus,select:focus,textarea:focus{border-color:var(--aqua);box-shadow:0 0 0 3px rgba(18,194,214,.22)}
+th{color:var(--brand2);border-bottom:2px solid var(--sky);background:linear-gradient(180deg,transparent,rgba(95,224,236,.12))}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{background:linear-gradient(180deg,#12c2d6,#0a8fa1);border-color:#087c8c;box-shadow:0 4px 0 #075e6e,0 10px 22px -8px rgba(10,143,161,.6)}
+.btn.primary:hover{box-shadow:0 6px 0 #075e6e,0 14px 26px -8px rgba(10,143,161,.7)}
+.btn.primary:active{box-shadow:0 2px 0 #075e6e}
+.btn.primary.pdf{background:linear-gradient(180deg,#0d7f91,#075e6e);border-color:#054a57;box-shadow:0 4px 0 #043c46,0 10px 22px -8px rgba(7,94,110,.55)}
+.btn.primary.pdf:hover{box-shadow:0 6px 0 #043c46,0 14px 26px -8px rgba(7,94,110,.65)}
+.btn.primary.pdf:active{box-shadow:0 2px 0 #043c46}
+.btn.gold{background:var(--gold);border-color:#f0655a;color:#fff}
+.btn.gold:hover{color:#fff;border-color:#e0574a}
+.totals{background:linear-gradient(135deg,#effbfc,#ffffff);border-color:#9fe3ea}
+.totals .big{color:var(--brand2)}
+.totals .big::before{content:""}
+.sticky .card{border:2px solid var(--sky);background:linear-gradient(90deg,#ffffff,#effbfc)}
+.qf{border-color:#9fe3ea;background:linear-gradient(135deg,#f3fdfe,#ffffff)}
+.seg button:hover{border-color:var(--aqua)}
+.seg button.on{border-color:var(--aqua);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(18,194,214,.15)}
+.seg2{background:#e3f7f9}
+.pill{background:var(--brand-soft);color:var(--brand2)}.pill.grey{background:#e9f4f6}
+code{background:#e3f7f9}
+.msg.ok{background:#e3f7f9;color:var(--brand2)}
+#send{background:rgba(4,40,48,.55)}
+#send .sbox{border-color:var(--sky)}
+#win{background:radial-gradient(circle at 50% 40%,rgba(95,224,236,.3),rgba(4,40,48,.78))}
+#win .box{background:linear-gradient(180deg,#0a8fa1,#064e5c);border-color:#fff;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),inset 0 0 0 6px rgba(255,255,255,.18)}
+#win .reels span{border-color:#fff;background:linear-gradient(180deg,#fff,#e3f7f9 50%,#fff);box-shadow:inset 0 6px 10px rgba(0,0,0,.12),0 4px 0 #075e6e}
+#win .money{color:#fff}
+@keyframes flash{0%{background:#d4f6f9;border-color:var(--aqua)}100%{background:#fff}}
 </style>
 </head>
 <body>
@@ -253,27 +323,31 @@ body.m-sme .qp{display:none}
   <div class="card">
     <h2><span class="n">3</span>Sản phẩm &amp; giá 🛒</h2>
     <div class="qp" id="qp">
-      <div class="qp-head"><b>⚡ Chọn nhanh AMIS</b><span class="hint">Bấm chọn là dòng sản phẩm hiện ngay trong bảng, giá và ưu đãi tính đúng như báo giá. Bấm lại để bỏ.</span></div>
-      <div class="qp-row">
-        <div class="qp-c" id="qpPkg"></div>
-        <label class="hint">Người dùng <input type="number" id="qpUsers" min="3" max="200" value="3" inputmode="numeric"></label>
-        <div class="qp-c" id="qpNew"></div>
+      <div class="qp-head"><b>⚡ Chọn nhanh sản phẩm AMIS</b><span class="hint">Bấm chọn là thêm vào bảng bên dưới, bấm lại để bỏ</span></div>
+      <div class="qp-top">
+        <div class="qp-seg" id="qpPkg"></div>
+        <div class="qp-step"><button type="button" data-u="-1" aria-label="Bớt 1 người dùng">−</button><span><b id="qpUsersV">3</b> người dùng</span><button type="button" data-u="1" aria-label="Thêm 1 người dùng">+</button></div>
+        <div class="qp-seg" id="qpNew"></div>
       </div>
-      <div id="qpGroups"></div>
-      <details><summary>Tùy chỉnh hóa đơn, BHXH/TNCN</summary>
+      <div id="qpMain"></div>
+      <details class="qp-more" id="qpMoreBox"><summary>Sản phẩm khác: BHXH, Thuế TNCN, máy tính tiền, Bankhub</summary><div id="qpMore"></div></details>
+      <details class="qp-cfg"><summary>Tùy chỉnh ưu đãi hóa đơn, số nhân sự</summary>
         <div class="qp-row">
-          <label class="hint">meInvoice: số năm duy trì <input type="number" id="qpMiY" min="1" max="30"></label>
-          <label class="hint">ưu đãi % <input type="number" id="qpMiD" min="0" max="100" step="0.5"></label>
-          <label class="hint"><input type="checkbox" id="qpMiB1"> Mua 1 tặng 1</label>
+          <span>meInvoice:</span>
+          <label>duy trì <input type="number" id="qpMiY" min="1" max="30"> năm</label>
+          <label>giảm <input type="number" id="qpMiD" min="0" max="100" step="0.5"> %</label>
+          <label><input type="checkbox" id="qpMiB1"> Mua 1 tặng 1</label>
         </div>
         <div class="qp-row">
-          <label class="hint">Inbot: số năm duy trì <input type="number" id="qpIbY" min="1" max="30"></label>
-          <label class="hint">ưu đãi % <input type="number" id="qpIbD" min="0" max="100" step="0.5"></label>
-          <label class="hint">Máy tính tiền: số năm <input type="number" id="qpMtY" min="1" max="30"></label>
+          <span>Inbot:</span>
+          <label>duy trì <input type="number" id="qpIbY" min="1" max="30"> năm</label>
+          <label>giảm <input type="number" id="qpIbD" min="0" max="100" step="0.5"> %</label>
+          <span>· Máy tính tiền:</span>
+          <label>duy trì <input type="number" id="qpMtY" min="1" max="30"> năm</label>
         </div>
         <div class="qp-row">
-          <label class="hint">Số nhân sự BHXH <input type="number" id="qpBhS" min="1" max="5000"></label>
-          <label class="hint">Số nhân sự TNCN <input type="number" id="qpTnS" min="1" max="5000"></label>
+          <label>Số nhân sự BHXH <input type="number" id="qpBhS" min="1" max="5000"></label>
+          <label>Số nhân sự TNCN <input type="number" id="qpTnS" min="1" max="5000"></label>
         </div>
       </details>
     </div>
@@ -1144,37 +1218,48 @@ let qp = {pkg:"professional", users:3, newco:false, addonCfg:JSON.parse(JSON.str
 function qpReset(){ QP_KEYS.forEach(k=>delete qp[k]); renderQp(); }
 function qpForget(k){ delete qp[k]; }
 function qpSave(){ lsSet(QP_LS, {pkg:qp.pkg, users:qp.users, newco:qp.newco, addonCfg:qp.addonCfg}); }
-function qpGroups(){
-  const A = QD.ADDONS, sw = calcSoftware;
-  const pk = QD.PKG[qp.pkg];
-  return [
-    {k:"term", t:"Phần mềm AMIS Kế toán", o:[1,2,3,5,7].map(y=>({id:y, l:y+" năm", p:sw(pk,y,qp.users,qp.newco&&!!pk.newco).total}))},
-    {k:"meinvoice", t:"Hóa đơn đầu ra meInvoice", o:A.meinvoice.items.map(i=>({id:i.id, l:fmt(+i.id)}))},
-    {k:"inbot", t:"Hóa đơn đầu vào Inbot", o:A.inbot.items.map(i=>({id:i.id, l:fmt(+i.id)+" lượt"}))},
-    {k:"cks", t:"Chữ ký số", o:A.cks.items.map(i=>({id:i.id, l:i.short}))},
-    {k:"bhxh", t:"AMIS BHXH", o:A.bhxh.items.map(i=>({id:i.id, l:i.years+" năm"}))},
-    {k:"tncn", t:"AMIS Thuế TNCN", o:A.tncn.items.map(i=>({id:i.id, l:i.years+" năm"}))},
-    {k:"mtt", t:"Hóa đơn máy tính tiền", o:A.mtt.items.map(i=>({id:i.id, l:fmt(i.count)}))},
-    {k:"bankhub", t:"Ngân hàng điện tử Bankhub", o:A.bankhub.items.map(i=>({id:i.id, l:i.short}))}
-  ];
+function qpItems(){
+  const A = QD.ADDONS;
+  return {
+    main:[
+      {k:"term", t:"Phần mềm AMIS Kế toán", o:[1,2,3,5,7].map(y=>({id:y, l:y+" năm"}))},
+      {k:"meinvoice", t:"Hóa đơn điện tử meInvoice", sel:true, o:A.meinvoice.items.map(i=>({id:i.id, l:fmt(+i.id)+" hóa đơn"}))},
+      {k:"inbot", t:"Hóa đơn đầu vào Inbot", sel:true, o:A.inbot.items.map(i=>({id:i.id, l:fmt(+i.id)+" lượt"}))},
+      {k:"cks", t:"Chữ ký số", o:A.cks.items.map(i=>({id:i.id, l:(+i.id)+" năm"}))}
+    ],
+    more:[
+      {k:"bhxh", t:"AMIS Bảo hiểm xã hội", o:A.bhxh.items.map(i=>({id:i.id, l:i.years+" năm"}))},
+      {k:"tncn", t:"AMIS Thuế TNCN", o:A.tncn.items.map(i=>({id:i.id, l:i.years+" năm"}))},
+      {k:"mtt", t:"Hóa đơn máy tính tiền", sel:true, o:A.mtt.items.map(i=>({id:i.id, l:fmt(i.count)+" hóa đơn"}))},
+      {k:"bankhub", t:"Ngân hàng điện tử Bankhub", o:A.bankhub.items.map(i=>({id:i.id, l:fmt(+i.id)+" giao dịch"}))}
+    ]
+  };
 }
-function qpPrice(k,id){
-  const c = Object.assign({pkg:qp.pkg,users:qp.users,newco:qp.newco,addonCfg:qp.addonCfg});
-  const l = k==="term" ? QH.softwareLine(QD, Object.assign(c,{term:id})) : QH.addonLine(QD, k, id, qp.addonCfg);
-  return l ? l.sl*l.don_gia - l.ud : 0;
+function qpLine(k){
+  if(qp[k]==null) return null;
+  return k==="term" ? QH.softwareLine(QD, qp) : QH.addonLine(QD, k, qp[k], qp.addonCfg);
+}
+function qpRow(g){
+  const cur = qp[g.k]==null ? "" : String(qp[g.k]);
+  const l = qpLine(g.k);
+  const opts = g.sel
+    ? `<select data-k="${g.k}" class="${cur?"on":""}"><option value="">Không lấy</option>${g.o.map(o=>`<option value="${o.id}"${String(o.id)===cur?" selected":""}>${esc(o.l)}</option>`).join("")}</select>`
+    : g.o.map(o=>`<button type="button" data-k="${g.k}" data-id="${o.id}" class="${String(o.id)===cur?"on":""}">${esc(o.l)}</button>`).join("");
+  return `<div class="qp-item"><div class="qp-name">${esc(g.t)}</div><div class="qp-opts">${opts}</div><div class="qp-ud">${l ? (l.ud ? "Ưu đãi <b>"+fmt(l.ud)+" đ</b>" : "Không ưu đãi") : ""}</div></div>`;
 }
 function renderQp(){
   if(!QD || !QH){ $("qp").classList.add("hidden"); return; }
   $("qpPkg").innerHTML = Object.entries(QD.PKG).map(([k,v])=>`<button type="button" data-pkg="${k}" class="${qp.pkg===k?"on":""}">${esc(v.label.charAt(0)+v.label.slice(1).toLowerCase())}</button>`).join("");
   $("qpNew").innerHTML = `<button type="button" data-new="0" class="${qp.newco?"":"on"}">Giá thường</button><button type="button" data-new="1" class="${qp.newco?"on":""}">DN mới thành lập</button>`;
-  $("qpUsers").value = qp.users;
+  $("qpUsersV").textContent = qp.users;
   const cf = qp.addonCfg;
   $("qpMiY").value=cf.meinvoice.years; $("qpMiD").value=cf.meinvoice.disc; $("qpMiB1").checked=cf.meinvoice.promo==="b1g1";
   $("qpIbY").value=cf.inbot.years; $("qpIbD").value=cf.inbot.disc; $("qpMtY").value=cf.mtt.years;
   $("qpBhS").value=cf.bhxh.staff; $("qpTnS").value=cf.tncn.staff;
-  $("qpGroups").innerHTML = qpGroups().map(g=>`<div class="qp-g"><span>${esc(g.t)}</span><div class="qp-c" data-k="${g.k}">
-    ${g.o.map(o=>`<button type="button" data-id="${o.id}" class="${String(qp[g.k])===String(o.id)?"on":""}">${esc(o.l)}<small>${fmt(qpPrice(g.k,o.id))}</small></button>`).join("")}
-    </div></div>`).join("");
+  const G = qpItems();
+  $("qpMain").innerHTML = G.main.map(qpRow).join("");
+  $("qpMore").innerHTML = G.more.map(qpRow).join("");
+  if(G.more.some(g=>qp[g.k]!=null)) $("qpMoreBox").open = true;
 }
 function qpApply(){
   const ls = QH.lines(QD, qp).map(l=>({auto:l.nhom==="terms"?"term":l.nhom, catIdx:null, ten:l.ten, dvt:l.dvt, sl:l.sl, don_gia:l.don_gia, ud:l.ud?fmt(l.ud):""}));
@@ -1186,15 +1271,17 @@ $("qp").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.pkg){ qp.pkg=b.dataset.pkg; qpSave(); return qpApply(); }
   if(b.dataset.new){ qp.newco=b.dataset.new==="1"; qpSave(); return qpApply(); }
-  const g = b.closest("[data-k]"); if(!g) return; const k=g.dataset.k;
+  if(b.dataset.u){ qp.users=Math.max(3,Math.min(200,qp.users+ +b.dataset.u)); qpSave(); return qpApply(); }
+  const k=b.dataset.k; if(!k) return;
   const v = k==="term" ? +b.dataset.id : b.dataset.id;
   if(String(qp[k])===String(v)) delete qp[k]; else qp[k]=v;
   qpApply();
 });
 $("qp").addEventListener("change", e=>{
-  const t=e.target, cf=qp.addonCfg, n=(v,a,b,d)=>{ v=parseFloat(String(v).replace(",",".")); return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d; };
-  if(t.id==="qpUsers") qp.users=Math.round(n(t.value,3,200,3));
-  else if(t.id==="qpMiY") cf.meinvoice.years=Math.round(n(t.value,1,30,10));
+  const t=e.target;
+  if(t.tagName==="SELECT" && t.dataset.k){ if(t.value) qp[t.dataset.k]=t.value; else delete qp[t.dataset.k]; return qpApply(); }
+  const cf=qp.addonCfg, n=(v,a,b,d)=>{ v=parseFloat(String(v).replace(",",".")); return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d; };
+  if(t.id==="qpMiY") cf.meinvoice.years=Math.round(n(t.value,1,30,10));
   else if(t.id==="qpMiD") cf.meinvoice.disc=n(t.value,0,100,30);
   else if(t.id==="qpMiB1") cf.meinvoice.promo=t.checked?"b1g1":"pct";
   else if(t.id==="qpIbY") cf.inbot.years=Math.round(n(t.value,1,30,10));

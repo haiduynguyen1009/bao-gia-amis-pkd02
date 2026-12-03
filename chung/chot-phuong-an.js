@@ -32,14 +32,8 @@ function softwareLine(D, c) {
   const t = +c.term, users = Math.max(3, Math.round(c.users || 3)), newco = !!(c.newco && pk.newco);
   const ts = newco ? pk.newco.terms : pk.terms; const def = ts[t]; if (!def) return null;
   const g = root.calcSoftware(pk, t, users, newco);
-  // Mô tả: "Thời gian sử dụng: 05 năm. Tài nguyên: 60 tháng sử dụng phần mềm, 500 số hóa đơn GTGT, ..."
-  const ls = def.lines.slice(1).map(plain).map(s => s.replace(/^-\s*/, ''));
-  const iRes = ls.findIndex(s => /^Tài nguyên/i.test(s));
-  const head = (iRes < 0 ? ls : ls.slice(0, iRes)).join('. ');
-  const res = iRes < 0 ? [] : ls.slice(iRes + 1);
   const label = pk.label.charAt(0) + pk.label.slice(1).toLowerCase();
-  const ten = 'Phần mềm MISA AMIS Kế toán – gói ' + label + ' – ' + pad2(users) + ' người dùng' + (users > 3 ? ' (3 + ' + (users - 3) + ' mua thêm)' : '') +
-    '\n' + head + (res.length ? '. Tài nguyên: ' + res.join(', ') : '') + (newco ? '. Giá ưu đãi doanh nghiệp mới thành lập' : '');
+  const ten = 'Phần mềm MISA AMIS Kế toán – gói ' + label + ' – ' + pad2(users) + ' người dùng';
   return { nhom: 'terms', ten, dvt: 'Năm', sl: t, don_gia: g.annual, ud: g.disc };
 }
 
@@ -60,8 +54,7 @@ function addonLine(D, key, id, cfgAll) {
     else pct = cfg.disc != null && cfg.disc !== '' ? +cfg.disc : ad.disc;
     const g = root.calcAddon(ad, it, yrs, pct);
     const goi = plain(it.name).replace(/^Gói\s*/i, '').replace(/\s*-\s*/, '-') + (ad.unit ? ' ' + ad.unit : '');
-    const ten = title + ' – gói ' + goi +
-      '\nĐã gồm phí duy trì dịch vụ ' + yrs + ' năm (' + fmt(ad.fee) + ' đ/năm)' + (gift ? '. Tặng thêm ' + fmt(gift) + ' hóa đơn' : '');
+    const ten = title + ' – gói ' + goi + (gift ? ', tặng thêm ' + fmt(gift) + ' hóa đơn' : '');
     return { nhom: key, ten, dvt: 'Gói', sl: 1, don_gia: g.price, ud: g.disc };
   }
   // Bankhub, chữ ký số: giá cố định trong bảng giá
