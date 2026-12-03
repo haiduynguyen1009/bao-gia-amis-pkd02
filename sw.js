@@ -3,11 +3,11 @@
    - Thư viện (bao-gia/lib), font/logo (bao-gia/assets), icon: lưu lâu dài, chỉ tải 1 lần.
      Nếu thay file trong lib/ hoặc assets/, tăng STATIC_V lên để máy nhân viên tải lại. */
 const BUILD = '__BUILD__';
-const STATIC_V = 'pkd02-static-v1';
+const STATIC_V = 'pkd02-static-v2';
 const APP_V = 'pkd02-app-' + BUILD;
 const FONT_V = 'pkd02-fonts-v1';
 
-const APP_FILES = ['./', 'bao-gia/', 'hop-dong/', 'chung/du-lieu-amis.js', 'chung/tinh-gia-amis.js', 'chung/chot-phuong-an.js', 'manifest.webmanifest'];
+const APP_FILES = ['./', 'bao-gia/', 'hop-dong/', 'chung/du-lieu-amis.js', 'chung/tinh-gia-amis.js', 'chung/chot-phuong-an.js', 'chung/giao-dien.css', 'manifest.webmanifest'];
 const STATIC_FILES = [
   'bao-gia/lib/pdf-lib.min.js', 'bao-gia/lib/fontkit.umd.min.js', 'bao-gia/lib/pdf.min.js', 'bao-gia/lib/pdf.worker.min.js',
   'bao-gia/lib/jszip.min.js', 'bao-gia/lib/docx.umd.js',

@@ -10,6 +10,7 @@ Trang tạo báo giá và hợp đồng AMIS. Chạy hoàn toàn trên trình du
 - `hop-dong/index.html`: tạo hợp đồng cung cấp phần mềm. Khung "Chọn nhanh AMIS" lấy giá từ `chung/`; tab Bảng giá (nhúng giữa `/*CAT*/` và `/*CAT_END*/`) dành cho SME và dòng nhập tay.
 - `chung/du-lieu-amis.js`: bảng giá + nội dung báo giá AMIS. **Đổi giá ở đây, cả báo giá và hợp đồng đổi theo.**
 - `chung/tinh-gia-amis.js`: công thức tính giá (năm 2 giảm 10%, từ 3 năm giảm 15%/20%...) và dựng PDF báo giá.
+- `chung/giao-dien.css`: giao diện chung cả 3 trang theo tông misa.vn (màu, nút, thẻ). **Đổi màu ở các biến `--m-*` đầu file.**
 - `chung/chot-phuong-an.js`: quy đổi phương án khách chốt thành dòng hợp đồng; chuyển dữ liệu từ báo giá sang hợp đồng.
 - `manifest.webmanifest`, `sw.js`, `icons/`: cho phép cài như app trên điện thoại và mở được khi mất mạng. Trang và `chung/` luôn lấy bản mới khi có mạng; nếu thay file trong `bao-gia/lib/` hoặc `bao-gia/assets/` thì tăng `STATIC_V` trong `sw.js`.
 - `.github/workflows/deploy.yml`: mỗi lần push lên `main`, GitHub Actions kiểm tra file rồi đăng lên GitHub Pages.

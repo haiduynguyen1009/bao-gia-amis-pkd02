@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-page="bao-gia">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -155,32 +155,17 @@ dialog.chot::backdrop{background:rgba(4,40,48,.55)}
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<meta name="theme-color" content="#12c2d6">
+<meta name="theme-color" content="#0b1033">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PKD02">
+<link rel="stylesheet" href="../chung/giao-dien.css">
 </head>
 <body>
-<nav class="pkd-nav" aria-label="Công cụ PKD02"><a class="home" href="../">⌂ PKD02</a><a href="../bao-gia/" aria-current="page">🧾 Báo giá</a><a href="../hop-dong/">📝 Hợp đồng</a></nav>
+<nav class="pkd-nav" aria-label="Công cụ PKD02"><a class="home" href="../"><span class="mk" aria-hidden="true">P2</span>PKD02</a><a href="../bao-gia/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Báo giá</a><a href="../hop-dong/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Hợp đồng</a></nav>
 <header>
-  <svg class="splash" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity=".05"/></linearGradient></defs>
-    <path d="M0 210 C150 170 260 250 420 215 C580 180 650 240 820 205 C990 170 1080 225 1200 195 L1200 300 L0 300Z" fill="url(#w1)"/>
-    <path d="M0 245 C180 215 300 280 470 250 C640 220 760 275 930 245 C1060 222 1130 255 1200 238 L1200 300 L0 300Z" fill="#ffffff" fill-opacity=".28"/>
-    <path d="M0 270 C200 248 330 292 520 270 C700 250 820 292 1000 270 C1100 258 1160 275 1200 268 L1200 300 L0 300Z" fill="var(--bg)"/>
-    <g fill="#ffffff"><circle class="bub" cx="1010" cy="70" r="26" fill-opacity=".18"/><circle class="bub" cx="1080" cy="130" r="12" fill-opacity=".35"/><circle class="bub" cx="930" cy="140" r="8" fill-opacity=".4"/><circle class="bub" cx="1140" cy="55" r="6" fill-opacity=".5"/><circle class="bub" cx="860" cy="60" r="14" fill-opacity=".22"/><circle class="bub" cx="760" cy="120" r="5" fill-opacity=".5"/></g>
-    <g fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"><path d="M1010 70 m-14 -6 a16 16 0 0 1 10 -8"/><path d="M860 60 m-8 -4 a9 9 0 0 1 6 -5"/></g>
-  </svg>
-  <div class="fauna" aria-hidden="true">
-    <svg class="sun" viewBox="0 0 80 80"><g class="rays" stroke="#ffe066" stroke-width="5" stroke-linecap="round"><path d="M40 4v10M40 66v10M4 40h10M66 40h10M14.5 14.5l7 7M58.5 58.5l7 7M14.5 65.5l7-7M58.5 21.5l7-7"/></g><circle cx="40" cy="40" r="20" fill="#ffd43b" stroke="#fff" stroke-width="3"/><circle cx="33" cy="37" r="2.6" fill="#7a4b00"/><circle cx="47" cy="37" r="2.6" fill="#7a4b00"/><path d="M32 45q8 7 16 0" fill="none" stroke="#7a4b00" stroke-width="2.6" stroke-linecap="round"/><circle cx="28" cy="44" r="3" fill="#ff9f8a" opacity=".7"/><circle cx="52" cy="44" r="3" fill="#ff9f8a" opacity=".7"/></svg>
-    <span class="bird b1"><svg viewBox="0 0 48 28"><path class="w" d="M3 15Q12 1 24 15Q36 1 45 15" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="24" cy="17" rx="4.5" ry="3.5" fill="#fff"/><path d="M28 16l4 1.5-4 1.5z" fill="#ffb703"/></svg></span>
-    <span class="bird b2"><svg viewBox="0 0 48 28"><path class="w" d="M3 15Q12 1 24 15Q36 1 45 15" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="24" cy="17" rx="4.5" ry="3.5" fill="#fff"/><path d="M28 16l4 1.5-4 1.5z" fill="#ffb703"/></svg></span>
-    <span class="bird b3"><svg viewBox="0 0 48 28"><path class="w" d="M3 15Q12 1 24 15Q36 1 45 15" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="24" cy="17" rx="4.5" ry="3.5" fill="#fff"/><path d="M28 16l4 1.5-4 1.5z" fill="#ffb703"/></svg></span>
-    <span class="fish f1"><svg viewBox="0 0 72 40"><g class="wig"><path d="M52 20L70 6v28z" fill="#ff7a6b" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="20" rx="24" ry="15" fill="#ff7a6b" stroke="#fff" stroke-width="2.5"/><path d="M30 7q8 -6 14 1" fill="#ff5c4a" stroke="#fff" stroke-width="2"/><path d="M36 12v16M42 13v14" stroke="#ffb3a8" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="17" r="4.5" fill="#fff"/><circle cx="17" cy="17" r="2.2" fill="#063f4a"/><path d="M11 24q4 3 8 1" fill="none" stroke="#063f4a" stroke-width="2" stroke-linecap="round"/></g></svg></span>
-    <span class="fish f2"><svg viewBox="0 0 72 40"><g class="wig"><path d="M52 20L70 6v28z" fill="#ffd43b" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="20" rx="24" ry="14" fill="#ffd43b" stroke="#fff" stroke-width="2.5"/><path d="M28 20h14" stroke="#ffb703" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="17" r="4.5" fill="#fff"/><circle cx="17" cy="17" r="2.2" fill="#063f4a"/><path d="M11 24q4 3 8 1" fill="none" stroke="#063f4a" stroke-width="2" stroke-linecap="round"/></g></svg><i class="bb"></i><i class="bb"></i></span>
-    <span class="fish f3"><svg viewBox="0 0 72 40"><g class="wig"><path d="M52 20L70 6v28z" fill="#7be0c3" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="20" rx="22" ry="13" fill="#7be0c3" stroke="#fff" stroke-width="2.5"/><circle cx="34" cy="14" r="3" fill="#fff" opacity=".7"/><circle cx="40" cy="22" r="2.5" fill="#fff" opacity=".7"/><circle cx="18" cy="17" r="4.2" fill="#fff"/><circle cx="17" cy="17" r="2" fill="#063f4a"/><path d="M11 24q4 3 8 1" fill="none" stroke="#063f4a" stroke-width="2" stroke-linecap="round"/></g></svg></span>
-  </div>
-  <h1>Tạo báo giá AMIS Kế toán</h1>
+  <p class="m-eyebrow"><i></i>PKD02 · AMIS Kế toán</p>
+  <h1>Tạo báo giá <span class="m-grad">AMIS Kế toán</span></h1>
   <p>Điền tên khách, chọn gói phần mềm, tick các gói sản phẩm cần báo, rồi tải file PDF theo mẫu báo giá MISA. Mỗi dòng tên là một công ty, mỗi công ty ra một file.</p>
 </header>
 <noscript><p style="margin:16px;padding:14px;border-radius:12px;background:#fff3cd;color:#5a4300">Trình xem này không chạy được công cụ. Hãy mở bằng Safari hoặc Chrome.</p></noscript>

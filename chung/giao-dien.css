@@ -1,0 +1,186 @@
+/* Giao diện chung PKD02 theo tinh thần misa.vn
+   Nền trắng xám nhạt, chữ xanh đen, xanh MISA làm màu chính, đầu trang navy có quầng sáng cyan–xanh.
+   File này nạp SAU CSS riêng của từng trang, chỉ đổi màu, khoảng cách, nút. Không đổi chức năng.
+   Đổi màu cả 3 trang: sửa các biến --m-* bên dưới. */
+:root{
+  color-scheme:light;
+  --m-navy:#0b1033; --m-navy2:#151d57; --m-blue:#245fdf; --m-blue-h:#1b4cc0; --m-blue-soft:#eef3fe; --m-blue-line:#c9d8fb;
+  --m-cyan:#00d2e6; --m-ink:#181d27; --m-mute:#535862; --m-line:#e4e7ec; --m-bg:#f5f7fb; --m-card:#ffffff; --m-red:#e5402f;
+  --m-font:"Times New Roman",Tinos,Times,serif;
+  --m-shadow:0 1px 2px rgba(16,24,40,.05),0 16px 36px -18px rgba(16,24,40,.18);
+  --m-ease:cubic-bezier(.2,.8,.2,1);
+  --m-hero:radial-gradient(70% 140% at 88% -10%,rgba(56,132,255,.55),transparent 62%),
+           radial-gradient(45% 90% at 100% 110%,rgba(0,210,230,.28),transparent 70%),
+           radial-gradient(40% 80% at 0% 120%,rgba(36,95,223,.35),transparent 70%),
+           linear-gradient(160deg,var(--m-navy) 0%,var(--m-navy2) 100%);
+  --m-grad-text:linear-gradient(95deg,#3cf0e0 0%,#5aa2ff 55%,#9cc2ff 100%);
+}
+html,body{background:var(--m-bg)}
+body{color:var(--m-ink);font-family:var(--m-font);background-image:none !important}
+::selection{background:#cfe0ff}
+
+/* ---------- Thanh chuyển công cụ ---------- */
+.pkd-nav{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--m-line);padding:8px max(16px,env(safe-area-inset-left,0px));gap:6px;font:15px/1.2 var(--m-font)}
+.pkd-nav a{display:inline-flex;align-items:center;gap:8px;color:var(--m-mute);padding:8px 14px;border-radius:10px;min-height:40px;font-weight:700;transition:background-color .16s var(--m-ease),color .16s var(--m-ease)}
+.pkd-nav a svg{width:18px;height:18px;flex:none}
+.pkd-nav a:hover{background:#f2f4f7;color:var(--m-ink)}
+.pkd-nav a[aria-current="page"]{background:var(--m-blue-soft);color:var(--m-blue)}
+.pkd-nav .home{color:var(--m-ink);margin-right:10px;padding-left:4px}
+.pkd-nav .home .mk{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--m-blue);color:#fff;font-size:13px;letter-spacing:.3px}
+.pkd-nav .home:hover{background:transparent}
+
+/* ---------- Nút dùng chung: nhấc nhẹ khi rê, lún khi bấm ---------- */
+.btn,.seg button,.chip,.qp-opts button,.qp-seg button,.qp-step button,nav button,.seg2 button{transition:transform .16s var(--m-ease),background-color .16s var(--m-ease),border-color .16s var(--m-ease),color .16s var(--m-ease),box-shadow .16s var(--m-ease)}
+.btn:active:not(:disabled),.seg button:active,.chip:active,.qp-opts button:active,.qp-step button:active,nav button:active{transform:scale(.97)}
+@media (hover:hover){.btn:hover:not(:disabled){transform:translateY(-1px)}}
+:focus-visible{outline:3px solid #8db2ff !important;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:0s !important;animation-duration:0s !important}}
+
+/* =====================================================================
+   TRANG BÁO GIÁ
+   ===================================================================== */
+html[data-page="bao-gia"]{
+  --bg:var(--m-bg); --card:var(--m-card); --ink:var(--m-ink); --mute:var(--m-mute); --line:var(--m-line);
+  --soft:var(--m-blue-soft); --pbg:var(--m-blue); --pfg:#fff; --sea:var(--m-navy2); --sky:#8db2ff; --aqua:var(--m-blue); --pink:var(--m-red);
+}
+html[data-page="bao-gia"] header{background:var(--m-hero);padding:clamp(34px,5vw,64px) max(5vw,16px) clamp(84px,9vw,112px)}
+html[data-page="bao-gia"] header h1{font-size:clamp(32px,4.4vw,52px);letter-spacing:-.4px;text-shadow:none}
+html[data-page="bao-gia"] header p{color:rgba(255,255,255,.82);font-weight:400;font-size:17px;max-width:62ch}
+.m-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:14px}
+.m-eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--m-cyan);box-shadow:0 0 0 4px rgba(0,210,230,.2)}
+.m-grad{background:var(--m-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-page="bao-gia"] .card{border:1px solid var(--m-line);border-radius:20px;box-shadow:var(--m-shadow)}
+html[data-page="bao-gia"] textarea,html[data-page="bao-gia"] input[type=text],html[data-page="bao-gia"] .dl input,html[data-page="bao-gia"] .cfg input,html[data-page="bao-gia"] .stepper input,html[data-page="bao-gia"] .dlink input{background:#fff;border-radius:10px;border-color:#d0d5dd}
+html[data-page="bao-gia"] textarea:focus,html[data-page="bao-gia"] input:focus{outline:0;border-color:var(--m-blue);box-shadow:0 0 0 4px rgba(36,95,223,.14)}
+html[data-page="bao-gia"] .seg button{border-radius:10px;background:#fff;border-color:#d0d5dd}
+html[data-page="bao-gia"] .seg button[aria-pressed=true]{background:var(--m-blue);border-color:var(--m-blue);color:#fff;box-shadow:0 6px 16px -8px rgba(36,95,223,.6)}
+html[data-page="bao-gia"] .chip{background:#fff;border-color:#d0d5dd;border-radius:10px}
+html[data-page="bao-gia"] .chip:hover{border-color:var(--m-blue);color:var(--m-blue)}
+html[data-page="bao-gia"] fieldset{border:1px solid var(--m-line);border-radius:14px;background:#fcfcfd}
+html[data-page="bao-gia"] legend{color:var(--m-blue);background:#fff;border-radius:6px}
+html[data-page="bao-gia"] .opt{background:#fff;border-color:var(--m-line);border-radius:12px;transition:transform .16s var(--m-ease),border-color .16s var(--m-ease),background-color .16s var(--m-ease)}
+html[data-page="bao-gia"] .opt:hover{border-color:var(--m-blue-line)}
+html[data-page="bao-gia"] .opt input{accent-color:var(--m-blue)}
+html[data-page="bao-gia"] .opt:has(input:checked){border-color:var(--m-blue);background:var(--m-blue-soft);box-shadow:inset 0 0 0 1px var(--m-blue)}
+html[data-page="bao-gia"] .row{background:#fff;border-color:var(--m-line);border-radius:14px}
+html[data-page="bao-gia"] .row[data-on=true]{border-color:var(--m-blue);box-shadow:0 0 0 1px var(--m-blue) inset}
+html[data-page="bao-gia"] .btn{border-radius:10px;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+html[data-page="bao-gia"] .btn:hover:not(:disabled){background:var(--m-blue-h)}
+html[data-page="bao-gia"] .btn.alt{background:#fff;border-color:#d0d5dd;color:var(--m-ink)}
+html[data-page="bao-gia"] .btn.alt:hover:not(:disabled){background:#f9fafb;border-color:var(--m-blue);color:var(--m-blue)}
+html[data-page="bao-gia"] .btn.hd{background:var(--m-navy2);color:#fff}
+html[data-page="bao-gia"] .btn.hd:hover:not(:disabled){background:var(--m-navy)}
+html[data-page="bao-gia"] .btn.pink{background:var(--m-red);box-shadow:0 8px 20px -10px rgba(229,64,47,.7)}
+html[data-page="bao-gia"] .btn.pink:hover:not(:disabled){background:#c9321f}
+html[data-page="bao-gia"] .lnk{color:var(--m-blue)}
+html[data-page="bao-gia"] .drivebox{background:var(--m-blue-soft);border-color:var(--m-blue-line)}
+html[data-page="bao-gia"] .drivebox a{color:var(--m-blue)}
+html[data-page="bao-gia"] #pv h2{font-size:22px}
+html[data-page="bao-gia"] #pages{background:#eef1f6;border:1px solid var(--m-line);border-radius:16px}
+html[data-page="bao-gia"] #pages canvas{box-shadow:0 12px 32px -12px rgba(16,24,40,.28)}
+html[data-page="bao-gia"] #toast{background:var(--m-navy);border-radius:12px;box-shadow:0 12px 30px -12px rgba(11,16,51,.6)}
+html[data-page="bao-gia"] .mbar{background:rgba(255,255,255,.95);border-top-color:var(--m-line);box-shadow:0 -10px 30px -18px rgba(16,24,40,.35)}
+html[data-page="bao-gia"] dialog.chot{border-radius:20px;box-shadow:0 30px 80px -20px rgba(11,16,51,.5)}
+html[data-page="bao-gia"] dialog.chot::backdrop{background:rgba(11,16,51,.55)}
+html[data-page="bao-gia"] .chot .ch label{border-radius:10px;border-color:#d0d5dd}
+html[data-page="bao-gia"] .chot .ch label:has(input:checked){border-color:var(--m-blue);background:var(--m-blue-soft);color:var(--m-blue)}
+html[data-page="bao-gia"] footer{color:var(--m-mute)}
+
+/* =====================================================================
+   TRANG HỢP ĐỒNG
+   ===================================================================== */
+html[data-page="hop-dong"]{
+  --bg:var(--m-bg); --card:var(--m-card); --ink:var(--m-ink); --muted:var(--m-mute); --line:var(--m-line);
+  --brand:var(--m-blue); --brand2:#142057; --brand-soft:var(--m-blue-soft); --aqua:var(--m-blue); --sky:#8db2ff;
+  --gold:#3884ff; --gold2:#b9d0ff; --gold-deep:var(--m-blue-h);
+}
+html[data-page="hop-dong"] body{font-size:15px}
+html[data-page="hop-dong"] header{background:var(--m-hero);border-bottom:0;padding:28px max(4vw,16px) 30px;gap:18px}
+html[data-page="hop-dong"] header::before{display:none}
+html[data-page="hop-dong"] .logo{animation:none;filter:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+html[data-page="hop-dong"] .logo svg{width:28px;height:28px}
+html[data-page="hop-dong"] header h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.3px;background:var(--m-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+html[data-page="hop-dong"] header .sub{font-size:14px;opacity:1;color:rgba(255,255,255,.78);margin-top:4px}
+html[data-page="hop-dong"] header .sub b{color:#fff;font-weight:700}
+html[data-page="hop-dong"] .streak{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);font-size:13.5px}
+html[data-page="hop-dong"] .streak b{color:var(--m-cyan)}
+html[data-page="hop-dong"] header nav{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:4px;gap:4px}
+html[data-page="hop-dong"] header nav button{border:0;background:transparent;border-radius:9px;padding:9px 16px;font-size:14px;color:rgba(255,255,255,.85);min-height:40px}
+html[data-page="hop-dong"] header nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+html[data-page="hop-dong"] header nav button.on{background:#fff;color:var(--m-navy);font-weight:700;box-shadow:0 4px 14px -6px rgba(0,0,0,.4)}
+html[data-page="hop-dong"] main{padding-top:24px}
+html[data-page="hop-dong"] .card{border:1px solid var(--m-line);border-radius:20px;box-shadow:var(--m-shadow);padding:22px 24px}
+html[data-page="hop-dong"] .card h2{color:var(--m-ink);font-size:20px;gap:12px}
+html[data-page="hop-dong"] .card h2 .n{background:var(--m-blue-soft);color:var(--m-blue);width:32px;height:32px;border-radius:10px;font-size:15px;border:0;box-shadow:none}
+html[data-page="hop-dong"] .f label{font-size:13px;color:var(--m-mute)}
+html[data-page="hop-dong"] input,html[data-page="hop-dong"] select,html[data-page="hop-dong"] textarea{border-color:#d0d5dd;border-radius:10px;font-size:14.5px}
+html[data-page="hop-dong"] input:focus,html[data-page="hop-dong"] select:focus,html[data-page="hop-dong"] textarea:focus{border-color:var(--m-blue);box-shadow:0 0 0 4px rgba(36,95,223,.14)}
+html[data-page="hop-dong"] th{color:var(--m-mute);border-bottom:1px solid var(--m-line);background:#f9fafb;font-size:12.5px;text-transform:uppercase;letter-spacing:.3px}
+html[data-page="hop-dong"] td{border-bottom:1px solid #f2f4f7}
+html[data-page="hop-dong"] .btn{border-radius:10px;border-color:#d0d5dd;font-weight:700;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+html[data-page="hop-dong"] .btn:hover:not(:disabled){border-color:var(--m-blue);color:var(--m-blue)}
+html[data-page="hop-dong"] .btn.primary{background:var(--m-blue);border:1px solid var(--m-blue);color:#fff;box-shadow:0 10px 24px -12px rgba(36,95,223,.8)}
+html[data-page="hop-dong"] .btn.primary:hover:not(:disabled){background:var(--m-blue-h);color:#fff;box-shadow:0 14px 28px -12px rgba(36,95,223,.85)}
+html[data-page="hop-dong"] .btn.primary:active:not(:disabled){box-shadow:0 4px 12px -8px rgba(36,95,223,.8)}
+html[data-page="hop-dong"] .btn.primary::after{display:none}
+html[data-page="hop-dong"] .btn.primary.pdf{background:var(--m-navy2);border-color:var(--m-navy2);box-shadow:0 10px 24px -12px rgba(11,16,51,.8)}
+html[data-page="hop-dong"] .btn.primary.pdf:hover:not(:disabled){background:var(--m-navy);box-shadow:0 14px 28px -12px rgba(11,16,51,.85)}
+html[data-page="hop-dong"] .btn.gold{background:var(--m-blue-soft);border-color:var(--m-blue-line);color:var(--m-blue)}
+html[data-page="hop-dong"] .btn.gold:hover:not(:disabled){background:#e0e9fd;color:var(--m-blue-h);border-color:var(--m-blue)}
+html[data-page="hop-dong"] .btn.x{box-shadow:none}
+html[data-page="hop-dong"] .btn.x:hover:not(:disabled){color:var(--m-red);transform:none}
+html[data-page="hop-dong"] .totals{background:#f9fafb;border:1px solid var(--m-line);border-radius:14px}
+html[data-page="hop-dong"] .totals .big{color:var(--m-blue)}
+html[data-page="hop-dong"] .totals .big::before{content:""}
+html[data-page="hop-dong"] .sticky .card{border:1px solid var(--m-line);background:rgba(255,255,255,.96);backdrop-filter:blur(8px);box-shadow:0 -8px 30px -16px rgba(16,24,40,.25),var(--m-shadow)}
+html[data-page="hop-dong"] .seg button{border:1px solid #d0d5dd;border-radius:14px;padding:12px 14px}
+html[data-page="hop-dong"] .seg button:hover{border-color:var(--m-blue-line)}
+html[data-page="hop-dong"] .seg button.on{border-color:var(--m-blue);background:var(--m-blue-soft);box-shadow:inset 0 0 0 1px var(--m-blue)}
+html[data-page="hop-dong"] .seg button.on b{color:var(--m-blue)}
+html[data-page="hop-dong"] .qp{border:1px solid var(--m-blue-line);border-radius:16px;background:linear-gradient(180deg,#f7f9ff,#fff 120px);box-shadow:none}
+html[data-page="hop-dong"] .qp-head b{color:var(--m-ink);font-size:16px}
+html[data-page="hop-dong"] .qp-seg{background:#f2f4f7;border-radius:10px}
+html[data-page="hop-dong"] .qp-seg button{border-radius:8px}
+html[data-page="hop-dong"] .qp-seg button.on{color:var(--m-blue);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+html[data-page="hop-dong"] .qp-step button{border-radius:10px;color:var(--m-blue);border-color:#d0d5dd}
+html[data-page="hop-dong"] .qp-step button:hover{border-color:var(--m-blue)}
+html[data-page="hop-dong"] .qp-item{border-bottom:1px solid #f2f4f7}
+html[data-page="hop-dong"] .qp-opts button{border-color:#d0d5dd;border-radius:10px}
+html[data-page="hop-dong"] .qp-opts button:hover{border-color:var(--m-blue);color:var(--m-blue)}
+html[data-page="hop-dong"] .qp-opts button.on{background:var(--m-blue);border-color:var(--m-blue);color:#fff}
+html[data-page="hop-dong"] .qp-opts select.on{border-color:var(--m-blue);background:var(--m-blue-soft);color:var(--m-blue)}
+html[data-page="hop-dong"] .qp-ud b{color:var(--m-blue)}
+html[data-page="hop-dong"] .qp-more>summary,html[data-page="hop-dong"] .qp-cfg>summary,html[data-page="hop-dong"] details summary{color:var(--m-blue)}
+html[data-page="hop-dong"] .qf{border:1px dashed var(--m-blue-line);background:#f7f9ff}
+html[data-page="hop-dong"] .pill{background:var(--m-blue-soft);color:var(--m-blue)}
+html[data-page="hop-dong"] .pill.grey{background:#f2f4f7;color:var(--m-mute)}
+html[data-page="hop-dong"] code{background:#f2f4f7}
+html[data-page="hop-dong"] .msg.ok{background:#ecfdf3;color:#067647}
+html[data-page="hop-dong"] .his-item{border-color:var(--m-line);border-radius:14px}
+html[data-page="hop-dong"] .his-item .t{color:var(--m-ink)}
+html[data-page="hop-dong"] .his-item .amt{color:var(--m-blue)}
+html[data-page="hop-dong"] .lucky{color:var(--m-blue)}
+html[data-page="hop-dong"] #send{background:rgba(11,16,51,.55)}
+html[data-page="hop-dong"] #send .sbox{border:1px solid var(--m-line);border-radius:20px}
+html[data-page="hop-dong"] #send .shead{color:var(--m-ink)}
+html[data-page="hop-dong"] .seg2{background:#f2f4f7;border-radius:10px}
+html[data-page="hop-dong"] .seg2 button{border-radius:8px}
+html[data-page="hop-dong"] .seg2 button.on{color:var(--m-blue)}
+html[data-page="hop-dong"] #win{background:radial-gradient(circle at 50% 40%,rgba(56,132,255,.3),rgba(11,16,51,.82))}
+html[data-page="hop-dong"] #win .box{background:var(--m-hero);border:1px solid rgba(255,255,255,.25);border-radius:24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+html[data-page="hop-dong"] #win h3{background:var(--m-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+html[data-page="hop-dong"] #win .reels span{border:1px solid rgba(255,255,255,.6);border-radius:14px;background:#fff;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+html[data-page="hop-dong"] #win .money{color:#fff}
+@keyframes flash{0%{background:#dbe7ff;border-color:var(--m-blue)}100%{background:#fff}}
+@media (max-width:700px){
+  html[data-page="hop-dong"] header{padding:18px 14px 20px}
+  html[data-page="hop-dong"] .logo{width:44px;height:44px}
+  html[data-page="hop-dong"] header nav{width:100%}
+  html[data-page="hop-dong"] .card{padding:16px 14px;border-radius:16px}
+}
+html[data-page="hop-dong"] header .streak{margin-left:auto}
+html[data-page="hop-dong"] header nav{margin-left:0}
+html[data-page="hop-dong"] .seg button .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#f2f4f7;color:var(--m-mute);flex:none}
+html[data-page="hop-dong"] .seg button.on .ic{background:#fff;color:var(--m-blue)}
+html[data-page="hop-dong"] header nav button{white-space:nowrap}
+@media (max-width:700px){html[data-page="hop-dong"] header nav button{padding:9px 6px}html[data-page="hop-dong"] .logo{display:none}}

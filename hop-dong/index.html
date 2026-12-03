@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-page="hop-dong">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -267,24 +267,25 @@ code{background:#e3f7f9}
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<meta name="theme-color" content="#12c2d6">
+<meta name="theme-color" content="#0b1033">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PKD02">
+<link rel="stylesheet" href="../chung/giao-dien.css">
 </head>
 <body>
-<nav class="pkd-nav" aria-label="Công cụ PKD02"><a class="home" href="../">⌂ PKD02</a><a href="../bao-gia/">🧾 Báo giá</a><a href="../hop-dong/" aria-current="page">📝 Hợp đồng</a></nav>
+<nav class="pkd-nav" aria-label="Công cụ PKD02"><a class="home" href="../"><span class="mk" aria-hidden="true">P2</span>PKD02</a><a href="../bao-gia/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Báo giá</a><a href="../hop-dong/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Hợp đồng</a></nav>
 <header>
-  <div class="logo" aria-hidden="true">🍀</div>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg></div>
   <div>
     <h1>Chốt Là Thắng</h1>
     <div class="sub">PKD02 <span id="teamBadge" class="hidden">· bản dùng chung cho team</span> · Nhập thông tin, bấm chốt, nhận file Word · <b id="luckyLine">Hôm nay là ngày may mắn của bạn!</b></div>
   </div>
   <div class="streak" title="Số hợp đồng bạn tạo hôm nay trên máy này">🔥 Hôm nay đã chốt <b id="streakN">0</b> HĐ</div>
   <nav>
-    <button id="tabMake" class="on">📝 Tạo hợp đồng</button>
-    <button id="tabHis">🗂️ Lịch sử</button>
-    <button id="tabCat">💎 Bảng giá</button>
+    <button id="tabMake" class="on">Tạo hợp đồng</button>
+    <button id="tabHis">Lịch sử</button>
+    <button id="tabCat">Bảng giá</button>
   </nav>
 </header>
 
@@ -296,8 +297,8 @@ code{background:#e3f7f9}
     <div class="grid">
       <div class="f c12"><label>Loại hợp đồng <span class="req">*</span></label>
         <div class="seg" id="mauSeg">
-          <button type="button" data-m="ol" class="on"><span class="ic">☁️</span><span><b>AMIS Kế toán &amp; sản phẩm online</b><small>Mẫu SP-OL-HĐ-VI-DA-4.0 · có cột ưu đãi</small></span></button>
-          <button type="button" data-m="sme"><span class="ic">💻</span><span><b>MISA SME – trả phí hàng năm</b><small>HĐ cung cấp quyền sử dụng phần mềm</small></span></button>
+          <button type="button" data-m="ol" class="on"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 13 3.5 3.5 0 0 0 6 19z"/></svg></span><span><b>AMIS Kế toán &amp; sản phẩm online</b><small>Mẫu SP-OL-HĐ-VI-DA-4.0 · có cột ưu đãi</small></span></button>
+          <button type="button" data-m="sme"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></span><span><b>MISA SME – trả phí hàng năm</b><small>HĐ cung cấp quyền sử dụng phần mềm</small></span></button>
         </div>
         <span class="hint" id="mauNote"></span>
       </div>
@@ -310,7 +311,7 @@ code{background:#e3f7f9}
   </div>
 
   <div class="card">
-    <h2><span class="n">2</span>Bên A – Khách hàng quý 🤝</h2>
+    <h2><span class="n">2</span>Bên A – Khách hàng</h2>
     <div class="qf" id="qfBox">
       <div class="qf-head"><b>⚡ Điền nhanh</b><span class="hint">Dán tin nhắn Zalo, chữ ký email, thông tin công ty… hoặc chụp ảnh giấy phép kinh doanh / danh thiếp</span></div>
       <textarea id="qfText" rows="3" placeholder="VD: CÔNG TY TNHH ABC – MST 0312345678 – Đ/c: 12 Lê Lợi, Q.1, TP.HCM – Giám đốc: Ông Nguyễn Văn A – 0901 234 567 – ketoan@abc.vn"></textarea>
@@ -335,7 +336,7 @@ code{background:#e3f7f9}
   </div>
 
   <div class="card">
-    <h2><span class="n">3</span>Sản phẩm &amp; giá 🛒</h2>
+    <h2><span class="n">3</span>Sản phẩm &amp; giá</h2>
     <div class="qp" id="qp">
       <div class="qp-head"><b>⚡ Chọn nhanh sản phẩm AMIS</b><span class="hint">Bấm chọn là thêm vào bảng bên dưới, bấm lại để bỏ</span></div>
       <div class="qp-top">
@@ -384,7 +385,7 @@ code{background:#e3f7f9}
   </div>
 
   <div class="card">
-    <h2><span class="n">4</span><span id="h4">Ưu đãi khác &amp; tổng tiền 🎁</span></h2>
+    <h2><span class="n">4</span><span id="h4">Ưu đãi khác &amp; tổng tiền</span></h2>
     <div class="grid ud-col">
       <div class="f c8"><label>Nội dung ưu đãi khác (mỗi dòng 1 ý)</label><textarea id="ud_khac_mo_ta" rows="3" placeholder="- 300 lượt xử lý hóa đơn đầu vào&#10;- 2 tháng phần mềm AMIS Kế toán"></textarea></div>
       <div class="f c4"><label>Số tiền ưu đãi khác (trừ vào tổng)</label><input id="ud_khac_tien" inputmode="numeric" placeholder="0"><span class="hint">Để trống nếu quà tặng không quy ra tiền.</span></div>
@@ -402,9 +403,9 @@ code{background:#e3f7f9}
   <div class="sticky">
     <div class="card" style="margin:0">
       <div class="bar">
-        <button class="btn primary" id="genBtn">🍀 Chốt – tải Word</button>
-        <button class="btn primary pdf" id="pdfBtn">📄 Tải PDF</button>
-        <button class="btn gold" id="sendBtn">💬 Gửi khách</button>
+        <button class="btn primary" id="genBtn">Chốt – tải Word</button>
+        <button class="btn primary pdf" id="pdfBtn">Tải PDF</button>
+        <button class="btn gold" id="sendBtn">Gửi khách</button>
         <button class="btn" id="resetBtn">Làm hợp đồng mới</button>
         <span class="hint" id="genHint">Word để sửa tiếp · PDF để gửi khách qua Zalo/email. File tạo ngay trên máy, thông tin khách không gửi đi đâu.</span>
       </div>
@@ -416,7 +417,7 @@ code{background:#e3f7f9}
 <!-- ============ BẢNG GIÁ ============ -->
 <section id="viewHis" class="hidden">
   <div class="card">
-    <h2>🗂️ Lịch sử hợp đồng <span class="pill grey">trên máy này</span></h2>
+    <h2>Lịch sử hợp đồng <span class="pill grey">trên máy này</span></h2>
     <p class="hint" style="margin-top:0">Các hợp đồng bạn đã tạo trên máy/trình duyệt này (tối đa 200 hợp đồng gần nhất). <b>Mở lại</b> để sửa và xuất lại · <b>Nhân bản</b> để làm hợp đồng mới cho cùng khách (gia hạn, mua thêm).</p>
     <div class="bar" style="margin-bottom:10px"><input id="hisQ" placeholder="🔎 Tìm theo tên khách, mã số thuế, số hợp đồng…" style="flex:1 1 260px"><span class="hint" id="hisCount"></span></div>
     <div id="hisList"></div>
@@ -424,7 +425,7 @@ code{background:#e3f7f9}
 </section>
 <section id="viewCat" class="hidden">
   <div class="card">
-    <h2>💎 Bảng giá sản phẩm <span id="catMode" class="pill grey">…</span></h2>
+    <h2>Bảng giá sản phẩm <span id="catMode" class="pill grey">…</span></h2>
     <p class="hint" id="catNote" style="margin-top:0"></p>
     <div class="bar" style="margin-bottom:10px"><label class="hint" style="font-weight:600">Bảng giá cho mẫu:</label>
       <select id="catMau" style="max-width:320px"><option value="ol">☁️ AMIS Kế toán &amp; sản phẩm online</option><option value="sme">💻 MISA SME – trả phí hàng năm</option></select></div>
@@ -579,7 +580,7 @@ function setMau(m, silent){
   const changed = m!==mau; mau=m;
   document.body.classList.toggle("m-sme", m==="sme");
   document.querySelectorAll("#mauSeg button").forEach(b=>b.classList.toggle("on", b.dataset.m===m));
-  $("h4").textContent = m==="sme" ? "Tổng tiền 💰" : "Ưu đãi khác & tổng tiền 🎁";
+  $("h4").textContent = m==="sme" ? "Tổng tiền 💰" : "Ưu đãi khác & tổng tiền";
   $("payLbl").textContent = m==="sme" ? "Tổng cộng" : "Số tiền phải thanh toán";
   if(changed && typeof qpReset==="function") qpReset();
   if(changed && items.length){ items=[]; $("mauNote").textContent="Đã đổi loại hợp đồng nên danh sách sản phẩm được làm mới."; }
