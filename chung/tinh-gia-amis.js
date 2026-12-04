@@ -266,10 +266,13 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
 
     // tiêu đề + kính gửi
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(o.deadline || ''); const dl = m ? m[3] + '/' + m[2] + '/' + m[1] : '';
-    const TITLE = 'BÁO GIÁ BỘ GIẢI PHÁP TÀI CHÍNH KẾ TOÁN DOANH NGHIỆP', INTRO = 'Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá như sau:';
+    // SME: tiêu đề và lời mở đầu theo mẫu Word SME26-DK-BG-VI-2.0
+    const TITLE = pk.sme ? 'BÁO GIÁ PHẦN MỀM KẾ TOÁN DOANH NGHIỆP VỪA & NHỎ - MISA SME 2026' : 'BÁO GIÁ BỘ GIẢI PHÁP TÀI CHÍNH KẾ TOÁN DOANH NGHIỆP',
+      INTRO = pk.sme ? 'Công ty Cổ phần MISA xin gửi tới Quý khách báo giá phần mềm kế toán doanh nghiệp vừa và nhỏ - MISA SME 2026 phiên bản trả phí định kỳ như sau:' : 'Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá như sau:';
     const nm = clean(o.name);
+    const TL = pk.sme ? ['BÁO GIÁ PHẦN MỀM KẾ TOÁN DOANH NGHIỆP VỪA & NHỎ -', 'MISA SME 2026'] : [TITLE]; // SME: 2 dòng như mẫu Word
     if (TM.title === 'box') {
-    const head = [para('[B#1c4587|' + TITLE + ']', 15.2, 'center')];
+    const head = TL.map(x => para('[B#1c4587|' + x + ']', 15.2, 'center'));
     if (trl(TITLE)) head.push(para('[BI#1c4587|' + clean(trl(TITLE)) + ']', 10.5, 'center'));
     if (dl) { const d = 'Ưu đãi áp dụng đến hết ngày ' + dl; head.push(para('[BI#ff0000|' + d + (trl(d) ? ' / ' + clean(trl(d)) : '') + ']', 10.3, 'center')); }
     const body = [para('[B|Kính gửi' + (trl('Kính gửi') ? ' / ' + trl('Kính gửi') : '') + ': ' + nm + ']', 9.8), para(INTRO, 10.8)];
@@ -287,7 +290,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
     const TC = TM.titleColor, onDark = TM.title === 'banner';
     const head = [];
     if (TM.title === 'minimal') head.push(para('[B' + TM.accent + '|' + SP.toUpperCase() + '  ·  GÓI ' + String(pk.label).toUpperCase() + ']', 8.6));
-    head.push(para('[B' + TC + '|' + TITLE + ']', TM.title === 'minimal' ? 16 : 16.5));
+    TL.forEach(x => head.push(para('[B' + TC + '|' + x + ']', TM.title === 'minimal' ? 16 : 16.5)));
     if (trl(TITLE)) head.push(para('[BI' + (onDark ? '#bcd3ff' : TM.accent) + '|' + clean(trl(TITLE)) + ']', 10.2));
     const KG = 'Kính gửi' + (trl('Kính gửi') ? ' / ' + trl('Kính gửi') : '');
     const body = [];

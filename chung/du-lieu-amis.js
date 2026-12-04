@@ -290,6 +290,8 @@ const T = {
   'Miễn phí thay đổi thông tin giấy phép sử dụng (tên công ty, địa chỉ)': ['Free changes to license information (company name, address)', '免费更新使用许可信息（公司名字、地方）'],
   'Ngoài thời gian sử dụng phần mềm, Quý khách vẫn được sử dụng phần mềm để xem/in chứng từ, sổ sách, báo cáo đã lập nhưng không được thực hiện các chức năng khác của phần mềm.': ['After the usage period ends, you can still view/print vouchers, books and reports already created, but cannot use other functions of the software.', '使用期满后，贵客户还可以查阅所制作的凭证、账本和报表，不过不能使用软件的其他功能。'],
   'Trường hợp Quý khách muốn chuyển đổi lên gói nhiều nghiệp vụ hơn, Quý khách cần thanh toán khoản chênh lệch giữa hai gói theo thời gian sử dụng còn lại.': ['To upgrade to a package with more modules, you pay the price difference between the two packages for the remaining usage period.', '如需升级到业务更多的套餐，贵客户需按剩余使用期限支付两个套餐之间的差价。'],
+  'BÁO GIÁ PHẦN MỀM KẾ TOÁN DOANH NGHIỆP VỪA & NHỎ - MISA SME 2026': ['QUOTATION FOR SME ACCOUNTING SOFTWARE - MISA SME 2026', 'MISA SME 2026企业会计软件报价单'],
+  'Công ty Cổ phần MISA xin gửi tới Quý khách báo giá phần mềm kế toán doanh nghiệp vừa và nhỏ - MISA SME 2026 phiên bản trả phí định kỳ như sau:': ['MISA Joint Stock Company is pleased to send you the quotation for MISA SME 2026 accounting software for small and medium enterprises, subscription edition, as follows:', 'MISA股份公司谨向贵客户提供MISA SME 2026企业会计软件（按年付费）报价如下：'],
   'Xin chân thành cảm ơn sự hợp tác của Quý khách hàng!': ['Thank you very much for your cooperation!', '衷心感谢贵客户的合作！'],
   'Kính gửi': ['To', '致'],
   'BÁO GIÁ PHẦN MỀM MISA': ['MISA SOFTWARE QUOTATION', 'MISA软件报价'],
