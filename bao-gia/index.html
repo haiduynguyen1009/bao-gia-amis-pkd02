@@ -194,6 +194,15 @@ dialog.chot::backdrop{background:rgba(4,40,48,.55)}
     </div>
 
     <div class="grp">
+      <span class="lt">Loại sản phẩm</span>
+      <div class="seg" id="prod">
+        <button type="button" data-v="amis">AMIS Kế toán</button>
+        <button type="button" data-v="sme">MISA SME 2026</button>
+      </div>
+      <p class="hint" id="prodHint"></p>
+    </div>
+
+    <div class="grp">
       <span class="lt">Gói phần mềm</span>
       <div class="seg" id="pkg">
         <button type="button" data-v="standard">Standard</button>
@@ -202,7 +211,7 @@ dialog.chot::backdrop{background:rgba(4,40,48,.55)}
       </div>
     </div>
 
-    <div class="grp">
+    <div class="grp" id="custGrp">
       <span class="lt">Bảng giá áp dụng</span>
       <div class="seg" id="cust">
         <button type="button" data-v="std">Giá thường</button>
@@ -263,7 +272,7 @@ dialog.chot::backdrop{background:rgba(4,40,48,.55)}
 const D=window.QUOTE_DATA;
 if(!window.PDFLib||!window.fontkit||!window.pdfjsLib){const w=document.getElementById('jsWarn');if(w)w.style.display='block'}
 const GROUPS=[
-  {key:'terms',title:'Phần mềm AMIS Kế toán',hint:'giá sau ưu đãi',items:pkg=>[1,2,3,5,7].map(t=>({id:String(t),label:'Gói '+t+' năm',price:calcSoftware(D.PKG[pkg],t,st.users,st.newco).totalS}))},
+  {key:'terms',title:'Phần mềm kế toán',hint:'giá sau ưu đãi',items:pkg=>[1,2,3,5,7].map(t=>({id:String(t),label:'Gói '+t+' năm',price:calcSoftware(PK(),t,st.users,st.newco).totalS}))},
   {key:'meinvoice',title:'Hóa đơn đầu ra meInvoice (MEIR)',cfg:true,items:()=>D.ADDONS.meinvoice.items.map(i=>({id:i.id,label:fmtVND(+i.id)+' HĐ',price:perInv(D.ADDONS.meinvoice,i,st.addon.meinvoice.years,st.addon.meinvoice.promo==='b1g1'?0:st.addon.meinvoice.disc,st.addon.meinvoice.promo==='b1g1'?Math.min(+i.id,D.ADDONS.meinvoice.giftMax):0)}))},
   {key:'mtt',title:'Hóa đơn từ máy tính tiền (MEIR)',cfg:'mtt',items:()=>D.ADDONS.mtt.items.map(i=>({id:i.id,label:fmtVND(i.count)+' HĐ',price:perInv(D.ADDONS.mtt,i,st.addon.mtt.years,mttPct(i))}))},
   {key:'inbot',title:'Hóa đơn đầu vào Inbot (MEIX)',cfg:true,items:()=>D.ADDONS.inbot.items.map(i=>({id:i.id,label:fmtVND(+i.id)+' lượt',price:perInv(D.ADDONS.inbot,i,st.addon.inbot.years,st.addon.inbot.disc)}))},
@@ -277,13 +286,14 @@ const perInv=(ad,i,y,p,g=0)=>{const c=calcAddon(ad,i,y,p);return c.totalS+' đ'+
 const mttPct=i=>st.addon.mtt.disc===''?D.ADDONS.mtt.tier(i.count):st.addon.mtt.disc;
 const GENERIC=['XUẤT NHẬP KHẨU','THƯƠNG MẠI','DỊCH VỤ','PHÁT TRIỂN','SẢN XUẤT','ĐẦU TƯ','XÂY DỰNG','KỸ THUẬT','CÔNG NGHỆ','TRUYỀN THÔNG','ĐA PHƯƠNG TIỆN','GIẢI PHÁP','TMDV','TM','DV','SX','XNK','VÀ'];
 const $=s=>document.querySelector(s);
-const st={lang:'vi',pkg:'professional',newco:false,users:3,addon:{meinvoice:{years:10,disc:30,promo:'pct'},inbot:{years:10,disc:30},bankhub:{years:1,disc:0},bhxh:{staff:30},tncn:{staff:30},mtt:{years:1,disc:''}},deadline:'',gift:{hd:true,xl:true},sel:Object.fromEntries(Object.keys(ALL).map(k=>[k,k==='terms'?['3','5','7']:[]])),rows:[],cur:0};
-try{const s=JSON.parse(localStorage.getItem('bg-amis-4')||'{}');if(D.PKG[s.pkg])st.pkg=s.pkg;if(['vi','en','zh'].includes(s.lang))st.lang=s.lang;st.newco=s.newco===true;if(Number.isInteger(s.users)&&s.users>=3&&s.users<=200)st.users=s.users;if(s.addon&&s.addon.mtt){const a=s.addon.mtt;if(Number.isInteger(a.years)&&a.years>=1&&a.years<=30)st.addon.mtt.years=a.years;if(a.disc===''||(Number.isFinite(a.disc)&&a.disc>=0&&a.disc<=100))st.addon.mtt.disc=a.disc}
+const st={lang:'vi',product:'amis',pkg:'professional',newco:false,users:3,addon:{meinvoice:{years:10,disc:30,promo:'pct'},inbot:{years:10,disc:30},bankhub:{years:1,disc:0},bhxh:{staff:30},tncn:{staff:30},mtt:{years:1,disc:''}},deadline:'',gift:{hd:true,xl:true},sel:Object.fromEntries(Object.keys(ALL).map(k=>[k,k==='terms'?['3','5','7']:[]])),rows:[],cur:0};
+const PK=()=>(st.product==='sme'?D.SME:D.PKG)[st.pkg],PNAME=()=>st.product==='sme'?'SME 2026':'AMIS',NEWCO=()=>st.newco&&st.product!=='sme';
+try{const s=JSON.parse(localStorage.getItem('bg-amis-4')||'{}');if(D.PKG[s.pkg])st.pkg=s.pkg;if(s.product==='sme')st.product='sme';if(['vi','en','zh'].includes(s.lang))st.lang=s.lang;st.newco=s.newco===true;if(Number.isInteger(s.users)&&s.users>=3&&s.users<=200)st.users=s.users;if(s.addon&&s.addon.mtt){const a=s.addon.mtt;if(Number.isInteger(a.years)&&a.years>=1&&a.years<=30)st.addon.mtt.years=a.years;if(a.disc===''||(Number.isFinite(a.disc)&&a.disc>=0&&a.disc<=100))st.addon.mtt.disc=a.disc}
   if(s.addon)for(const k of ['bhxh','tncn']){const h=s.addon[k];if(h&&Number.isInteger(h.staff)&&h.staff>=1&&h.staff<=5000)st.addon[k].staff=h.staff}if(typeof s.deadline==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s.deadline))st.deadline=s.deadline;
   if(s.gift&&typeof s.gift==='object')for(const k of ['hd','xl'])if(typeof s.gift[k]==='boolean')st.gift[k]=s.gift[k];
   if(s.addon&&s.addon.meinvoice&&['pct','b1g1'].includes(s.addon.meinvoice.promo))st.addon.meinvoice.promo=s.addon.meinvoice.promo;
   if(s.addon)for(const k of ['meinvoice','inbot','bankhub']){const a=s.addon[k];if(a&&Number.isFinite(a.years)&&a.years>=1&&a.years<=30)st.addon[k].years=a.years;if(a&&Number.isFinite(a.disc)&&a.disc>=0&&a.disc<=100)st.addon[k].disc=a.disc}if(s.sel&&typeof s.sel==='object')for(const k in ALL)if(Array.isArray(s.sel[k]))st.sel[k]=s.sel[k].filter(v=>ALL[k].includes(v))}catch(e){}
-const save=()=>{try{localStorage.setItem('bg-amis-4',JSON.stringify({lang:st.lang,pkg:st.pkg,newco:st.newco,users:st.users,addon:st.addon,deadline:st.deadline,gift:st.gift,sel:st.sel}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('bg-amis-4',JSON.stringify({lang:st.lang,product:st.product,pkg:st.pkg,newco:st.newco,users:st.users,addon:st.addon,deadline:st.deadline,gift:st.gift,sel:st.sel}))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)};
 const noMark=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/Đ/g,'D').replace(/đ/g,'d');
@@ -305,27 +315,30 @@ async function assets(){
   else{await Promise.all(Object.entries(files).map(async([k,f])=>{const r=await fetch('assets/'+f);if(!r.ok)throw new Error('Không tải được '+f);out[k]=new Uint8Array(await r.arrayBuffer())}))}
   return A=out;
 }
-const opts=row=>({lang:st.lang,pkg:st.pkg,newco:st.newco,users:st.users,addonCfg:st.addon,gift:st.gift,deadline:st.deadline,name:upper(row.name),tt:upper(noMark(row.ck)),terms:st.sel.terms.map(Number),meinvoice:st.sel.meinvoice,inbot:st.sel.inbot,mtt:st.sel.mtt,bankhub:st.sel.bankhub,bhxh:st.sel.bhxh,tncn:st.sel.tncn,cks:st.sel.cks});
+const opts=row=>({lang:st.lang,product:st.product,pkg:st.pkg,newco:st.newco,users:st.users,addonCfg:st.addon,gift:st.gift,deadline:st.deadline,name:upper(row.name),tt:upper(noMark(row.ck)),terms:st.sel.terms.map(Number),meinvoice:st.sel.meinvoice,inbot:st.sel.inbot,mtt:st.sel.mtt,bankhub:st.sel.bankhub,bhxh:st.sel.bhxh,tncn:st.sel.tncn,cks:st.sel.cks});
 const anySel=()=>Object.values(st.sel).some(a=>a.length);
 async function build(row){return window.buildQuote(PDFLib,fontkit,await assets(),D,opts(row))}
-const fileName=row=>'BÁO GIÁ MISA - AMIS '+D.PKG[st.pkg].label+({en:' - VI-EN',zh:' - VI-CN'}[st.lang]||'')+(st.users>3?' - '+st.users+' USER':'')+(st.newco?' - DN MỚI TL':'')+' - '+(shortName(row.name)||'KHACH HANG')+'.pdf';
+const fileName=row=>'BÁO GIÁ MISA - '+PNAME()+' '+PK().label+({en:' - VI-EN',zh:' - VI-CN'}[st.lang]||'')+(st.users>3?' - '+st.users+' USER':'')+(NEWCO()?' - DN MỚI TL':'')+' - '+(shortName(row.name)||'KHACH HANG')+'.pdf';
 
 function renderGroups(){
+  for(const b of document.querySelectorAll('#prod button'))b.setAttribute('aria-pressed',b.dataset.v===st.product);
+  $('#prodHint').textContent=st.product==='sme'?'Phần mềm cài trên máy, trả phí hằng năm. Năm đầu nguyên giá, từ năm thứ 2 giảm 10%. Báo giá không có mục Thông tin chi tiết.':'Phần mềm kế toán online trên nền tảng AMIS.';
+  $('#custGrp').style.display=st.product==='sme'?'none':'';GROUPS[0].title=st.product==='sme'?'Phần mềm MISA SME 2026':'Phần mềm AMIS Kế toán';
   for(const b of document.querySelectorAll('#pkg button'))b.setAttribute('aria-pressed',b.dataset.v===st.pkg);
   for(const b of document.querySelectorAll('#lang button'))b.setAttribute('aria-pressed',b.dataset.v===st.lang);
   $('#langHint').textContent={vi:'Báo giá chỉ có tiếng Việt.',en:'Mỗi dòng tiếng Việt có thêm dòng tiếng Anh in nghiêng ngay bên dưới.',zh:'Mỗi dòng tiếng Việt có thêm dòng tiếng Trung (giản thể) ngay bên dưới.'}[st.lang];
   for(const b of document.querySelectorAll('#cust button'))b.setAttribute('aria-pressed',(b.dataset.v==='new')===st.newco);
-  $('#users').value=st.users;{const pk=D.PKG[st.pkg];const x=st.users-3;$('#usersHint').textContent=x>0?'Giá gốc/năm: '+fmtVND(pk.annual)+' (3 người) + '+x+' × '+fmtVND(pk.extraUser)+' = '+fmtVND(pk.annual+x*pk.extraUser)+' đ. Ưu đãi tính trên tổng.':'Gói đã gồm 3 người dùng. Mua thêm: '+fmtVND(pk.extraUser)+' đ/người/năm.'}
+  $('#users').value=st.users;{const pk=PK();const x=st.users-3;$('#usersHint').textContent=x>0?'Giá gốc/năm: '+fmtVND(pk.annual)+' (3 người) + '+x+' × '+fmtVND(pk.extraUser)+' = '+fmtVND(pk.annual+x*pk.extraUser)+' đ. Ưu đãi tính trên tổng.':'Gói đã gồm 3 người dùng. Mua thêm: '+fmtVND(pk.extraUser)+' đ/người/năm.'}
   $('#custHint').textContent=st.newco?'Giá phần mềm ưu đãi cho doanh nghiệp mới thành lập. Hóa đơn, Inbot, chữ ký số giữ giá chung.':'Giá phần mềm theo mẫu báo giá thông thường.';
   $('#groups').innerHTML=GROUPS.map(g=>`<fieldset data-g="${g.key}"><legend>${esc(g.title)}</legend>
     ${g.cfg==='mtt'?`<div class="cfg"><label>Số năm duy trì<input type="number" inputmode="numeric" min="1" max="30" data-cfg="mtt" data-f="years" value="${st.addon.mtt.years}"></label><label>Giảm giá (%)<input type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="Tự động" data-cfg="mtt" data-f="disc" value="${st.addon.mtt.disc}"></label></div><p class="hint cfgh">Đơn giá = giá gói + 500.000 đ/năm × ${st.addon.mtt.years} năm. ${st.addon.mtt.disc===''?'Giảm theo chương trình mua mới: dưới 10k HĐ 10%, 10k đến dưới 100k 20%, từ 100k 30%.':'Đang áp dụng mức giảm nhập tay '+fmtPct(st.addon.mtt.disc)+'% (xóa ô để về mức chương trình).'}</p>`:g.cfg==='hr'?`<div class="cfg"><label>Số nhân sự<input type="number" inputmode="numeric" min="1" max="5000" data-cfg="${g.key}" data-f="staff" value="${st.addon[g.key].staff}"></label></div><p class="hint cfgh">${(()=>{const c=calcHR(D.ADDONS[g.key],st.addon[g.key].staff,1);return fmtVND(c.annual)+' đ/năm cho '+c.staffBilled+' nhân sự (240.000/30 nhân sự, thêm 80.000/10 nhân sự). Từ năm thứ 2 giảm 10%.'})()}</p>`:g.cfg?`${g.key==='meinvoice'?`<div class="seg promo" data-promo><button type="button" data-v="pct" aria-pressed="${st.addon.meinvoice.promo!=='b1g1'}">Giảm theo %</button><button type="button" data-v="b1g1" aria-pressed="${st.addon.meinvoice.promo==='b1g1'}">Mua 1 tặng 1</button></div>`:''}<div class="cfg"><label>${g.key==='bankhub'?'Số năm sử dụng':'Số năm duy trì'}<input type="number" inputmode="numeric" min="1" max="30" data-cfg="${g.key}" data-f="years" value="${st.addon[g.key].years}"></label>${g.key==='meinvoice'&&st.addon.meinvoice.promo==='b1g1'?'':`<label>Giảm giá (%)<input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-cfg="${g.key}" data-f="disc" value="${st.addon[g.key].disc}"></label>`}</div><p class="hint cfgh">${g.key==='meinvoice'&&st.addon.meinvoice.promo==='b1g1'?`Đơn giá = giá gói + ${fmtVND(D.ADDONS[g.key].fee)} đ/năm × ${st.addon[g.key].years} năm, không giảm %. Mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ${fmtVND(D.ADDONS.meinvoice.giftMax)} hóa đơn.`:g.key==='bankhub'?`Đơn giá = giá gói/năm × ${st.addon.bankhub.years} năm${st.addon.bankhub.disc?', giảm '+fmtPct(st.addon.bankhub.disc)+'%':', chưa giảm giá'}. Nhập % giảm vào ô bên cạnh.`:`Đơn giá = giá gói + ${fmtVND(D.ADDONS[g.key].fee)} đ/năm × ${st.addon[g.key].years} năm, giảm ${fmtPct(st.addon[g.key].disc)}%.`}</p>`:''}
-    ${g.key==='terms'?`<div class="gift"><label><input type="checkbox" data-gift="hd"${st.gift.hd?' checked':''}>Tặng số hóa đơn GTGT</label><label><input type="checkbox" data-gift="xl"${st.gift.xl?' checked':''}>Tặng lượt xử lý hóa đơn</label></div>`:''}
+    ${g.key==='terms'&&st.product!=='sme'?`<div class="gift"><label><input type="checkbox" data-gift="hd"${st.gift.hd?' checked':''}>Tặng số hóa đơn GTGT</label><label><input type="checkbox" data-gift="xl"${st.gift.xl?' checked':''}>Tặng lượt xử lý hóa đơn</label></div>`:''}
     <div class="fsh"><p class="hint">${esc(g.cfg?'Giá sau ưu đãi':g.hint)}</p><span><button class="lnk" type="button" data-all="${g.key}">Chọn hết</button> · <button class="lnk" type="button" data-none="${g.key}">Bỏ</button></span></div>
     <div class="opts">${g.items(st.pkg).map(it=>`<label class="opt"><input type="checkbox" data-k="${g.key}" value="${esc(it.id)}"${st.sel[g.key].includes(it.id)?' checked':''}><span><b>${esc(it.label.replace(/-/g,'\u2011'))}</b><small>${esc(/đ/.test(it.price)?it.price:it.price+' đ')}</small></span></label>`).join('')}</div>
   </fieldset>`).join('');
   const n=Object.values(st.sel).reduce((a,b)=>a+b.length,0);
   if(document.getElementById('mbSum'))syncBar();
-  $('#sum').innerHTML=n?`Đang chọn <b>${n}</b> gói sản phẩm cho gói <b>${esc(D.PKG[st.pkg].label)}</b> · <b>${st.users}</b> người dùng${st.newco?' · giá <b>DN mới thành lập</b>':''}.`:'<b>Chưa chọn gói sản phẩm nào.</b> Tick ít nhất một ô để tạo báo giá.';
+  $('#sum').innerHTML=n?`Đang chọn <b>${n}</b> gói sản phẩm cho <b>${esc(PNAME()+' '+PK().label)}</b> · <b>${st.users}</b> người dùng${NEWCO()?' · giá <b>DN mới thành lập</b>':''}.`:'<b>Chưa chọn gói sản phẩm nào.</b> Tick ít nhất một ô để tạo báo giá.';
 }
 function parseRows(){
   const lines=$('#names').value.split('\n').map(upper).filter(Boolean);
@@ -333,7 +346,7 @@ function parseRows(){
   st.rows=lines.map(n=>old[n]||{name:n,ck:shortName(n)+' TT PM MISA'});
   if(st.cur>=st.rows.length)st.cur=Math.max(0,st.rows.length-1);
 }
-function syncBar(){const r=st.rows[st.cur];$('#mbName').textContent=r?r.name:'Chưa có công ty';const n=Object.values(st.sel).reduce((a,b)=>a+b.length,0);$('#mbSum').textContent=D.PKG[st.pkg].label+' · '+n+' gói'+(st.rows.length>1?' · '+st.rows.length+' công ty':'');$('#mbDl').disabled=!r||!anySel()}
+function syncBar(){const r=st.rows[st.cur];$('#mbName').textContent=r?r.name:'Chưa có công ty';const n=Object.values(st.sel).reduce((a,b)=>a+b.length,0);$('#mbSum').textContent=PK().label+' · '+n+' gói'+(st.rows.length>1?' · '+st.rows.length+' công ty':'');$('#mbDl').disabled=!r||!anySel()}
 function renderRows(){
   syncBar();
   const box=$('#rows');
@@ -381,7 +394,7 @@ async function downloadOne(i){
 async function downloadAll(){
   if(!st.rows.length||!anySel())return;const z=new JSZip();const btn=$('#dlAll');btn.disabled=true;
   try{for(let i=0;i<st.rows.length;i++){btn.textContent='Đang tạo '+(i+1)+'/'+st.rows.length+'…';const r=st.rows[i];z.file(fileName(r),await build(r))}
-    await saveFile('BÁO GIÁ MISA - AMIS '+D.PKG[st.pkg].label+' - '+st.rows.length+' khách.zip',await z.generateAsync({type:'blob'}))}
+    await saveFile('BÁO GIÁ MISA - '+PNAME()+' '+PK().label+' - '+st.rows.length+' khách.zip',await z.generateAsync({type:'blob'}))}
   catch(e){toast('Lỗi: '+e.message)}
   btn.textContent='Tải tất cả (.zip)';btn.disabled=st.rows.length<2||!anySel();
 }
@@ -415,6 +428,7 @@ let tm=null;const later=()=>{clearTimeout(tm);tm=setTimeout(preview,250)};
 let tn=null;
 $('#names').addEventListener('input',()=>{clearTimeout(tn);tn=setTimeout(()=>{parseRows();renderRows();preview()},350)});
 $('#lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.lang=b.dataset.v;save();renderGroups();later()});
+$('#prod').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.product=b.dataset.v;save();renderGroups();later()});
 $('#pkg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pkg=b.dataset.v;save();renderGroups();later()});
 const dlInput=$('#deadline');const showDl=()=>{dlInput.value=st.deadline;const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(st.deadline);$('#dlHint').textContent=m?'Báo giá ghi: Ưu đãi áp dụng đến hết ngày '+m[3]+'/'+m[2]+'/'+m[1]:'Để trống thì báo giá không ghi hạn ưu đãi.'};
 const setDl=v=>{st.deadline=v||'';save();showDl();later()};
@@ -448,7 +462,7 @@ function openChot(i){
   if(!dlg){dlg=document.createElement('dialog');dlg.id='chotDlg';dlg.className='chot';document.body.appendChild(dlg);
     dlg.addEventListener('change',()=>chotSum());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()})}
   const gs=GROUPS.filter(g=>st.sel[g.key].length);
-  dlg.innerHTML=`<form method="dialog"><div class="hd1"><h2>Khách chốt phương án nào?</h2><p>${esc(r.name)} · ${esc(D.PKG[st.pkg].label)} · ${st.users} người dùng${st.newco?' · DN mới thành lập':''}</p></div>
+  dlg.innerHTML=`<form method="dialog"><div class="hd1"><h2>Khách chốt phương án nào?</h2><p>${esc(r.name)} · ${esc(PK().label)} · ${st.users} người dùng${NEWCO()?' · DN mới thành lập':''}</p></div>
   <div class="bd">${gs.map(g=>{const its=g.items(st.pkg).filter(it=>st.sel[g.key].includes(it.id));const one=its.length===1,sw=g.key==='terms';
     return `<fieldset data-g="${g.key}"><legend>${esc(g.title)}${one||!sw?'':'<span class="need">bắt buộc chọn 1</span>'}</legend><div class="ch">
     ${its.map(it=>`<label><input type="radio" name="c_${g.key}" value="${esc(it.id)}"${one?' checked':''}> ${esc(it.label)} <small>${esc(String(it.price).split('\n')[0].replace(/ đ$/,''))} đ</small></label>`).join('')}
@@ -458,7 +472,7 @@ function openChot(i){
   chotSum();dlg.showModal();
 }
 function chotPick(){
-  const dlg=document.getElementById('chotDlg');const c={pkg:st.pkg,newco:st.newco,users:st.users,addonCfg:st.addon};const miss=[];
+  const dlg=document.getElementById('chotDlg');const c={product:st.product,pkg:st.pkg,newco:st.newco,users:st.users,addonCfg:st.addon};const miss=[];
   for(const fs of dlg.querySelectorAll('fieldset[data-g]')){const k=fs.dataset.g;const v=fs.querySelector('input:checked');if(!v){miss.push(k);continue}
     if(v.value!=='')c[k==='terms'?'term':k]=k==='terms'?+v.value:v.value}
   return {c,miss};
@@ -470,7 +484,7 @@ function chotSum(){
 }
 function chotGo(r){
   const {c,miss}=chotPick();if(miss.length)return;const ls=AMIS_HD.lines(D,c);if(!ls.length)return;
-  if(!AMIS_HD.send({ten_cong_ty:r.name,lines:ls,nguon:'Báo giá '+D.PKG[st.pkg].label})){toast('Trình duyệt chặn lưu tạm, không chuyển được.');return}
+  if(!AMIS_HD.send({ten_cong_ty:r.name,lines:ls,nguon:'Báo giá '+PK().label})){toast('Trình duyệt chặn lưu tạm, không chuyển được.');return}
   document.getElementById('chotDlg').close();
   const url=new URL('../hop-dong/#tao-hop-dong',location.href).href;const w=window.open(url,'_blank');if(!w)location.href=url;else toast('Đã mở hợp đồng ở tab mới');
 }

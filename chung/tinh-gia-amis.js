@@ -53,7 +53,7 @@ function calcSoftware(pk, years, users, newco) {
   const annual = pk.annual + Math.max(0, users - 3) * pk.extraUser;
   const list = annual * years;
   let after = annual + annual * 0.9 * (years - 1);
-  if (years >= 3) after = after * (newco ? 0.8 : 0.85);
+  if (years >= 3 && !pk.sme) after = after * (newco ? 0.8 : 0.85); // SME 2026: chỉ giảm 10% từ năm thứ 2
   const total = Math.round(after);
   return { annual, list, total, disc: list - total, pm: Math.round(total / (years * 12)),
     price: fmt(list), discS: fmt(list - total), totalS: fmt(total), pmS: fmt(Math.round(total / (years * 12))) };
@@ -261,7 +261,8 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       }
       return table([L, R], [{ min: 18 }], [{ r: 0, c: 0, paras: [para(text, size || 10.6, 'left', { b: true, c: TM.bandText || undefined })], fill: TM.bandFill, dark: TM.bandText === '#ffffff' }]);
     };
-    const pk = D.PKG[o.pkg];
+    const pk = (o.product === 'sme' && D.SME ? D.SME : D.PKG)[o.pkg];
+    const SP = pk.sme ? 'MISA SME 2026' : 'MISA AMIS Kế toán';
 
     // tiêu đề + kính gửi
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(o.deadline || ''); const dl = m ? m[3] + '/' + m[2] + '/' + m[1] : '';
@@ -285,7 +286,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
     } else {
     const TC = TM.titleColor, onDark = TM.title === 'banner';
     const head = [];
-    if (TM.title === 'minimal') head.push(para('[B' + TM.accent + '|MISA AMIS KẾ TOÁN  ·  GÓI ' + String(pk.label).toUpperCase() + ']', 8.6));
+    if (TM.title === 'minimal') head.push(para('[B' + TM.accent + '|' + SP.toUpperCase() + '  ·  GÓI ' + String(pk.label).toUpperCase() + ']', 8.6));
     head.push(para('[B' + TC + '|' + TITLE + ']', TM.title === 'minimal' ? 16 : 16.5));
     if (trl(TITLE)) head.push(para('[BI' + (onDark ? '#bcd3ff' : TM.accent) + '|' + clean(trl(TITLE)) + ']', 10.2));
     const KG = 'Kính gửi' + (trl('Kính gửi') ? ' / ' + trl('Kính gửi') : '');
@@ -384,17 +385,20 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
 
     // B, C, D
     const box = (paras) => table([L, R], [{ min: 10 }], [{ r: 0, c: 0, paras, valign: 'top' }]);
+    const sec = pk.sme ? ['B', 'C'] : ['C', 'D']; // SME không có mục Thông tin chi tiết
+    if (!pk.sme) {
     blocks.push({ keep: true, ...band('B. THÔNG TIN CHI TIẾT') });
     blocks.push({ keep: true, ...table([L, R], [{ min: 22 }], [{ r: 0, c: 0, paras: [para('1. Phần mềm MISA AMIS Kế toán - Gói ' + pad + ' người dùng', 9.8, 'center', { b: true, c: TM.thText || undefined })], fill: TM.thFill || undefined }]) });
     blocks.push(box(pk.bRules.map(s => para(s, 8.4))));
-    blocks.push({ keep: true, ...band('C. QUY ĐỊNH CHUNG') });
+    }
+    blocks.push({ keep: true, ...band(sec[0] + '. QUY ĐỊNH CHUNG') });
     blocks.push(box(pk.c.map(s => para(s, 8.8))));
-    blocks.push({ keep: true, ...band('D. LỘ TRÌNH TRIỂN KHAI') });
+    blocks.push({ keep: true, ...band(sec[1] + '. LỘ TRÌNH TRIỂN KHAI') });
     blocks.push(box(pk.d.map(s => typeof s === 'string' ? para(s, 8.6) : { kv: true, k: s.kv, v: s.v === '{TT}' ? '[B|' + o.tt.replace(/[\[\]]/g, '') + ']' : s.v, size: 8.6 })));
     { const TH = 'Xin chân thành cảm ơn sự hợp tác của Quý khách hàng!'; const tp = [para('[B|' + TH + ']', 9.8, 'center')]; if (trl(TH)) tp.push(para('[BI' + TRC + '|' + clean(trl(TH)) + ']', 9.2, 'center')); const tl = layoutParas(tp, R - L);
       blocks.push({ keep: false, model: { type: 'thanks', paras: tp }, h: sumH(tl) + 12, draw(page, y) { drawParas(page, tl, L, y + 8, R - L); } }); }
 
-    if (o.output === 'model') return { title: 'Báo giá MISA - AMIS ' + pk.label + ' - ' + o.name, blocks: blocks.map(b => b.model) };
+    if (o.output === 'model') return { title: 'Báo giá MISA - ' + (pk.sme ? 'SME 2026 ' : 'AMIS ') + pk.label + ' - ' + o.name, blocks: blocks.map(b => b.model) };
     // ---- dàn trang ----
     let page = null, y = 0;
     const newPage = () => {
@@ -420,10 +424,10 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
     }
     if (TM.footer) { const ps = doc.getPages(); ps.forEach((pg, k) => {
       pg.drawLine({ start: { x: L, y: H - 815 }, end: { x: R, y: H - 815 }, thickness: 0.5, color: hex(P, '#d0d5dd') });
-      pg.drawText('Công ty Cổ phần MISA  ·  Báo giá MISA AMIS Kế toán', { x: L, y: H - 826, size: 7.6, font: F.r, color: hex(P, '#667085') });
+      pg.drawText('Công ty Cổ phần MISA  ·  Báo giá ' + SP, { x: L, y: H - 826, size: 7.6, font: F.r, color: hex(P, '#667085') });
       const t = 'Trang ' + (k + 1) + '/' + ps.length; pg.drawText(t, { x: R - F.r.widthOfTextAtSize(t, 7.6), y: H - 826, size: 7.6, font: F.r, color: hex(P, '#667085') });
     }); }
-    doc.setTitle('Báo giá MISA - AMIS ' + pk.label + ' - ' + o.name);
+    doc.setTitle('Báo giá MISA - ' + (pk.sme ? 'SME 2026 ' : 'AMIS ') + pk.label + ' - ' + o.name);
     doc.setAuthor('MISA'); doc.setCreator('Tạo báo giá AMIS - PKD02');
     return await doc.save();
   })();

@@ -28,12 +28,12 @@ const TEN = {
 const pad2 = n => String(n).padStart(2, '0');
 
 function softwareLine(D, c) {
-  const pk = D.PKG[c.pkg]; if (!pk || !c.term) return null;
+  const pk = (c.product === 'sme' && D.SME ? D.SME : D.PKG)[c.pkg]; if (!pk || !c.term) return null;
   const t = +c.term, users = Math.max(3, Math.round(c.users || 3)), newco = !!(c.newco && pk.newco);
   const ts = newco ? pk.newco.terms : pk.terms; const def = ts[t]; if (!def) return null;
   const g = root.calcSoftware(pk, t, users, newco);
   const label = pk.label.charAt(0) + pk.label.slice(1).toLowerCase();
-  const ten = 'Phần mềm MISA AMIS Kế toán – gói ' + label + ' – ' + pad2(users) + ' người dùng';
+  const ten = (pk.sme ? 'Phần mềm kế toán MISA SME 2026' : 'Phần mềm MISA AMIS Kế toán') + ' – gói ' + label + ' – ' + pad2(users) + ' người dùng';
   return { nhom: 'terms', ten, dvt: 'Năm', sl: t, don_gia: g.annual, ud: g.disc };
 }
 

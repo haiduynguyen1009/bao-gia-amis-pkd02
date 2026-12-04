@@ -237,7 +237,36 @@ function deriveTerm(lines3, t) {
 for (const pk of Object.values(PKG)) for (const set of [pk.terms, pk.newco && pk.newco.terms]) {
   if (!set) continue; for (const t of [1, 2]) set[t] = { lines: deriveTerm(set[3].lines, t) };
 }
-root.QUOTE_DATA = { PKG, ADDONS, RED, BLUE };
+// MISA SME 2026 – phiên bản trả phí định kỳ (theo mẫu SME26-DK-BG-VI-2.0, 15/04/2026).
+// Ưu đãi: năm đầu nguyên giá, từ năm thứ 2 giảm 10% (không có mức giảm thêm khi mua từ 3 năm). Không có mục B.
+const NV_SME = {
+  standard: ['12 nghiệp vụ', 'Quỹ, Thủ quỹ, Ngân hàng, Mua hàng, Bán hàng, Quản lý hóa đơn, Thuế, Kho, Thủ kho, Công cụ dụng cụ, Tổng hợp, Thuế điện tử (MISA mTax)'],
+  professional: ['16 nghiệp vụ', 'Quỹ, Thủ quỹ, Ngân hàng, Mua hàng, Bán hàng, Quản lý hóa đơn, Thuế, Kho, Thủ kho, Công cụ dụng cụ, Tổng hợp, Thuế điện tử (MISA mTax), Tài sản cố định, Hợp đồng, Khế ước vay, Tiền lương'],
+  enterprise: ['18 nghiệp vụ', 'Quỹ, Thủ quỹ, Ngân hàng, Mua hàng, Bán hàng, Quản lý hóa đơn, Thuế, Kho, Thủ kho, Công cụ dụng cụ, Tổng hợp, Thuế điện tử (MISA mTax), Tài sản cố định, Hợp đồng, Khế ước vay, Tiền lương, Giá thành, Ngân sách']
+};
+const C_SME = [
+  '- Phần mềm MISA SME 2026 thanh toán phí duy trì phần mềm hàng năm. Trong thời gian sử dụng phần mềm, Quý khách sẽ được:',
+  '>• Cập nhật kịp thời các thay đổi mới nhất về chế độ kế toán, chính sách thuế',
+  '>• Cập nhật liên tục các công nghệ tiên tiến và các tính năng tiện ích mới nhất của phần mềm',
+  '>• Miễn phí thay đổi thông tin giấy phép sử dụng (tên công ty, địa chỉ)',
+  '- Ngoài thời gian sử dụng phần mềm, Quý khách vẫn được sử dụng phần mềm để xem/in chứng từ, sổ sách, báo cáo đã lập nhưng không được thực hiện các chức năng khác của phần mềm.',
+  '- Trường hợp Quý khách muốn chuyển đổi lên gói nhiều nghiệp vụ hơn, Quý khách cần thanh toán khoản chênh lệch giữa hai gói theo thời gian sử dụng còn lại.'
+];
+const dot = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const SME = {};
+for (const [key, annual, extraUser] of [['standard', 6150000, 2050000], ['professional', 7650000, 2550000], ['enterprise', 9150000, 3050000]]) {
+  const label = key.toUpperCase(), nm = key.charAt(0).toUpperCase() + key.slice(1);
+  const terms = {};
+  for (const t of [1, 2, 3, 5, 7]) terms[t] = { lines: ['[B#ff0000|Gói ' + t + ' năm]', 'Thời gian sử dụng: [B|' + String(t).padStart(2, '0') + ' năm]', ...(t > 1 ? ['Năm đầu nguyên giá, từ năm thứ 2 giảm 10%'] : [])] };
+  SME[key] = {
+    sme: true, label, annual, extraUser, pmBold: false, pmLabelBold: false, terms,
+    swHead: ['1. Phần mềm MISA SME 2026', 'Gói sản phẩm/dịch vụ\n3 USER', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(VND)'],
+    desc: ['Gói ' + nm + ' - 3 người dùng', '[I|- ][BI|Đơn giá: ][BI#ff0000|' + dot(annual) + '/Năm/3 users/1 năm]', '[I|- Chi phí mua thêm user: ' + dot(extraUser) + '/Năm/1 user/1 năm]',
+      '[B|' + NV_SME[key][0] + ':]', '- ' + NV_SME[key][1]],
+    c: C_SME, d: PKG[key].d
+  };
+}
+root.QUOTE_DATA = { PKG, SME, ADDONS, RED, BLUE };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Bộ dịch song ngữ cho báo giá: tiếng Anh (en) và tiếng Trung giản thể (zh).
@@ -247,6 +276,20 @@ const T = {
   // tiêu đề, cột bảng
   'BÁO GIÁ BỘ GIẢI PHÁP TÀI CHÍNH KẾ TOÁN DOANH NGHIỆP': ['QUOTATION FOR BUSINESS FINANCE & ACCOUNTING SOLUTIONS', '企业财务会计解决方案报价单'],
   'Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá như sau:': ['MISA Joint Stock Company is pleased to send you the following quotation:', 'MISA股份公司谨向贵单位提供如下报价：'],
+  'Phần mềm MISA SME 2026': ['MISA SME 2026 accounting software', 'MISA SME 2026会计软件'],
+  'Năm đầu nguyên giá, từ năm thứ 2 giảm 10%': ['Year 1 at list price, 10% off from year 2', '第一年全价，第二年起优惠10%'],
+  '12 nghiệp vụ:': ['12 modules:', '12项业务功能：'],
+  '16 nghiệp vụ:': ['16 modules:', '16项业务功能：'],
+  '18 nghiệp vụ:': ['18 modules:', '18项业务功能：'],
+  'Quỹ, Thủ quỹ, Ngân hàng, Mua hàng, Bán hàng, Quản lý hóa đơn, Thuế, Kho, Thủ kho, Công cụ dụng cụ, Tổng hợp, Thuế điện tử (MISA mTax)': ['Cash, Cashier, Bank, Purchasing, Sales, Invoice management, Tax, Inventory, Storekeeper, Tools & supplies, General ledger, E-tax (MISA mTax)', '现金、出纳、银行、采购、销售、发票管理、税务、库存、仓管、工具用具、总账、电子税务（MISA mTax）'],
+  'Quỹ, Thủ quỹ, Ngân hàng, Mua hàng, Bán hàng, Quản lý hóa đơn, Thuế, Kho, Thủ kho, Công cụ dụng cụ, Tổng hợp, Thuế điện tử (MISA mTax), Tài sản cố định, Hợp đồng, Khế ước vay, Tiền lương': ['Cash, Cashier, Bank, Purchasing, Sales, Invoice management, Tax, Inventory, Storekeeper, Tools & supplies, General ledger, E-tax (MISA mTax), Fixed assets, Contracts, Loan agreements, Payroll', '现金、出纳、银行、采购、销售、发票管理、税务、库存、仓管、工具用具、总账、电子税务（MISA mTax）、固定资产、合同、借款合同、工资'],
+  'Quỹ, Thủ quỹ, Ngân hàng, Mua hàng, Bán hàng, Quản lý hóa đơn, Thuế, Kho, Thủ kho, Công cụ dụng cụ, Tổng hợp, Thuế điện tử (MISA mTax), Tài sản cố định, Hợp đồng, Khế ước vay, Tiền lương, Giá thành, Ngân sách': ['Cash, Cashier, Bank, Purchasing, Sales, Invoice management, Tax, Inventory, Storekeeper, Tools & supplies, General ledger, E-tax (MISA mTax), Fixed assets, Contracts, Loan agreements, Payroll, Costing, Budgeting', '现金、出纳、银行、采购、销售、发票管理、税务、库存、仓管、工具用具、总账、电子税务（MISA mTax）、固定资产、合同、借款合同、工资、成本核算、资金管理'],
+  'Phần mềm MISA SME 2026 thanh toán phí duy trì phần mềm hàng năm. Trong thời gian sử dụng phần mềm, Quý khách sẽ được:': ['MISA SME 2026 is paid as an annual maintenance fee. During the usage period, you will receive:', 'MISA SME 2026按年支付软件维护费。在软件使用期间，贵客户将获得：'],
+  'Cập nhật kịp thời các thay đổi mới nhất về chế độ kế toán, chính sách thuế': ['Timely updates on the latest accounting regulations and tax policies', '及时更新最新的会计制度和税收政策'],
+  'Cập nhật liên tục các công nghệ tiên tiến và các tính năng tiện ích mới nhất của phần mềm': ['Continuous updates with advanced technology and the latest software features', '持续更新软件的最新实用功能'],
+  'Miễn phí thay đổi thông tin giấy phép sử dụng (tên công ty, địa chỉ)': ['Free changes to license information (company name, address)', '免费更新使用许可信息（公司名字、地方）'],
+  'Ngoài thời gian sử dụng phần mềm, Quý khách vẫn được sử dụng phần mềm để xem/in chứng từ, sổ sách, báo cáo đã lập nhưng không được thực hiện các chức năng khác của phần mềm.': ['After the usage period ends, you can still view/print vouchers, books and reports already created, but cannot use other functions of the software.', '使用期满后，贵客户还可以查阅所制作的凭证、账本和报表，不过不能使用软件的其他功能。'],
+  'Trường hợp Quý khách muốn chuyển đổi lên gói nhiều nghiệp vụ hơn, Quý khách cần thanh toán khoản chênh lệch giữa hai gói theo thời gian sử dụng còn lại.': ['To upgrade to a package with more modules, you pay the price difference between the two packages for the remaining usage period.', '如需升级到业务更多的套餐，贵客户需按剩余使用期限支付两个套餐之间的差价。'],
   'Xin chân thành cảm ơn sự hợp tác của Quý khách hàng!': ['Thank you very much for your cooperation!', '衷心感谢贵客户的合作！'],
   'Kính gửi': ['To', '致'],
   'BÁO GIÁ PHẦN MỀM MISA': ['MISA SOFTWARE QUOTATION', 'MISA软件报价'],
@@ -417,7 +460,9 @@ const P = [
   [/^Giảm ([\d,]+)%$/, m => [m[1] + '% off', '优惠' + m[1] + '%']],
   [/^Ưu đãi áp dụng đến hết ngày (.+)$/, m => ['Offer valid until ' + m[1], '优惠有效期至' + m[1]]],
   [/^\((\d+) users\)$/, m => [null, '（' + m[1] + '用户）']],
-  [/^(\d+) USER$/, m => [null, m[1] + '用户']]
+  [/^(\d+) USER$/, m => [null, m[1] + '用户']],
+  [/^Đơn giá: ([\d.]+)\/Năm\/3 users\/1 năm$/, m => ['Unit price: ' + m[1] + '/year/3 users', '单价：' + m[1] + '/年/3用户']],
+  [/^Chi phí mua thêm user: ([\d.]+)\/Năm\/1 user\/1 năm$/, m => ['Additional user: ' + m[1] + '/year/1 user', '增购用户：' + m[1] + '/年/1用户']]
 ];
 const PREFIX = /^((?:[-•o]|=>>)\s+|\d+\.\s+|[A-D]\.\s+)/;
 const IDX = { en: 0, zh: 1 };
