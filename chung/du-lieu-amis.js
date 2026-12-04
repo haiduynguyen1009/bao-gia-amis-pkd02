@@ -112,7 +112,7 @@ const ADDONS = {
   meinvoice: {
     title: 'Phần mềm phát hành hóa đơn điện tử- MISA meInvoice',
     head: ['Gói sản phẩm', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(Sau ưu đãi)'],
-    desc: ['- Miễn phí tư vấn thủ tục đăng ký sử dụng hóa đơn với Cơ quan Thuế.', '- Lưu trữ, tra cứu hóa đơn miễn phí trong thời gian 10 năm.'],
+    desc: ['- Miễn phí tư vấn thủ tục đăng ký sử dụng hóa đơn với Cơ quan Thuế.'],
     descSize: 9.3, sharedFmt: p => '-' + p + '%', sharedColor: BLUE,
     fee: 500000, years: 10, disc: 30, giftMax: 10000,
     items: [
@@ -292,7 +292,7 @@ const T = {
   'Trường hợp Quý khách muốn chuyển đổi lên gói nhiều nghiệp vụ hơn, Quý khách cần thanh toán khoản chênh lệch giữa hai gói theo thời gian sử dụng còn lại.': ['To upgrade to a package with more modules, you pay the price difference between the two packages for the remaining usage period.', '如需升级到业务更多的套餐，贵客户需按剩余使用期限支付两个套餐之间的差价。'],
   'BÁO GIÁ PHẦN MỀM KẾ TOÁN DOANH NGHIỆP VỪA & NHỎ - MISA SME 2026': ['QUOTATION FOR SME ACCOUNTING SOFTWARE - MISA SME 2026', 'MISA SME 2026企业会计软件报价单'],
   'Công ty Cổ phần MISA xin gửi tới Quý khách báo giá phần mềm kế toán doanh nghiệp vừa và nhỏ - MISA SME 2026 phiên bản trả phí định kỳ như sau:': ['MISA Joint Stock Company is pleased to send you the quotation for MISA SME 2026 accounting software for small and medium enterprises, subscription edition, as follows:', 'MISA股份公司谨向贵客户提供MISA SME 2026企业会计软件（按年付费）报价如下：'],
-  'Người liên hệ': ['Contact', '联系人'],
+  'Thông tin liên hệ': ['Contact', '联系信息'],
   'Điện thoại': ['Phone', '手机'],
   'Email': ['Email', '电邮'],
   'Xin chân thành cảm ơn sự hợp tác của Quý khách hàng!': ['Thank you very much for your cooperation!', '衷心感谢贵客户的合作！'],
@@ -434,6 +434,8 @@ const T = {
 // Mẫu câu có số
 const P = [
   [/^Gói 0?(\d+) năm$/, m => [m[1] + '-year package', m[1] + '年套餐']],
+  [/^Thời gian sử dụng và tra cứu: 0?(\d+) năm$/, m => ['Usage and lookup period: ' + m[1] + ' years', '使用和查询期限：' + m[1] + '年']],
+  [/^Phí duy trì sử dụng dịch vụ: ([\d.]+)\/năm$/, m => ['Service maintenance fee: ' + m[1] + '/year', '服务维护费：' + m[1] + '/年']],
   [/^Thời gian sử dụng:? 0?(\d+) năm$/, m => ['Usage period: ' + m[1] + ' years', '使用期限：' + m[1] + '年']],
   [/^Thời gian sử dụng:? (\d+) tháng$/, m => ['Usage period: ' + m[1] + ' months', '使用期限：' + m[1] + '个月']],
   [/^(\d+) tháng sử dụng phần mềm$/, m => [m[1] + ' months of software use', '软件使用' + m[1] + '个月']],

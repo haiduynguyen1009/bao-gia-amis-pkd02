@@ -381,7 +381,11 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         if (it.disc) cells.push({ r, c: 3, paras: [para(it.disc, 9.3, 'center')] });
       });
       if (ad.sharedFmt && !ad.mtt && !b1g1) cells.push({ r: 1, c: 3, rs: items.length, split: 'repeat', paras: [para(ad.sharedFmt(fmtPct(pct)), 9.3, 'center', { c: ad.sharedColor })] });
-      cells.push({ r: 1, c: 0, rs: items.length, split: 'flow', paras: [...ad.desc, ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
+      // hóa đơn đầu ra/đầu vào: số năm sử dụng theo ô nhân viên chọn + phí duy trì hằng năm
+      let desc = ad.desc;
+      if (ad.fee && !ad.mtt) { const add = ['- Thời gian sử dụng và tra cứu: [B|' + String(yrs).padStart(2, '0') + ' năm]', '- Phí duy trì sử dụng dịch vụ: ' + fmt(ad.fee) + '/năm'];
+        const at = desc.findIndex(s => /^=>>/.test(s)); desc = at < 0 ? [...desc, ...add] : [...desc.slice(0, at), ...add, ...desc.slice(at)]; }
+      cells.push({ r: 1, c: 0, rs: items.length, split: 'flow', paras: [...desc, ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
       secs.push(table(COLS, rows, cells)); no++;
     }
     if (secs.length) { blocks.push({ keep: true, ...band('A. BÁO GIÁ PHẦN MỀM MISA') }); secs.forEach((s, k) => { if (TM !== QUOTE_THEMES.goc) s.gapAfter = 8; blocks.push(s); }); }
@@ -401,7 +405,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
     { const TH = 'Xin chân thành cảm ơn sự hợp tác của Quý khách hàng!'; const tp = [];
       // thông tin liên hệ của nhân viên, in ngay trên dòng cảm ơn (chỉ in ô nào có điền)
       const ct = o.contact || {}; const lb = s => s + (trl(s) ? ' / ' + trl(s) : '');
-      const parts = [['Người liên hệ', ct.name], ['Điện thoại', ct.phone], ['Email', ct.email]].filter(x => String(x[1] || '').trim())
+      const parts = [['Thông tin liên hệ', ct.name], ['Điện thoại', ct.phone], ['Email', ct.email]].filter(x => String(x[1] || '').trim())
         .map(([k, v]) => lb(k) + ': [B|' + clean(String(v).trim()) + ']');
       if (parts.length) tp.push(para(parts.join('   |   '), 9.8, 'center'));
       tp.push(para('[B|' + TH + ']', 9.8, 'center')); if (trl(TH)) tp.push(para('[BI' + TRC + '|' + clean(trl(TH)) + ']', 9.2, 'center')); const tl = layoutParas(tp, R - L);
