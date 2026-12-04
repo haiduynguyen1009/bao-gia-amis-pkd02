@@ -187,6 +187,16 @@ body.m-sme .qp{display:none}
 .seg2 button.on{background:#fff;color:var(--brand2);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 #snText{font-size:14px;line-height:1.5}
 @media(max-width:700px){#send{padding:0;place-items:end center}#send .sbox{border-radius:18px 18px 0 0;max-height:92vh}#send .bar > *{flex:1 1 100%}}
+.tt-lbl{display:block;margin:16px 0 6px;font-weight:700}
+.tt-row{display:grid;grid-template-columns:1fr 170px auto;gap:8px;margin-bottom:6px}
+.tt-row input[data-f=tien]{text-align:right}
+.tt-tot{margin-left:auto;font-size:17px}
+.tt-pv{font-family:"Times New Roman",Tinos,Times,serif;font-size:15px;line-height:1.45;border:1px solid var(--line);border-radius:12px;padding:16px 20px;background:#fff;max-height:520px;overflow:auto}
+.tt-pv p{margin:2px 0}.tt-pv p.b{padding-left:24px}.tt-pv .sg{margin:14px 0 0 45%;text-align:center}
+#ttAsk{border:none;border-radius:20px;padding:24px 26px;width:min(440px,92vw);box-shadow:0 30px 60px -20px rgba(11,16,51,.45)}
+#ttAsk::backdrop{background:rgba(11,16,51,.45)}
+#ttAsk h3{margin:0 0 8px;font-size:22px}#ttAsk p{margin:0 0 16px;color:var(--mute)}
+@media(max-width:700px){.tt-row{grid-template-columns:1fr 120px}.tt-row .btn{grid-column:1/-1}}
 .his-item{display:grid;grid-template-columns:1fr auto;gap:6px 12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
 .his-item .t{font-weight:700;color:var(--brand2)}
 .his-item .m{font-size:12.5px;color:var(--muted)}
@@ -274,7 +284,7 @@ code{background:#e3f7f9}
 <link rel="stylesheet" href="../chung/giao-dien.css">
 </head>
 <body>
-<nav class="pkd-nav" aria-label="Công cụ PKD02"><a class="home" href="../"><span class="mk" aria-hidden="true">P2</span>PKD02</a><a href="../bao-gia/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Báo giá</a><a href="../hop-dong/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Hợp đồng</a></nav>
+<nav class="pkd-nav" aria-label="Công cụ PKD02"><a class="home" href="../"><span class="mk" aria-hidden="true">P2</span>PKD02</a><a href="../bao-gia/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Báo giá</a><a href="../hop-dong/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Hợp đồng</a><a href="../hop-dong/#de-nghi-tt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Đề nghị TT</a></nav>
 <header>
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg></div>
   <div>
@@ -284,6 +294,7 @@ code{background:#e3f7f9}
   <div class="streak" title="Số hợp đồng bạn tạo hôm nay trên máy này">🔥 Hôm nay đã chốt <b id="streakN">0</b> HĐ</div>
   <nav>
     <button id="tabMake" class="on">Tạo hợp đồng</button>
+    <button id="tabTT">Đề nghị TT</button>
     <button id="tabHis">Lịch sử</button>
     <button id="tabCat">Bảng giá</button>
   </nav>
@@ -420,6 +431,58 @@ code{background:#e3f7f9}
 </section>
 
 <!-- ============ BẢNG GIÁ ============ -->
+<!-- ============ ĐỀ NGHỊ THANH TOÁN ============ -->
+<section id="viewTT" class="hidden">
+  <div class="card">
+    <h2><span class="n">1</span>Lấy thông tin từ hợp đồng</h2>
+    <div class="bar"><select id="ttSrc" style="flex:1 1 280px" aria-label="Nguồn thông tin"></select><button class="btn gold" id="ttLoad" type="button">Lấy thông tin</button></div>
+    <p class="hint">Tên khách, mã số thuế, số hợp đồng, sản phẩm và số tiền lấy thẳng từ hợp đồng đang soạn hoặc hợp đồng trong Lịch sử. Sửa trực tiếp bên dưới nếu cần.</p>
+  </div>
+  <div class="card">
+    <h2><span class="n">2</span>Nội dung đề nghị</h2>
+    <div class="grid">
+      <div class="f c8"><label>Kính gửi (tên công ty) <span class="req">*</span></label><input id="ttKg"></div>
+      <div class="f c4"><label>Mã số thuế</label><input id="ttMst" inputmode="numeric"></div>
+      <div class="f c4"><label>Căn cứ hợp đồng số</label><input id="ttHd" placeholder="Để trống nếu không ghi"></div>
+      <div class="f c4"><label>Ngày ký hợp đồng</label><input id="ttHdNgay" type="date"></div>
+      <div class="f c4"><label>Đơn hàng số</label><input id="ttDh" inputmode="numeric" placeholder="VD: 5776087"></div>
+      <div class="f c4"><label>Ngày lập</label><input id="ttNgay" type="date"></div>
+      <div class="f c4"><label>Nơi lập</label><input id="ttNoi"></div>
+      <div class="f c4"><label>Thanh toán trước ngày</label><input id="ttHan" type="date"><span class="hint">Để trống thì không ghi hạn.</span></div>
+    </div>
+    <label class="tt-lbl">Giá trị sản phẩm, dịch vụ</label>
+    <div id="ttRows"></div>
+    <div class="bar" style="margin-top:8px"><button class="btn" id="ttAdd" type="button">+ Thêm dòng</button><span class="tt-tot">Tổng: <b id="ttTotal">0 VND</b></span></div>
+    <p class="hint" id="ttWords"></p>
+  </div>
+  <div class="card">
+    <h2><span class="n">3</span>Thông tin chuyển khoản</h2>
+    <div class="grid">
+      <div class="f c12"><label>Tài khoản nhận tiền</label><select id="ttBank"><option value="acb">ACB – 55556666 (Hội sở)</option><option value="bidv">BIDV – tài khoản riêng theo đơn hàng (MSJSC9999 + số đơn hàng)</option><option value="khac">Tài khoản khác (tự điền)</option></select></div>
+      <div class="f c6"><label>Tên tài khoản</label><input id="ttTkTen"></div>
+      <div class="f c6"><label>Số tài khoản <span class="req">*</span></label><input id="ttTkSo"></div>
+      <div class="f c12"><label>Mở tại</label><input id="ttTkTai"></div>
+      <div class="f c12"><label>Nội dung chuyển khoản <span class="req">*</span></label><input id="ttNd"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span class="n">4</span>Người ký</h2>
+    <div class="grid">
+      <div class="f c12"><label>Đơn vị</label><input id="ttKyDv"></div>
+      <div class="f c6"><label>Chức danh</label><input id="ttKyCv" placeholder="VD: Trưởng phòng Kinh doanh"></div>
+      <div class="f c6"><label>Họ tên người ký <span class="req">*</span></label><input id="ttKyTen" placeholder="Gõ tên người ký"></div>
+    </div>
+    <p class="hint">Máy tự nhớ người ký và tài khoản cho lần sau.</p>
+  </div>
+  <div class="card"><h2>Xem trước</h2><div id="ttPv" class="tt-pv"></div></div>
+  <div class="sticky">
+    <div class="card" style="margin:0">
+      <div class="bar"><button class="btn primary" id="ttWord" type="button">Tải Word</button><button class="btn primary pdf" id="ttPdf" type="button">Tải PDF</button><span class="hint">File tạo ngay trên máy, không gửi thông tin khách đi đâu.</span></div>
+      <div id="ttMsg"></div>
+    </div>
+  </div>
+</section>
+
 <section id="viewHis" class="hidden">
   <div class="card">
     <h2>Lịch sử hợp đồng <span class="pill grey">trên máy này</span></h2>
@@ -483,6 +546,11 @@ code{background:#e3f7f9}
     <p class="hint" id="snHint" style="margin:10px 0 0">Cách gửi: tải PDF → sao chép nội dung → mở Zalo của khách, dán tin nhắn và đính kèm file PDF.</p>
   </div>
 </div>
+<dialog id="ttAsk" aria-labelledby="ttAskT">
+  <h3 id="ttAskT">BẠN CÓ CẦN ĐỀ NGHỊ TT KHÔNG?</h3>
+  <p>Chọn Có để tạo giấy đề nghị thanh toán từ đúng hợp đồng vừa tải, cùng định dạng.</p>
+  <div class="bar" style="justify-content:flex-end"><button class="btn" id="ttNo" type="button">Không</button><button class="btn primary" id="ttYes" type="button">Có</button></div>
+</dialog>
 <div id="win" class="hidden" role="dialog" aria-live="polite">
   <div class="box">
     <div class="reels" id="reels"><span>🍀</span><span>🍀</span><span>🍀</span></div>
@@ -558,13 +626,15 @@ let db = null, catDoc = null;
 let items = [];            // {catIdx|null, ten, dvt, sl, don_gia, ud}
 
 /* ---------- tabs ---------- */
-const HASH = {make:"#tao-hop-dong", cat:"#bang-gia", his:"#lich-su"};
+const HASH = {make:"#tao-hop-dong", cat:"#bang-gia", his:"#lich-su", tt:"#de-nghi-tt"};
 function show(v){
-  ["make","cat","his"].forEach(k=>{ $("view"+{make:"Make",cat:"Cat",his:"His"}[k]).classList.toggle("hidden", v!==k); $("tab"+{make:"Make",cat:"Cat",his:"His"}[k]).classList.toggle("on", v===k); });
+  const NM={make:"Make",cat:"Cat",his:"His",tt:"TT"};
+  ["make","cat","his","tt"].forEach(k=>{ $("view"+NM[k]).classList.toggle("hidden", v!==k); $("tab"+NM[k]).classList.toggle("on", v===k); });
   if(v==="his") renderHis();
   if(location.hash !== HASH[v]) history.replaceState(null,"",HASH[v]);
 }
-const viewFromHash = () => location.hash==="#bang-gia" ? "cat" : location.hash==="#lich-su" ? "his" : "make";
+const viewFromHash = () => location.hash==="#bang-gia" ? "cat" : location.hash==="#lich-su" ? "his" : location.hash==="#de-nghi-tt" ? "tt" : "make";
+$("tabTT").onclick = () => show("tt");
 $("tabMake").onclick = () => show("make");
 $("tabCat").onclick = () => { renderCat(); show("cat"); };
 $("tabHis").onclick = () => show("his");
@@ -804,6 +874,7 @@ async function generate(kind){
     saveHis(data, kind);
     if(key!==lastWinKey){ sendLog(data, kind); lastWinKey=key; if($("send").classList.contains("hidden")) celebrate(data, compute().pay); else bumpStreak(); }
     box.innerHTML = `<div class="msg ok">Đã tạo <b>${esc(name)}</b>. Mở file kiểm tra lại tên công ty, mã số thuế và số tiền trước khi gửi khách.</div>` + warnHtml;
+    if(window.dnttAsk) window.dnttAsk(kind);
   }catch(err){
     const code = err && err.code;
     box.innerHTML = (code==="declined" ? `<div class="msg warn">Bạn đã hủy lưu file.</div>` : `<div class="msg err">Không lưu được file (${esc(code||err)}).</div>`) + warnHtml;
@@ -1361,6 +1432,8 @@ $("qp").addEventListener("change", e=>{
   }).catch(()=>{});
 })();
 </script>
+<script src="../chung/de-nghi-tt.js"></script>
+<script>window.dnttInit&&dnttInit();if(location.hash==="#de-nghi-tt")show("tt");</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
 </body>
 </html>

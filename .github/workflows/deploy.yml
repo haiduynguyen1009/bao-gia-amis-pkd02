@@ -25,7 +25,7 @@ jobs:
 
       - name: Kiểm tra trước khi đăng
         run: |
-          for f in index.html bao-gia/index.html hop-dong/index.html chung/du-lieu-amis.js chung/tinh-gia-amis.js chung/chot-phuong-an.js chung/giao-dien.css sw.js manifest.webmanifest icons/icon-192.png bao-gia/lib/pdf-lib.min.js bao-gia/assets/LiberationSerif-Regular.ttf; do
+          for f in index.html bao-gia/index.html hop-dong/index.html chung/du-lieu-amis.js chung/tinh-gia-amis.js chung/chot-phuong-an.js chung/de-nghi-tt.js chung/giao-dien.css sw.js manifest.webmanifest icons/icon-192.png bao-gia/lib/pdf-lib.min.js bao-gia/assets/LiberationSerif-Regular.ttf; do
             test -s "$f" || { echo "Thiếu $f"; exit 1; }
             case "$f" in *.html) grep -q "</html>" "$f" || { echo "$f bị cắt cụt"; exit 1; };; esac
           done

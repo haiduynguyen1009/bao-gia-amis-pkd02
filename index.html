@@ -20,7 +20,7 @@ h1{margin:0;font-size:clamp(36px,5.6vw,64px);line-height:1.08;letter-spacing:-.6
 .facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:28px 0 0;padding:0;list-style:none;color:rgba(255,255,255,.88);font-size:15px}
 .facts li{display:flex;align-items:center;gap:8px}
 .facts svg{width:18px;height:18px;color:var(--m-cyan);flex:none}
-main{position:relative;z-index:2;max-width:1080px;margin:clamp(-96px,-8vw,-70px) auto 0;padding:0 max(6vw,18px) 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+main{position:relative;z-index:2;max-width:1080px;margin:clamp(-96px,-8vw,-70px) auto 0;padding:0 max(6vw,18px) 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px}
 @media(min-width:1180px){main{padding-left:0;padding-right:0}}
 a.tool{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--m-line);border-radius:24px;padding:28px;box-shadow:var(--m-shadow);transition:transform .18s var(--m-ease),box-shadow .18s var(--m-ease),border-color .18s var(--m-ease)}
 @media(hover:hover){a.tool:hover{transform:translateY(-2px);border-color:var(--m-blue-line);box-shadow:0 1px 2px rgba(16,24,40,.05),0 24px 48px -20px rgba(36,95,223,.35)}}
@@ -28,6 +28,7 @@ a.tool:active{transform:scale(.99)}
 .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--m-blue-soft);color:var(--m-blue)}
 .ico svg{width:28px;height:28px}
 .hd .ico{background:#e6fbfd;color:#0790a3}
+.tt .ico{background:#fff4e5;color:#c4630b}
 a.tool h2{margin:8px 0 0;font-size:26px;line-height:1.2;letter-spacing:-.2px}
 a.tool p{margin:0;color:var(--m-mute)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
@@ -73,6 +74,13 @@ footer{max-width:1080px;margin:0 auto;padding:0 max(6vw,18px) 40px;color:var(--m
     <p>Hợp đồng cung cấp phần mềm AMIS và sản phẩm online, mẫu MISA SME. Nhận phương án từ báo giá chỉ một chạm.</p>
     <ul class="tags"><li>Word</li><li>PDF</li><li>Lịch sử trên máy</li></ul>
     <span class="go">Mở công cụ hợp đồng <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </a>
+  <a class="tool tt" href="hop-dong/#de-nghi-tt">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
+    <h2>Đề nghị thanh toán</h2>
+    <p>Giấy đề nghị thanh toán lấy thẳng tên khách, sản phẩm, số tiền từ hợp đồng. Chọn tài khoản ACB hoặc BIDV theo đơn hàng.</p>
+    <ul class="tags"><li>Word</li><li>PDF</li><li>Tự đọc số tiền bằng chữ</li></ul>
+    <span class="go">Mở đề nghị thanh toán <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
   </a>
 </main>
 <footer><span>PKD02 · MISA</span><span>Bảng giá AMIS cập nhật cùng lúc cho cả hai công cụ</span></footer>

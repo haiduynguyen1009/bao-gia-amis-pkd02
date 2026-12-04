@@ -7,7 +7,7 @@ const STATIC_V = 'pkd02-static-v2';
 const APP_V = 'pkd02-app-' + BUILD;
 const FONT_V = 'pkd02-fonts-v1';
 
-const APP_FILES = ['./', 'bao-gia/', 'hop-dong/', 'chung/du-lieu-amis.js', 'chung/tinh-gia-amis.js', 'chung/chot-phuong-an.js', 'chung/giao-dien.css', 'manifest.webmanifest'];
+const APP_FILES = ['./', 'bao-gia/', 'hop-dong/', 'chung/du-lieu-amis.js', 'chung/tinh-gia-amis.js', 'chung/chot-phuong-an.js', 'chung/de-nghi-tt.js', 'chung/giao-dien.css', 'manifest.webmanifest'];
 const STATIC_FILES = [
   'bao-gia/lib/pdf-lib.min.js', 'bao-gia/lib/fontkit.umd.min.js', 'bao-gia/lib/pdf.min.js', 'bao-gia/lib/pdf.worker.min.js',
   'bao-gia/lib/jszip.min.js', 'bao-gia/lib/docx.umd.js',
