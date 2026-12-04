@@ -180,7 +180,8 @@ const ADDONS = {
     items: [
       { id: '500', count: 500, short: 'BH-500', name: 'Gói BH-500', annual: 1590000 },
       { id: '2000', count: 2000, short: 'BH-2.000', name: 'Gói BH-2.000', annual: 3190000 },
-      { id: '5000', count: 5000, short: 'BH-5.000', name: 'Gói BH-5.000', annual: 5990000 }
+      { id: '5000', count: 5000, short: 'BH-5.000', name: 'Gói BH-5.000', annual: 5990000 },
+      { id: '10000', count: 10000, short: 'BH-10.000', name: 'Gói BH-10.000', annual: 9990000 }
     ]
   },
   bhxh: {
