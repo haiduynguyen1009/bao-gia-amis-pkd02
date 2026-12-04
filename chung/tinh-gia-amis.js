@@ -398,7 +398,13 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
     blocks.push(box(pk.c.map(s => para(s, 8.8))));
     blocks.push({ keep: true, ...band(sec[1] + '. LỘ TRÌNH TRIỂN KHAI') });
     blocks.push(box(pk.d.map(s => typeof s === 'string' ? para(s, 8.6) : { kv: true, k: s.kv, v: s.v === '{TT}' ? '[B|' + o.tt.replace(/[\[\]]/g, '') + ']' : s.v, size: 8.6 })));
-    { const TH = 'Xin chân thành cảm ơn sự hợp tác của Quý khách hàng!'; const tp = [para('[B|' + TH + ']', 9.8, 'center')]; if (trl(TH)) tp.push(para('[BI' + TRC + '|' + clean(trl(TH)) + ']', 9.2, 'center')); const tl = layoutParas(tp, R - L);
+    { const TH = 'Xin chân thành cảm ơn sự hợp tác của Quý khách hàng!'; const tp = [];
+      // thông tin liên hệ của nhân viên, in ngay trên dòng cảm ơn (chỉ in ô nào có điền)
+      const ct = o.contact || {}; const lb = s => s + (trl(s) ? ' / ' + trl(s) : '');
+      const parts = [['Người liên hệ', ct.name], ['Điện thoại', ct.phone], ['Email', ct.email]].filter(x => String(x[1] || '').trim())
+        .map(([k, v]) => lb(k) + ': [B|' + clean(String(v).trim()) + ']');
+      if (parts.length) tp.push(para(parts.join('   |   '), 9.8, 'center'));
+      tp.push(para('[B|' + TH + ']', 9.8, 'center')); if (trl(TH)) tp.push(para('[BI' + TRC + '|' + clean(trl(TH)) + ']', 9.2, 'center')); const tl = layoutParas(tp, R - L);
       blocks.push({ keep: false, model: { type: 'thanks', paras: tp }, h: sumH(tl) + 12, draw(page, y) { drawParas(page, tl, L, y + 8, R - L); } }); }
 
     if (o.output === 'model') return { title: 'Báo giá MISA - ' + (pk.sme ? 'SME 2026 ' : 'AMIS ') + pk.label + ' - ' + o.name, blocks: blocks.map(b => b.model) };
