@@ -10,7 +10,7 @@
 (function (root) {
 const KEY = 'pkd02_chuyen_hop_dong';
 const ADDON_KEYS = ['meinvoice', 'mtt', 'inbot', 'bankhub', 'bhxh', 'tncn', 'cks'];
-const DEFAULT_CFG = { meinvoice: { years: 10, disc: 30, promo: 'pct' }, inbot: { years: 10, disc: 30 }, mtt: { years: 1, disc: '' }, bhxh: { staff: 30 }, tncn: { staff: 30 } };
+const DEFAULT_CFG = { meinvoice: { years: 10, disc: 30, promo: 'pct' }, inbot: { years: 10, disc: 30 }, bankhub: { years: 1, disc: 0 }, mtt: { years: 1, disc: '' }, bhxh: { staff: 30 }, tncn: { staff: 30 } };
 
 const plain = s => String(s || '').replace(/\[[BIU]*(#[0-9a-fA-F]{6})?\|([^\]]*)\]/g, '$2').replace(/\s+/g, ' ').trim();
 const num = s => { const d = String(s || '').replace(/[^\d]/g, ''); return d ? parseInt(d, 10) : 0; };
@@ -46,6 +46,12 @@ function addonLine(D, key, id, cfgAll) {
     const hs = Math.max(1, Math.round(cfg.staff || ad.staff)); const g = root.calcHR(ad, hs, it.years);
     return { nhom: key, ten: title + ' – gói ' + pad2(it.years) + ' năm – ' + g.staffBilled + ' nhân sự', dvt: 'Gói', sl: 1, don_gia: g.price, ud: g.disc };
   }
+  if (ad.perYear) {
+    const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1));
+    const pct = cfg.disc != null && cfg.disc !== '' ? +cfg.disc : ad.disc;
+    const g = root.calcAddon(ad, it, yrs, pct);
+    return { nhom: key, ten: title + ' – gói ' + it.short + ' (' + fmt(it.count) + ' giao dịch thu tiền), thời hạn ' + yrs + ' năm', dvt: 'Gói', sl: 1, don_gia: g.price, ud: g.disc };
+  }
   if (ad.fee) {
     const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1));
     let pct, gift = 0;
@@ -57,7 +63,7 @@ function addonLine(D, key, id, cfgAll) {
     const ten = title + ' – gói ' + goi + (gift ? ', tặng thêm ' + fmt(gift) + ' hóa đơn' : '');
     return { nhom: key, ten, dvt: 'Gói', sl: 1, don_gia: g.price, ud: g.disc };
   }
-  // Bankhub, chữ ký số: giá cố định trong bảng giá
+  // chữ ký số: giá cố định trong bảng giá
   const price = num(it.price), total = num(it.total);
   const parts = String(it.name).split('\n').map(plain).filter(Boolean);
   const ten = key === 'cks'

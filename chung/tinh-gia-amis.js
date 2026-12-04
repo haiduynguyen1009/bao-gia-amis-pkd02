@@ -60,7 +60,7 @@ function calcSoftware(pk, years, users, newco) {
 }
 // Hóa đơn đầu ra (meInvoice) / đầu vào (Inbot): đơn giá = giá gói + phí dịch vụ 500.000/năm × số năm; giảm theo % trên đơn giá
 function calcAddon(ad, it, years, discPct) {
-  const price = it.pkg + ad.fee * years; const total = Math.round(price * (1 - discPct / 100));
+  const price = ad.perYear ? it.annual * years : it.pkg + ad.fee * years; const total = Math.round(price * (1 - discPct / 100));
   return { price, total, disc: price - total, priceS: fmt(price), totalS: fmt(total), discS: fmt(price - total) };
 }
 // AMIS BHXH / Thuế TNCN: giá năm = 240.000 (30 nhân sự) + mỗi 10 nhân sự thêm 80.000; năm 1 đúng giá, từ năm 2 giảm 10%
@@ -358,6 +358,9 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         let tot = null;
         if (ad.mtt) { const p2 = cfg.disc != null && cfg.disc !== '' ? +cfg.disc : ad.tier(it.count); const c = calcAddon(ad, it, yrs, p2); price = c.priceS; total = c.totalS; tot = c.total; it = Object.assign({}, it, { disc: '[#1c4587|-' + fmtPct(p2) + '%]' }); }
         else if (ad.fee && b1g1) { const c = calcAddon(ad, it, yrs, 0); price = c.priceS; total = c.totalS; tot = c.total; const g = Math.min(+it.id, ad.giftMax); it = Object.assign({}, it, { gift: g, disc: '[B#ff0000|Tặng ' + fmt(g) + ' hóa đơn]' }); }
+        else if (ad.perYear) { const c = calcAddon(ad, it, yrs, pct); price = c.priceS; total = c.totalS;
+          name = '[B|' + it.name + ' (' + fmt(it.count) + ' giao dịch)]\nThời gian sử dụng: ' + String(yrs).padStart(2, '0') + ' năm\n[I#1c4587|' + fmt(it.annual) + ' đ/năm × ' + yrs + ' năm]';
+          it = Object.assign({}, it, { disc: c.disc ? '[#1c4587|-' + c.discS + ']' : '-' }); }
         else if (ad.fee) { const c = calcAddon(ad, it, yrs, pct); price = c.priceS; total = c.totalS; tot = c.total; }
         if (tot != null) { const n = (it.count || +it.id) + (it.gift || 0); name = it.name + (it.gift ? '\n+ tặng ' + fmt(it.gift) + ' hóa đơn' : '') + '\n[I#1c4587|Tương đương ' + fmt(tot / n) + ' đ/' + (ad.unit || 'hóa đơn') + ']'; }
         if (ad.hr) { const hs = Math.max(1, Math.round(cfg.staff || ad.staff)); const c = calcHR(ad, hs, it.years);

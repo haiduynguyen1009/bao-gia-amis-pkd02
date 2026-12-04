@@ -166,7 +166,9 @@ const ADDONS = {
   },
   bankhub: {
     title: 'Dịch vụ ngân hàng điện tử - MISA Bankhub',
-    head: ['Gói sản phẩm/dịch vụ', 'Đơn giá\n(VND)', 'Ưu đãi\n[B#ff0000|Giảm 30%]', 'Thành tiền\n(VND)'],
+    head: ['Gói sản phẩm/dịch vụ', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(VND)'],
+    // giá theo năm × số năm nhân viên chọn, % giảm nhân viên tự nhập
+    perYear: true, years: 1, disc: 0, unit: 'giao dịch',
     desc: ['[B|Ngân hàng điện tử: Kết nối Vietinbank, Vietcombank, MBbank, BIDV, MSB, Techcombank, SHB, ACB, TPbank, Vpbank]',
       '- Kết nối tài khoản ngân hàng để sử dụng các nghiệp vụ ngân hàng điện tử ngay trên các phần mềm kế toán',
       '• [B|Nghiệp vụ Chi tiền:] Lập lệnh chuyển tiền; Phê duyệt lệnh chuyển tiền từ nhiều ngân hàng khác nhau ngay trên một hệ thống, giúp tiết kiệm 90% thời gian hạch toán/phê duyệt chứng từ.',
@@ -176,9 +178,9 @@ const ADDONS = {
       '>o Tự động xác nhận thanh toán và hạch toán chứng từ thu tiền ngay khi người mua thanh toán thành công giúp tiết kiệm 100% thời gian tra cứu tiền về, giảm thiểu 100% sai sót khi hạch toán chứng từ thủ công.'],
     descSize: 8.6,
     items: [
-      { id: '5000', short: '5.000 giao dịch', name: '[B|Gói 10 năm sử dụng - Gói 5.000 giao dịch thu tiền]\nPhù hợp cho DN nhận 500 giao dịch/năm', price: '6.900.000', disc: '[#1c4587|-2.070.000]', total: '4.830.000' },
-      { id: '10000', short: '10.000 giao dịch', name: '[B|Gói 10 năm sử dụng - Gói 10.000 giao dịch thu tiền]\nPhù hợp cho DN nhận 1.000 giao dịch/năm', price: '11.950.000', disc: '[#1c4587|-3.585.000]', total: '8.365.000' },
-      { id: '20000', short: '20.000 giao dịch', name: '[B|Gói 10 năm sử dụng - Gói 20.000 giao dịch thu tiền]\nPhù hợp cho DN nhận 2.000 giao dịch/năm', price: '22.900.000', disc: '[#1c4587|-6.870.000]', total: '16.030.000' }
+      { id: '500', count: 500, short: 'BH-500', name: 'Gói BH-500', annual: 1590000 },
+      { id: '2000', count: 2000, short: 'BH-2.000', name: 'Gói BH-2.000', annual: 3190000 },
+      { id: '5000', count: 5000, short: 'BH-5.000', name: 'Gói BH-5.000', annual: 5990000 }
     ]
   },
   bhxh: {
@@ -398,6 +400,8 @@ const P = [
   [/^[Tt]ặng (\d+) tháng$/, m => [m[1] + ' months free', '赠送' + m[1] + '个月']],
   [/^(MEI[XR])-([\d.]+) hóa đơn$/, m => [m[1] + '-' + m[2] + ' invoices', m[1] + '-' + m[2] + '张发票']],
   [/^Gói MEIX - ([\d.]+)$/, m => ['MEIX package - ' + m[1], 'MEIX套餐 - ' + m[1]]],
+  [/^Gói (BH-[\d.]+) \(([\d.]+) giao dịch\)$/, m => [m[1] + ' package (' + m[2] + ' transactions)', m[1] + '套餐（' + m[2] + '笔交易）']],
+  [/^([\d.]+) đ\/năm × (\d+) năm$/, m => [m[1] + ' VND/year × ' + m[2] + ' years', m[1] + '越南盾/年 × ' + m[2] + '年']],
   [/^Gói 10 năm sử dụng - Gói ([\d.]+) giao dịch thu tiền$/, m => ['10-year package - ' + m[1] + ' collection transactions', '10年套餐 - ' + m[1] + '笔收款交易']],
   [/^Phù hợp cho DN nhận ([\d.]+) giao dịch\/năm$/, m => ['Suits businesses receiving ' + m[1] + ' transactions/year', '适合每年收款' + m[1] + '笔的企业']],
   [/^Gói (\w+) - (\d+) người dùng$/, m => [m[1] + ' package - ' + m[2] + ' users', m[1] + '套餐 - ' + m[2] + '用户']],
