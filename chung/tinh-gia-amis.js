@@ -342,7 +342,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         if (gift.hd === false) lines = lines.filter(s => !/số hóa đơn GTGT/.test(s));
         if (gift.xl === false) lines = lines.filter(s => !/(lượt|số) xử lý hóa đơn/.test(s));
         lines = lines.filter((s, k) => !/^Tài nguyên/.test(s) || /^- /.test(lines[k + 1] || ''));
-        if (users > 3) lines.splice(2, 0, 'Số người dùng: [B|' + pad + '] (3 + ' + (users - 3) + ' mua thêm)');
+        if (users > 3) lines.splice(2, 0, 'Số người dùng: [B|' + pad + ']' + (pk.sme ? '' : ' (3 + ' + (users - 3) + ' mua thêm)'));
         const d = { lines, price: c.price, disc: c.disc ? c.discS : '-', total: c.totalS, pm: c.pmS };
         rows.push({ min: 44, flex: 1 }, { min: 18, flex: 0 });
         cells.push(

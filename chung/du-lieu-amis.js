@@ -257,7 +257,7 @@ const SME = {};
 for (const [key, annual, extraUser] of [['standard', 6150000, 2050000], ['professional', 7650000, 2550000], ['enterprise', 9150000, 3050000]]) {
   const label = key.toUpperCase(), nm = key.charAt(0).toUpperCase() + key.slice(1);
   const terms = {};
-  for (const t of [1, 2, 3, 5, 7]) terms[t] = { lines: ['[B#ff0000|Gói ' + t + ' năm]', 'Thời gian sử dụng: [B|' + String(t).padStart(2, '0') + ' năm]', ...(t > 1 ? ['Năm đầu nguyên giá, từ năm thứ 2 giảm 10%'] : [])] };
+  for (const t of [1, 2, 3, 5, 7]) terms[t] = { lines: ['[B#ff0000|Gói ' + t + ' năm]', 'Thời gian sử dụng: [B|' + String(t).padStart(2, '0') + ' năm]'] };
   SME[key] = {
     sme: true, label, annual, extraUser, pmBold: false, pmLabelBold: false, terms,
     swHead: ['1. Phần mềm MISA SME 2026', 'Gói sản phẩm/dịch vụ\n3 USER', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(VND)'],
@@ -457,6 +457,7 @@ const P = [
   [/^Phù hợp cho DN nhận ([\d.]+) giao dịch\/năm$/, m => ['Suits businesses receiving ' + m[1] + ' transactions/year', '适合每年收款' + m[1] + '笔的企业']],
   [/^Gói (\w+) - (\d+) người dùng$/, m => [m[1] + ' package - ' + m[2] + ' users', m[1] + '套餐 - ' + m[2] + '用户']],
   [/^Phần mềm MISA AMIS Kế toán - Gói (\d+) người dùng$/, m => ['MISA AMIS Accounting - ' + (+m[1]) + '-user package', 'MISA AMIS会计软件 - ' + (+m[1]) + '用户套餐']],
+  [/^Số người dùng: (\d+)$/, m => ['Users: ' + m[1], '用户数：' + m[1]]],
   [/^Số người dùng: (\d+) \(3 \+ (\d+) mua thêm\)$/, m => ['Users: ' + m[1] + ' (3 + ' + m[2] + ' additional)', '用户数：' + m[1] + '（3 + ' + m[2] + ' 增购）']],
   [/^Tương đương ([\d.]+) đ\/hóa đơn$/, m => ['Equivalent to ' + m[1] + ' VND/invoice', '相当于每张发票' + m[1] + '越南盾']],
   [/^Tương đương ([\d.]+) đ\/lượt xử lý$/, m => ['Equivalent to ' + m[1] + ' VND/processing credit', '相当于每次处理' + m[1] + '越南盾']],
