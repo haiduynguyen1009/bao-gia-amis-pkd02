@@ -381,9 +381,9 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         if (it.disc) cells.push({ r, c: 3, paras: [para(it.disc, 9.3, 'center')] });
       });
       if (ad.sharedFmt && !ad.mtt && !b1g1) cells.push({ r: 1, c: 3, rs: items.length, split: 'repeat', paras: [para(ad.sharedFmt(fmtPct(pct)), 9.3, 'center', { c: ad.sharedColor })] });
-      // hóa đơn đầu ra/đầu vào: số năm sử dụng theo ô nhân viên chọn + phí duy trì hằng năm
+      // hóa đơn đầu ra/đầu vào/máy tính tiền: số năm sử dụng theo ô nhân viên chọn + phí duy trì hằng năm
       let desc = ad.desc;
-      if (ad.fee && !ad.mtt) { const add = ['- Thời gian sử dụng và tra cứu: [B|' + String(yrs).padStart(2, '0') + ' năm]', '- Phí duy trì sử dụng dịch vụ: ' + fmt(ad.fee) + '/năm'];
+      if (ad.fee) { const add = ['- Thời gian sử dụng và tra cứu: [B|' + String(yrs).padStart(2, '0') + ' năm]', '- Phí duy trì sử dụng dịch vụ: ' + fmt(ad.fee) + '/năm'];
         const at = desc.findIndex(s => /^=>>/.test(s)); desc = at < 0 ? [...desc, ...add] : [...desc.slice(0, at), ...add, ...desc.slice(at)]; }
       cells.push({ r: 1, c: 0, rs: items.length, split: 'flow', paras: [...desc, ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
       secs.push(table(COLS, rows, cells)); no++;

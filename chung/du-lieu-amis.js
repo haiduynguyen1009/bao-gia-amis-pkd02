@@ -131,7 +131,7 @@ const ADDONS = {
   mtt: {
     title: 'Phần mềm phát hành hóa đơn- MISA meInvoice-Hóa đơn khởi tạo từ máy tính tiền', mtt: true,
     head: ['Gói sản phẩm', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(Sau ưu đãi)'],
-    desc: ['- Miễn phí tư vấn thủ tục đăng ký sử dụng hóa đơn với Cơ quan Thuế.', '- Phí duy trì sử dụng dịch vụ: 500.000/năm'],
+    desc: ['- Miễn phí tư vấn thủ tục đăng ký sử dụng hóa đơn với Cơ quan Thuế.'],
     descSize: 9.3, fee: 500000, years: 1,
     // ưu đãi khách mua mới theo số hóa đơn: dưới 10k: 10%, 10k đến dưới 100k: 20%, từ 100k: 30%
     tier: n => n >= 100000 ? 30 : n >= 10000 ? 20 : 10,
