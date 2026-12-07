@@ -155,13 +155,15 @@ const ADDONS = {
       '- Phần mềm xử lý hóa đơn MISA meInvoice đáp ứng tính năng Tự động tải hóa đơn từ cổng thông tin hóa đơn điện tử của tổng cục thuế về để xử lý (áp dụng với hóa đơn đầu vào, đầu ra nghị định 123/2020/NĐ-CP), sau đó hóa đơn sẽ được tự động đồng bộ vào phần mềm kế toán, giúp kế toán tiết kiệm rất nhiều thời gian, công sức vì không phải tự đăng nhập vào trang tra cứu hóa đơn của TCT để tải hóa đơn về, sau đó mới up load hoặc gửi hóa đơn vào chương trình và nhập liệu hóa đơn vào phần mềm kế toán.',
       '=>> Tiết kiệm 80% thời gian nhập liệu đầu vào'],
     descSize: 8.2, sharedFmt: p => 'Giảm ' + p + '%', sharedColor: '#073763', unit: 'lượt xử lý',
-    fee: 500000, years: 10, disc: 30,
+    fee: 500000, years: 10, disc: 30, qty: true, // qty: nhân viên chọn số lượng gói mua
     items: [
       { id: '1000', name: 'Gói MEIX - 1.000', pkg: 690000 },
       { id: '2000', name: 'Gói MEIX - 2.000', pkg: 1190000 },
       { id: '5000', name: 'Gói MEIX - 5.000', pkg: 2490000 },
       { id: '10000', name: 'Gói MEIX - 10.000', pkg: 4490000 },
-      { id: '20000', name: 'Gói MEIX - 20.000', pkg: 7990000 }
+      { id: '20000', name: 'Gói MEIX - 20.000', pkg: 7990000 },
+      { id: '50000', name: 'Gói MEIX - 50.000', pkg: 17490000 },
+      { id: '100000', name: 'Gói MEIX - 100.000', pkg: 30990000 }
     ]
   },
   bankhub: {
@@ -460,6 +462,7 @@ const P = [
   [/^Số người dùng: (\d+)$/, m => ['Users: ' + m[1], '用户数：' + m[1]]],
   [/^Số người dùng: (\d+) \(3 \+ (\d+) mua thêm\)$/, m => ['Users: ' + m[1] + ' (3 + ' + m[2] + ' additional)', '用户数：' + m[1] + '（3 + ' + m[2] + ' 增购）']],
   [/^Tương đương ([\d.]+) đ\/hóa đơn$/, m => ['Equivalent to ' + m[1] + ' VND/invoice', '相当于每张发票' + m[1] + '越南盾']],
+  [/^Số lượng: 0?(\d+) gói \(([\d.]+) lượt xử lý\)$/, m => ['Quantity: ' + m[1] + ' packages (' + m[2] + ' processing credits)', '数量：' + m[1] + '个套餐（' + m[2] + '次处理）']],
   [/^Tương đương ([\d.]+) đ\/lượt xử lý$/, m => ['Equivalent to ' + m[1] + ' VND/processing credit', '相当于每次处理' + m[1] + '越南盾']],
   [/^\+ tặng ([\d.]+) hóa đơn$/, m => ['+ ' + m[1] + ' free invoices', '+ 赠送' + m[1] + '张发票']],
   [/^Tặng ([\d.]+) hóa đơn$/, m => [m[1] + ' free invoices', '赠送' + m[1] + '张发票']],

@@ -59,8 +59,9 @@ function calcSoftware(pk, years, users, newco) {
     price: fmt(list), discS: fmt(list - total), totalS: fmt(total), pmS: fmt(Math.round(total / (years * 12))) };
 }
 // Hóa đơn đầu ra (meInvoice) / đầu vào (Inbot): đơn giá = giá gói + phí dịch vụ 500.000/năm × số năm; giảm theo % trên đơn giá
-function calcAddon(ad, it, years, discPct) {
-  const price = ad.perYear ? it.annual * years : it.pkg + ad.fee * years; const total = Math.round(price * (1 - discPct / 100));
+function calcAddon(ad, it, years, discPct, qty) {
+  const q = Math.max(1, Math.round(qty || 1)); // số lượng gói (Inbot): giá gói × số gói, phí duy trì vẫn tính 1 lần theo năm
+  const price = ad.perYear ? it.annual * years : it.pkg * q + ad.fee * years; const total = Math.round(price * (1 - discPct / 100));
   return { price, total, disc: price - total, priceS: fmt(price), totalS: fmt(total), discS: fmt(price - total) };
 }
 // AMIS BHXH / Thuế TNCN: giá năm = 240.000 (30 nhân sự) + mỗi 10 nhân sự thêm 80.000; năm 1 đúng giá, từ năm 2 giảm 10%
@@ -360,7 +361,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       const ad = D.ADDONS[key]; const items = ad.items.filter(it => (o[key] || []).includes(it.id));
       if (!items.length) continue;
       const rows = [{ min: 30 }], cells = headRow([no + '. ' + ad.title, ...ad.head]);
-      const cfg = (o.addonCfg || {})[key] || {}; const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1)); const pct = cfg.disc != null ? +cfg.disc : ad.disc; const b1g1 = !!(ad.giftMax && cfg.promo === 'b1g1');
+      const cfg = (o.addonCfg || {})[key] || {}; const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1)); const pct = cfg.disc != null ? +cfg.disc : ad.disc; const b1g1 = !!(ad.giftMax && cfg.promo === 'b1g1'); const qty = ad.qty ? Math.max(1, Math.min(999, Math.round(cfg.qty || 1))) : 1;
       items.forEach((it, k) => {
         const r = 1 + k; rows.push({ min: key === 'cks' || key === 'bankhub' || ad.hr ? 44 : 26, flex: 1 });
         let name = it.name, price = it.price, total = it.total;
@@ -370,8 +371,8 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         else if (ad.perYear) { const c = calcAddon(ad, it, yrs, pct); price = c.priceS; total = c.totalS;
           name = '[B|' + it.name + ' (' + fmt(it.count) + ' giao dịch)]\nThời gian sử dụng: ' + String(yrs).padStart(2, '0') + ' năm\n[I#1c4587|' + fmt(it.annual) + ' đ/năm × ' + yrs + ' năm]';
           it = Object.assign({}, it, { disc: c.disc ? '[#1c4587|-' + c.discS + ']' : '-' }); }
-        else if (ad.fee) { const c = calcAddon(ad, it, yrs, pct); price = c.priceS; total = c.totalS; tot = c.total; }
-        if (tot != null) { const n = (it.count || +it.id) + (it.gift || 0); name = it.name + (it.gift ? '\n+ tặng ' + fmt(it.gift) + ' hóa đơn' : '') + '\n[I#1c4587|Tương đương ' + fmt(tot / n) + ' đ/' + (ad.unit || 'hóa đơn') + ']'; }
+        else if (ad.fee) { const c = calcAddon(ad, it, yrs, pct, qty); price = c.priceS; total = c.totalS; tot = c.total; }
+        if (tot != null) { const n = (it.count || +it.id) * qty + (it.gift || 0); name = it.name + (qty > 1 ? '\nSố lượng: ' + String(qty).padStart(2, '0') + ' gói (' + fmt((it.count || +it.id) * qty) + ' ' + (ad.unit || 'hóa đơn') + ')' : '') + (it.gift ? '\n+ tặng ' + fmt(it.gift) + ' hóa đơn' : '') + '\n[I#1c4587|Tương đương ' + fmt(tot / n) + ' đ/' + (ad.unit || 'hóa đơn') + ']'; }
         if (ad.hr) { const hs = Math.max(1, Math.round(cfg.staff || ad.staff)); const c = calcHR(ad, hs, it.years);
           name = '[B|Gói ' + String(it.years).padStart(2, '0') + ' năm - ' + c.staffBilled + ' nhân sự]'; price = c.priceS; total = c.totalS; it = Object.assign({}, it, { disc: c.disc ? c.discS : '-' }); }
         cells.push(
