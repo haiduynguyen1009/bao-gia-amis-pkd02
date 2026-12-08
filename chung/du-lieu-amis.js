@@ -448,6 +448,7 @@ const T = {
 
 // Mẫu câu có số
 const P = [
+  [/^(BH-[\d.]+) \(số lượng giao dịch: ([\d.]+)\)$/, m => [m[1] + ' (transactions: ' + m[2] + ')', m[1] + '（交易数量：' + m[2] + '）']],
   [/^Tặng ([\d.]+) HĐ$/, m => [m[1] + ' free invoices', '赠送' + m[1] + '张发票']],
   [/^Phí khởi tạo ([\d.]+) \(thanh toán 1 lần\) \+ ([\d.]+) đ\/năm × (\d+) năm$/, m => ['Setup fee ' + m[1] + ' (one-time) + ' + m[2] + ' VND/year × ' + m[3] + ' years', '开通费' + m[1] + '（一次性） + ' + m[2] + '越南盾/年 × ' + m[3] + '年']],
   [/^Tổng ([\d.]+) giao dịch$/, m => [m[1] + ' transactions in total', '共' + m[1] + '笔交易']],

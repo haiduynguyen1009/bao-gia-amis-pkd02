@@ -391,10 +391,10 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
           it = Object.assign({}, it, { gift: c.gift, disc: dl.length ? (c.disc ? '[B#1c4587|-' + c.discS + ']\n' : '') + dl.join('\n') : '-' }); }
         else if (ad.perYear && it.extra) { const c = calcBankhubExtra(ad, it.packs, pct); price = c.priceS; total = c.totalS;
           name = '[B|Mua thêm ' + it.packs + ' gói ' + ad.extra.tx + ' giao dịch]';
-          it = Object.assign({}, it, { disc: c.disc ? '[#1c4587|-' + fmtPct(pct) + '%]\n[#1c4587|-' + c.discS + ']' : '-' }); }
+          it = Object.assign({}, it, { disc: c.disc ? '[#1c4587|-' + fmtPct(pct) + '%]' : '-' }); }
         else if (ad.perYear) { const c = calcBankhub(ad, it, yrs, pct); price = c.priceS; total = c.totalS;
-          name = '[B|' + it.short + ']';
-          it = Object.assign({}, it, { disc: c.disc ? '[#1c4587|-' + fmtPct(pct) + '%]\n[#1c4587|-' + c.discS + ']' : '-' }); }
+          name = '[B|' + it.short + '] (số lượng giao dịch: ' + fmt(c.tx) + ')';
+          it = Object.assign({}, it, { disc: c.disc ? '[#1c4587|-' + fmtPct(pct) + '%]' : '-' }); }
         else if (ad.fee) { const c = calcAddon(ad, it, yrs, pct, qty); price = c.priceS; total = c.totalS; tot = c.total; }
         if (tot != null) { const n = (it.count || +it.id) * qty + (it.gift || 0); name = it.name + (qty > 1 ? '\nSố lượng: ' + String(qty).padStart(2, '0') + ' gói (' + fmt((it.count || +it.id) * qty) + ' ' + (ad.unit || 'hóa đơn') + ')' : '') + (it.gift ? '\n+ tặng ' + fmt(it.gift) + ' hóa đơn' : '') + '\n[I#1c4587|Tương đương ' + fmt(tot / n) + ' đ/' + (ad.unit || 'hóa đơn') + ']'; }
         if (ad.hr) { const hs = Math.max(1, Math.round(cfg.staff || ad.staff)); const c = calcHR(ad, hs, it.years);
