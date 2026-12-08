@@ -14,6 +14,7 @@ const LOI_ICH = [
   '- Số lượng người dùng tại mỗi gói phần mềm được tính dựa trên số lượng người dùng[B| truy cập đồng thời cùng thời điểm ]trên dữ liệu của công ty hoặc/và chi nhánh.'
 ];
 const CHUYEN_GOI = '- Trường hợp khách hàng muốn chuyển đổi lên gói nhiều nghiệp vụ hơn cần thanh toán khoản chênh lệch giữa hai gói theo thời gian sử dụng còn lại.';
+const DOI_TT = '- Trong thời gian sử dụng nếu Doanh nghiệp có thay đổi thông tin giấy phép kinh doanh sẽ được thay đổi miễn phí bao gồm: Tên Công ty, Địa chỉ, với điều kiện [B|KHÔNG THAY ĐỔI MÃ SỐ THUẾ].';
 const C_DAO_TAO = '- Khách hàng không mua chương trình đào tạo riêng cho doanh nghiệp, sẽ đào tạo tập trung online qua nền tảng Zoom với nhiều đơn vị khác, link tham gia do NVKD MISA gửi lại và lịch học sẽ do MISA sắp xếp.';
 const C_CHUNG = [
   '- Phần mềm MISA AMIS không giới hạn dung lượng cho tất cả ứng dụng.',
@@ -63,7 +64,7 @@ const PKG = {
       3: { lines: ['[B#ff0000|Gói 3 năm]', '[B|Thời gian sử dụng: 03 năm]', 'Tài nguyên bao gồm:', '- 3 năm sử dụng phần mềm', '- 300 số hóa đơn GTGT', '- 300 lượt xử lý hóa đơn', 'Tặng 1 năm chữ ký số từ xa'], price: '13.650.000', disc: '3.458.000', total: '10.192.000', pm: '283.111' },
       5: { lines: ['[B#ff0000|Gói 5 năm]', '[B|Thời gian sử dụng: 05 năm]', 'Tài nguyên bao gồm:', '- 5 năm sử dụng phần mềm', '- 500 số hóa đơn GTGT', '- 500 lượt xử lý hóa đơn', 'Tặng 1 năm chữ ký số từ xa'], price: '22.750.000', disc: '6.006.000', total: '16.744.000', pm: '279.067' },
       7: { lines: ['[B#ff0000|Gói 7 năm]', '[B|Thời gian sử dụng: 07 năm]', 'Tài nguyên bao gồm:', '- 7 năm sử dụng phần mềm', '- 700 số hóa đơn GTGT', '- 700 lượt xử lý hóa đơn', 'Tặng 1 năm chữ ký số từ xa'], price: '31.850.000', disc: '8.554.000', total: '23.296.000', pm: '277.333' } } },
-    bRules: [...LOI_ICH, '- Ngân hàng điện tử (JetPay BankHub): cho phép khách hàng sử dụng miễn phí các tính năng Chi tiền, Tra cứu số dư, thu tiền (100 chứng từ) trong vòng 01 năm kể từ ngày mua phần mềm kế toán.', CHUYEN_GOI],
+    bRules: [...LOI_ICH, CHUYEN_GOI, DOI_TT],
     c: C_CHUNG,
     d: dSteps('[B|55556666]', '[B|Hội Sở Ngân hàng TMCP Á Châu ACB]', false)
   },
@@ -82,7 +83,7 @@ const PKG = {
       3: { lines: ['[B#ff0000|Gói 3 năm]', 'Thời gian sử dụng: [B#ff0000|03 năm]', 'Tài nguyên bao gồm:', '- 36 tháng sử dụng phần mềm', '- Tặng 300 số hóa đơn VAT', '- Tặng 300 lượt xử lý hóa đơn Inbot'], price: '17.250.000', disc: '4.370.000', total: '12.880.000', pm: '357.778' },
       5: { lines: ['[B#ff0000|Gói 5 năm]', 'Thời gian sử dụng: [B#ff0000|05 năm]', 'Tài nguyên bao gồm:', '- 60 tháng sử dụng phần mềm', '- Tặng 500 số hóa đơn VAT', '- Tặng 500 lượt xử lý hóa đơn Inbot'], price: '28.750.000', disc: '7.590.000', total: '21.160.000', pm: '352.667' },
       7: { lines: ['[B#ff0000|Gói 7 năm]', 'Thời gian sử dụng: [B#ff0000|07 năm]', 'Tài nguyên bao gồm:', '- 84 tháng sử dụng phần mềm', '- Tặng 700 số hóa đơn GTGT', '- Tặng 700 lượt xử lý hóa đơn đầu vào'], price: '40.250.000', disc: '10.810.000', total: '29.440.000', pm: '350.476' } } },
-    bRules: [...LOI_ICH, CHUYEN_GOI],
+    bRules: [...LOI_ICH, CHUYEN_GOI, DOI_TT],
     c: [C_DAO_TAO, ...C_CHUNG],
     d: dSteps('[B|55556666 ][I|(Bốn số 5, bốn số 6)]', '[B|Hội Sở Ngân Hàng TMCP Á Châu ACB - Hồ Chí Minh]', true)
   },
@@ -101,7 +102,7 @@ const PKG = {
       3: { lines: ['[B#ff0000|Gói 3 năm]', 'Thời gian sử dụng: [B#ff0000|03 năm]', 'Tài nguyên tặng bao gồm:', '- 300 số hóa đơn GTGT', '- 300 lượt xử lý hóa đơn', '[B|Tặng 2 tháng sử dụng Kế toán]'], price: '20.850.000', disc: '5.282.000', total: '15.568.000', pm: '432.444' },
       5: { lines: ['[B#ff0000|Gói 5 năm]', 'Thời gian sử dụng: [B#ff0000|05 năm]', 'Tài nguyên tặng bao gồm:', '- 500 số hóa đơn GTGT', '- 500 lượt xử lý hóa đơn', '[B|Tặng 3 tháng sử dụng Kế toán]'], price: '34.750.000', disc: '9.174.000', total: '25.576.000', pm: '426.267' },
       7: { lines: ['[B#ff0000|Gói 7 năm]', 'Thời gian sử dụng: [B#ff0000|07 năm]', 'Tài nguyên tặng bao gồm:', '- 700 số hóa đơn GTGT', '- 700 lượt xử lý hóa đơn', '[B|Tặng 3 tháng sử dụng Kế toán]'], price: '48.650.000', disc: '13.066.000', total: '35.584.000', pm: '423.619' } } },
-    bRules: [...LOI_ICH, CHUYEN_GOI],
+    bRules: [...LOI_ICH, CHUYEN_GOI, DOI_TT],
     c: [C_DAO_TAO, ...C_CHUNG],
     d: dSteps('[B|55556666 ][I|(Bốn số 5, bốn số 6)]', '[B|Hội Sở Ngân Hàng TMCP Á Châu ACB - Hồ Chí Minh]', false)
   }
@@ -113,8 +114,11 @@ const ADDONS = {
     title: 'Phần mềm phát hành hóa đơn điện tử- MISA meInvoice',
     head: ['Gói sản phẩm', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(Sau ưu đãi)'],
     desc: ['- Miễn phí tư vấn thủ tục đăng ký sử dụng hóa đơn với Cơ quan Thuế.'],
-    descSize: 9.3, sharedFmt: p => '-' + p + '%', sharedColor: BLUE,
-    fee: 500000, years: 10, disc: 30, giftMax: 10000,
+    descSize: 9.3, policy: true,
+    fee: 500000, years: 10, disc: 0, giftMax: 10000,
+    // chính sách 08/12/2026: phí duy trì giảm 10% (mua 3-4 năm) / 30% (từ 5 năm), chỉ giảm trên phí duy trì;
+    // gói 500 - 10.000 HĐ mua 1 tặng 1; gói từ 20.000 HĐ giảm 30% phí gói hóa đơn. Các ưu đãi áp dụng đồng thời.
+    policyDesc: ['[B#ff0000|- Ưu đãi phí duy trì: mua 3-4 năm giảm 10%, mua từ 5 năm giảm 30%.]', '[B#ff0000|- Gói 500 - 10.000 hóa đơn: mua 1 tặng 1.]', '[B#ff0000|- Gói từ 20.000 hóa đơn: giảm 30% phí hóa đơn.]'],
     items: [
       { id: '500', name: 'MEIR-500 hóa đơn', pkg: 650000 },
       { id: '1000', name: 'MEIR-1.000 hóa đơn', pkg: 1050000 },
@@ -170,7 +174,8 @@ const ADDONS = {
     title: 'Dịch vụ ngân hàng điện tử - MISA Bankhub',
     head: ['Gói sản phẩm/dịch vụ', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(VND)'],
     // giá theo năm × số năm nhân viên chọn, % giảm nhân viên tự nhập
-    perYear: true, years: 1, disc: 0, unit: 'giao dịch',
+    // 08/12/2026: phí khởi tạo 1.000.000 (thanh toán 1 lần) + giá gói/năm × số năm; mặc định giảm 30% trên tổng
+    perYear: true, setup: 1000000, years: 1, disc: 30, unit: 'giao dịch', extra: { tx: 50, price: 59000 },
     desc: ['[B|Ngân hàng điện tử: Kết nối Vietinbank, Vietcombank, MBbank, BIDV, MSB, Techcombank, SHB, ACB, TPbank, Vpbank]',
       '- Kết nối tài khoản ngân hàng để sử dụng các nghiệp vụ ngân hàng điện tử ngay trên các phần mềm kế toán',
       '• [B|Nghiệp vụ Chi tiền:] Lập lệnh chuyển tiền; Phê duyệt lệnh chuyển tiền từ nhiều ngân hàng khác nhau ngay trên một hệ thống, giúp tiết kiệm 90% thời gian hạch toán/phê duyệt chứng từ.',
@@ -180,10 +185,11 @@ const ADDONS = {
       '>o Tự động xác nhận thanh toán và hạch toán chứng từ thu tiền ngay khi người mua thanh toán thành công giúp tiết kiệm 100% thời gian tra cứu tiền về, giảm thiểu 100% sai sót khi hạch toán chứng từ thủ công.'],
     descSize: 8.6,
     items: [
-      { id: '500', count: 500, short: 'BH-500', name: 'Gói BH-500', annual: 1590000 },
-      { id: '2000', count: 2000, short: 'BH-2.000', name: 'Gói BH-2.000', annual: 3190000 },
-      { id: '5000', count: 5000, short: 'BH-5.000', name: 'Gói BH-5.000', annual: 5990000 },
-      { id: '10000', count: 10000, short: 'BH-10.000', name: 'Gói BH-10.000', annual: 9990000 }
+      { id: '500', count: 500, short: 'BH-500', name: 'Gói BH-500', annual: 590000 },
+      { id: '1000', count: 1000, short: 'BH-1.000', name: 'Gói BH-1.000', annual: 1095000 },
+      { id: '2000', count: 2000, short: 'BH-2.000', name: 'Gói BH-2.000', annual: 2190000 },
+      { id: '5000', count: 5000, short: 'BH-5.000', name: 'Gói BH-5.000', annual: 4990000 },
+      { id: '10000', count: 10000, short: 'BH-10.000', name: 'Gói BH-10.000', annual: 8990000 }
     ]
   },
   bhxh: {
@@ -275,6 +281,13 @@ root.QUOTE_DATA = { PKG, SME, ADDONS, RED, BLUE };
    Khóa là câu tiếng Việt đã bỏ định dạng và bỏ tiền tố "- ", "• ", "o ", "1. ", "A. ". */
 (function (root) {
 const T = {
+  'Trong thời gian sử dụng nếu Doanh nghiệp có thay đổi thông tin giấy phép kinh doanh sẽ được thay đổi miễn phí bao gồm: Tên Công ty, Địa chỉ, với điều kiện KHÔNG THAY ĐỔI MÃ SỐ THUẾ.': ['During the subscription, changes to business license information (company name, address) are updated free of charge, provided the TAX CODE DOES NOT CHANGE.', '使用期间，如企业营业执照信息（公司名称、地址）发生变更，可免费更新，前提是不变更税号。'],
+  'Ưu đãi phí duy trì: mua 3-4 năm giảm 10%, mua từ 5 năm giảm 30%.': ['Maintenance fee discount: 10% for 3-4 years, 30% for 5 years or more.', '服务维护费优惠：购买3-4年优惠10%，购买5年及以上优惠30%。'],
+  'Gói 500 - 10.000 hóa đơn: mua 1 tặng 1.': ['500 - 10.000 invoice packages: buy 1 get 1 free.', '500 - 10.000张发票套餐：买一送一。'],
+  'Gói từ 20.000 hóa đơn: giảm 30% phí hóa đơn.': ['Packages from 20.000 invoices: 30% off the invoice fee.', '20.000张及以上发票套餐：发票费用优惠30%。'],
+  'Duy trì -10%': ['Maintenance -10%', '维护费 -10%'],
+  'Duy trì -30%': ['Maintenance -30%', '维护费 -30%'],
+  'Hóa đơn -30%': ['Invoices -30%', '发票费 -30%'],
   // tiêu đề, cột bảng
   'BÁO GIÁ BỘ GIẢI PHÁP TÀI CHÍNH KẾ TOÁN DOANH NGHIỆP': ['QUOTATION FOR BUSINESS FINANCE & ACCOUNTING SOLUTIONS', '企业财务会计解决方案报价单'],
   'Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá như sau:': ['MISA Joint Stock Company is pleased to send you the following quotation:', 'MISA股份公司谨向贵单位提供如下报价：'],
@@ -435,6 +448,12 @@ const T = {
 
 // Mẫu câu có số
 const P = [
+  [/^Tặng ([\d.]+) HĐ$/, m => [m[1] + ' free invoices', '赠送' + m[1] + '张发票']],
+  [/^Phí khởi tạo ([\d.]+) \(thanh toán 1 lần\) \+ ([\d.]+) đ\/năm × (\d+) năm$/, m => ['Setup fee ' + m[1] + ' (one-time) + ' + m[2] + ' VND/year × ' + m[3] + ' years', '开通费' + m[1] + '（一次性） + ' + m[2] + '越南盾/年 × ' + m[3] + '年']],
+  [/^Tổng ([\d.]+) giao dịch$/, m => [m[1] + ' transactions in total', '共' + m[1] + '笔交易']],
+  [/^Tương đương ([\d.]+) đ\/giao dịch$/, m => ['Equivalent to ' + m[1] + ' VND/transaction', '相当于每笔交易' + m[1] + '越南盾']],
+  [/^Mua thêm (\d+) gói (\d+) giao dịch$/, m => ['Add-on: ' + m[1] + ' × ' + m[2] + '-transaction packs', '增购' + m[1] + '个' + m[2] + '笔交易包']],
+  [/^([\d.]+) đ\/gói - tổng ([\d.]+) giao dịch$/, m => [m[1] + ' VND/pack - ' + m[2] + ' transactions in total', m[1] + '越南盾/包 - 共' + m[2] + '笔交易']],
   [/^Gói 0?(\d+) năm$/, m => [m[1] + '-year package', m[1] + '年套餐']],
   [/^Thời gian sử dụng và tra cứu: 0?(\d+) năm$/, m => ['Usage and lookup period: ' + m[1] + ' years', '使用和查询期限：' + m[1] + '年']],
   [/^Phí duy trì sử dụng dịch vụ: ([\d.]+)\/năm$/, m => ['Service maintenance fee: ' + m[1] + '/year', '服务维护费：' + m[1] + '/年']],

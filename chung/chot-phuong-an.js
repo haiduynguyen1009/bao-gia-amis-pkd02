@@ -10,7 +10,7 @@
 (function (root) {
 const KEY = 'pkd02_chuyen_hop_dong';
 const ADDON_KEYS = ['meinvoice', 'mtt', 'inbot', 'bankhub', 'bhxh', 'tncn', 'cks'];
-const DEFAULT_CFG = { meinvoice: { years: 10, disc: 30, promo: 'pct' }, inbot: { years: 10, disc: 30, qty: 1 }, bankhub: { years: 1, disc: 0 }, mtt: { years: 1, disc: '' }, bhxh: { staff: 30 }, tncn: { staff: 30 } };
+const DEFAULT_CFG = { meinvoice: { years: 10 }, inbot: { years: 10, disc: 30, qty: 1 }, bankhub: { years: 1, disc: 30, extra: 0 }, mtt: { years: 1, disc: '' }, bhxh: { staff: 30 }, tncn: { staff: 30 } };
 
 const plain = s => String(s || '').replace(/\[[BIU]*(#[0-9a-fA-F]{6})?\|([^\]]*)\]/g, '$2').replace(/\s+/g, ' ').trim();
 const num = s => { const d = String(s || '').replace(/[^\d]/g, ''); return d ? parseInt(d, 10) : 0; };
@@ -49,8 +49,14 @@ function addonLine(D, key, id, cfgAll) {
   if (ad.perYear) {
     const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1));
     const pct = cfg.disc != null && cfg.disc !== '' ? +cfg.disc : ad.disc;
-    const g = root.calcAddon(ad, it, yrs, pct);
-    return { nhom: key, ten: title + ' – gói ' + it.short + ' (' + fmt(it.count) + ' giao dịch thu tiền), thời hạn ' + yrs + ' năm', dvt: 'Gói', sl: 1, don_gia: g.price, ud: g.disc };
+    const g = root.calcBankhub(ad, it, yrs, pct);
+    const pk = Math.max(0, Math.round(cfg.extra || 0)); const x = pk ? root.calcBankhubExtra(ad, pk, pct) : null;
+    return { nhom: key, ten: title + ' – gói ' + it.short + ' (' + fmt(it.count) + ' giao dịch/năm), thời hạn ' + yrs + ' năm, gồm phí khởi tạo ' + fmt(ad.setup) + (x ? '; mua thêm ' + pk + ' gói ' + ad.extra.tx + ' giao dịch' : ''), dvt: 'Gói', sl: 1, don_gia: g.price + (x ? x.price : 0), ud: g.disc + (x ? x.disc : 0) };
+  }
+  if (ad.policy) {
+    const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1)); const g = root.calcMeinv(ad, it, yrs);
+    const ten = title + ' – gói ' + plain(it.name).replace(/\s*hóa đơn$/, '') + ' hóa đơn' + (g.gift ? ', tặng thêm ' + fmt(g.gift) + ' hóa đơn' : '') + ', thời hạn ' + yrs + ' năm';
+    return { nhom: key, ten, dvt: 'Gói', sl: 1, don_gia: g.price, ud: g.disc };
   }
   if (ad.fee) {
     const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1));
