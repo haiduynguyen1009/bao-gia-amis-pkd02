@@ -24,7 +24,7 @@ const TEN = {
   bhxh: 'Phần mềm AMIS Bảo hiểm xã hội',
   tncn: 'Phần mềm AMIS Thuế TNCN',
   cks: 'Chữ ký số MISA (1 USB Token + 1 chữ ký số từ xa MISA eSign Remote)',
-  ckscao: 'Chữ ký số từ xa nâng cao MISA (gói nâng cao cho Tổ chức)'
+  ckscao: 'Chữ ký số từ xa nâng cao MISA'
 };
 const pad2 = n => String(n).padStart(2, '0');
 
@@ -74,8 +74,7 @@ function addonLine(D, key, id, cfgAll) {
   // chữ ký số: giá cố định trong bảng giá
   const price = num(it.price), total = num(it.total);
   const parts = String(it.name).split('\n').map(plain).filter(Boolean);
-  const ten = key === 'ckscao' ? title + ' – ' + it.short.replace(/^Gói/, 'gói')
-    : key === 'cks'
+  const ten = key === 'cks' || key === 'ckscao'
     ? title + ' – ' + parts.map((s, i) => i ? s.charAt(0).toLowerCase() + s.slice(1) : s.replace(/^Gói/, 'gói')).join(', ')
     : title + ' – gói ' + it.short + ' thu tiền, thời hạn 10 năm' + (parts[1] ? '\n' + parts.slice(1).join('. ') : '');
   return { nhom: key, ten, dvt: 'Gói', sl: 1, don_gia: price, ud: Math.max(0, price - total) };

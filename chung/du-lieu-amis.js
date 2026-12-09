@@ -235,16 +235,16 @@ const ADDONS = {
       { id: '5', name: 'Gói 05 năm\n[#0000ff|Tặng 24 tháng]\nThời gian sử dụng: 84 tháng', short: 'Gói 05 năm', price: '5.900.000', disc: '[#ff0000|30%]', total: '4.130.000' }
     ]
   },
-  // Chữ ký số từ xa nâng cao (gói nâng cao cho tổ chức) – giá niêm yết 09/12/2026, chưa có ưu đãi
+  // Chữ ký số từ xa nâng cao (gói nâng cao cho tổ chức) – giá 09/12/2026, ưu đãi giống chữ ký số: 2 năm -20% tặng 6 tháng, 3 năm -30% tặng 24 tháng, 1 năm nguyên giá
   ckscao: {
     title: 'Chữ ký số từ xa nâng cao',
     head: ['Gói sản phẩm/dịch vụ', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(VND)'],
     desc: ['- Chữ ký số nâng cao, không cần cài đặt, không dùng USB, tự động ký', '- Dành cho khách hàng thuộc khối Bệnh viện, Ngân hàng, Khu vui chơi giải trí, Kinh doanh xăng dầu, ... có nhu cầu ký số hóa đơn điện tử phát hành MISA meInvoice với số lượng lớn, tốc độ cao'],
     descSize: 9.3,
     items: [
-      { id: '1', name: '[B|Gói nâng cao cho Tổ chức]\nThời gian sử dụng: 01 năm', short: 'Gói 01 năm', price: '3.900.000', disc: '-', total: '3.900.000' },
-      { id: '2', name: '[B|Gói nâng cao cho Tổ chức]\nThời gian sử dụng: 02 năm', short: 'Gói 02 năm', price: '5.900.000', disc: '-', total: '5.900.000' },
-      { id: '3', name: '[B|Gói nâng cao cho Tổ chức]\nThời gian sử dụng: 03 năm', short: 'Gói 03 năm', price: '7.900.000', disc: '-', total: '7.900.000' }
+      { id: '1', name: '[B|Gói nâng cao cho Tổ chức]\nThời gian sử dụng: 12 tháng', short: 'Gói 01 năm', price: '3.900.000', disc: '-', total: '3.900.000' },
+      { id: '2', name: '[B|Gói nâng cao cho Tổ chức]\nGói 02 năm\n[#ff0000|tặng 6 tháng]\nThời gian sử dụng: 30 tháng', short: 'Gói 02 năm', price: '5.900.000', disc: '[#ff0000|20%]', total: '4.720.000' },
+      { id: '3', name: '[B|Gói nâng cao cho Tổ chức]\nGói 03 năm\n[#0000ff|Tặng 24 tháng]\nThời gian sử dụng: 60 tháng', short: 'Gói 03 năm', price: '7.900.000', disc: '[#ff0000|30%]', total: '5.530.000' }
     ]
   }
 };
