@@ -347,14 +347,17 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
 
     const secs = [];
     let no = 1;
+    // dòng TỔNG CỘNG: chỉ in khi mỗi danh mục sản phẩm được chọn đúng 1 gói
+    const SUM = { p: 0, t: 0, one: true }; const num = v => +String(v == null ? '' : v).replace(/\[[^|\]]*\|/g, '').replace(/[^\d]/g, '') || 0;
     const terms = [1, 2, 3, 5, 7].filter(t => o.terms.includes(t));
     const ts = o.newco && pk.newco ? pk.newco : { terms: pk.terms, pmBold: pk.pmBold, pmLabelBold: pk.pmLabelBold };
     const users = Math.max(3, Math.round(o.users || 3)); const pad = String(users).padStart(2, '0');
+    if (terms.length > 1) SUM.one = false;
     if (terms.length) {
       const head = pk.swHead.map(h => h.replace('(03 users)', '(' + pad + ' users)').replace('\n3 USER', '\n' + users + ' USER'));
       const rows = [{ min: 30 }], cells = headRow(head);
       terms.forEach((t, k) => {
-        const c = calcSoftware(pk, t, users, !!(o.newco && pk.newco)), r = 1 + 2 * k;
+        const c = calcSoftware(pk, t, users, !!(o.newco && pk.newco)), r = 1 + 2 * k; SUM.p += c.list; SUM.t += c.total;
         let lines = [...ts.terms[t].lines];
         // dòng tặng hóa đơn GTGT / lượt xử lý hóa đơn: nhân viên tick chọn có in hay không
         const gift = o.gift || {};
@@ -382,6 +385,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
     for (const key of ['meinvoice', 'mtt', 'inbot', 'bankhub', 'bhxh', 'tncn', 'cks', 'ckscao']) {
       const ad = D.ADDONS[key]; const items = ad.items.filter(it => (o[key] || []).includes(it.id));
       if (!items.length) continue;
+      if (items.length > 1) SUM.one = false;
       if (ad.extra) { const pk = Math.max(0, Math.round(((o.addonCfg || {})[key] || {}).extra || 0)); if (pk) items.push({ id: 'extra', extra: true, packs: pk }); }
       const rows = [{ min: 30 }], cells = headRow([no + '. ' + ad.title, ...ad.head]);
       const cfg = (o.addonCfg || {})[key] || {}; const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1)); const pct = cfg.disc != null ? +cfg.disc : ad.disc; const b1g1 = !!(ad.giftMax && cfg.promo === 'b1g1'); const qty = ad.qty ? Math.max(1, Math.min(999, Math.round(cfg.qty || 1))) : 1;
@@ -403,6 +407,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         if (tot != null) { const n = (it.count || +it.id) * qty + (it.gift || 0); name = it.name + (qty > 1 ? '\nSố lượng: ' + String(qty).padStart(2, '0') + ' gói (' + fmt((it.count || +it.id) * qty) + ' ' + (ad.unit || 'hóa đơn') + ')' : '') + (it.gift ? '\n+ tặng ' + fmt(it.gift) + ' hóa đơn' : '') + '\n[I#1c4587|Tương đương ' + fmt(tot / n) + ' đ/' + (ad.unit || 'hóa đơn') + ']'; }
         if (ad.hr) { const hs = Math.max(1, Math.round(cfg.staff || ad.staff)); const c = calcHR(ad, hs, it.years);
           name = '[B|Gói ' + String(it.years).padStart(2, '0') + ' năm - ' + c.staffBilled + ' nhân sự]'; price = c.priceS; total = c.totalS; it = Object.assign({}, it, { disc: c.disc ? c.discS : '-' }); }
+        SUM.p += num(price); SUM.t += num(total);
         cells.push(
           { r, c: 1, paras: T(name, 9.3, 'center') },
           { r, c: 2, paras: [para(price, 9.3, 'center')] },
@@ -417,7 +422,13 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       cells.push({ r: 1, c: 0, rs: items.length, split: 'flow', paras: [...desc, ...(ad.policyDesc || []), ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
       secs.push(table(COLS, rows, cells)); no++;
     }
-    if (secs.length) { blocks.push({ keep: true, ...band('A. BÁO GIÁ PHẦN MỀM MISA') }); secs.forEach((s, k) => { if (TM !== QUOTE_THEMES.goc) s.gapAfter = 8; blocks.push(s); }); }
+    if (secs.length) { blocks.push({ keep: true, ...band('A. BÁO GIÁ PHẦN MỀM MISA') }); secs.forEach((s, k) => { if (TM !== QUOTE_THEMES.goc) s.gapAfter = 8; blocks.push(s); });
+      if (SUM.one && SUM.p > 0) { const bd = { b: true }; const tt = table(COLS, [{ min: 26 }], [
+          { r: 0, c: 0, cs: 2, paras: T('TỔNG CỘNG', 10.2, 'center', bd), fill: TM.thFill || undefined, valign: 'middle' },
+          { r: 0, c: 2, paras: [para(fmt(SUM.p), 9.8, 'center', bd)], fill: TM.thFill || undefined, valign: 'middle' },
+          { r: 0, c: 3, paras: [para(fmt(SUM.p - SUM.t), 9.8, 'center', bd)], fill: TM.thFill || undefined, valign: 'middle' },
+          { r: 0, c: 4, paras: [para('[B' + TM.totalText + '|' + fmt(SUM.t) + ']', 9.8, 'center')], fill: TM.totalFill || TM.thFill || undefined, valign: 'middle' }]);
+        if (TM !== QUOTE_THEMES.goc) tt.gapAfter = 8; blocks.push(tt); } }
 
     // B, C, D
     const box = (paras) => table([L, R], [{ min: 10 }], [{ r: 0, c: 0, paras, valign: 'top' }]);

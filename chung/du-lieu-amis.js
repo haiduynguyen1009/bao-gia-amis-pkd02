@@ -297,6 +297,7 @@ root.QUOTE_DATA = { PKG, SME, ADDONS, RED, BLUE };
    Khóa là câu tiếng Việt đã bỏ định dạng và bỏ tiền tố "- ", "• ", "o ", "1. ", "A. ". */
 (function (root) {
 const T = {
+  'TỔNG CỘNG': ['TOTAL', '合计'],
   'Chữ ký số từ xa nâng cao': ['Advanced remote digital signature', '高级远程数字签名'],
   'Chữ ký số nâng cao, không cần cài đặt, không dùng USB, tự động ký': ['Advanced digital signature: no installation, no USB token, automatic signing', '高级数字签名：无需安装、无需USB、自动签名'],
   'Dành cho khách hàng thuộc khối Bệnh viện, Ngân hàng, Khu vui chơi giải trí, Kinh doanh xăng dầu, ... có nhu cầu ký số hóa đơn điện tử phát hành MISA meInvoice với số lượng lớn, tốc độ cao': ['For hospitals, banks, entertainment venues, fuel retailers, etc. that need to sign large volumes of MISA meInvoice e-invoices at high speed', '适用于医院、银行、游乐园、加油站等需要大批量、高速签署MISA meInvoice电子发票的客户'],
