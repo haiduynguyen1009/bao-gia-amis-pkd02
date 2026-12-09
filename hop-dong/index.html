@@ -1304,7 +1304,7 @@ $("exportTeam").onclick = exportTeam;
 
 /* ---------- ⚡ Chọn nhanh AMIS (dùng chung bảng giá với /bao-gia/) ---------- */
 const QD = window.QUOTE_DATA, QH = window.AMIS_HD;
-const QP_KEYS = ["term","meinvoice","mtt","inbot","bankhub","bhxh","tncn","cks"];
+const QP_KEYS = ["term","meinvoice","mtt","inbot","bankhub","bhxh","tncn","cks","ckscao"];
 const QP_LS = "pkd02_hd_chon_nhanh";
 let qp = {pkg:"professional", users:3, newco:false, addonCfg:JSON.parse(JSON.stringify(QH ? QH.DEFAULT_CFG : {}))};
 function qpReset(){ QP_KEYS.forEach(k=>delete qp[k]); renderQp(); }
@@ -1323,7 +1323,8 @@ function qpItems(){
       {k:"bhxh", t:"AMIS Bảo hiểm xã hội", o:A.bhxh.items.map(i=>({id:i.id, l:i.years+" năm"}))},
       {k:"tncn", t:"AMIS Thuế TNCN", o:A.tncn.items.map(i=>({id:i.id, l:i.years+" năm"}))},
       {k:"mtt", t:"Hóa đơn máy tính tiền", sel:true, o:A.mtt.items.map(i=>({id:i.id, l:fmt(i.count)+" hóa đơn"}))},
-      {k:"bankhub", t:"Ngân hàng điện tử Bankhub", o:A.bankhub.items.map(i=>({id:i.id, l:i.short}))}
+      {k:"bankhub", t:"Ngân hàng điện tử Bankhub", o:A.bankhub.items.map(i=>({id:i.id, l:i.short}))},
+      {k:"ckscao", t:"Chữ ký số từ xa nâng cao", o:A.ckscao.items.map(i=>({id:i.id, l:(+i.id)+" năm"}))}
     ]
   };
 }

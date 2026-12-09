@@ -375,14 +375,14 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       cells.push({ r: 1, c: 0, rs: 2 * terms.length, split: 'flow', paras: pk.desc.map(s => para(s, 8.8)) });
       secs.push(table(COLS, rows, cells)); no++;
     }
-    for (const key of ['meinvoice', 'mtt', 'inbot', 'bankhub', 'bhxh', 'tncn', 'cks']) {
+    for (const key of ['meinvoice', 'mtt', 'inbot', 'bankhub', 'bhxh', 'tncn', 'cks', 'ckscao']) {
       const ad = D.ADDONS[key]; const items = ad.items.filter(it => (o[key] || []).includes(it.id));
       if (!items.length) continue;
       if (ad.extra) { const pk = Math.max(0, Math.round(((o.addonCfg || {})[key] || {}).extra || 0)); if (pk) items.push({ id: 'extra', extra: true, packs: pk }); }
       const rows = [{ min: 30 }], cells = headRow([no + '. ' + ad.title, ...ad.head]);
       const cfg = (o.addonCfg || {})[key] || {}; const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1)); const pct = cfg.disc != null ? +cfg.disc : ad.disc; const b1g1 = !!(ad.giftMax && cfg.promo === 'b1g1'); const qty = ad.qty ? Math.max(1, Math.min(999, Math.round(cfg.qty || 1))) : 1;
       items.forEach((it, k) => {
-        const r = 1 + k; rows.push({ min: key === 'cks' || key === 'bankhub' || ad.hr ? 44 : 26, flex: 1 });
+        const r = 1 + k; rows.push({ min: key === 'cks' || key === 'ckscao' || key === 'bankhub' || ad.hr ? 44 : 26, flex: 1 });
         let name = it.name, price = it.price, total = it.total;
         let tot = null;
         if (ad.mtt) { const p2 = cfg.disc != null && cfg.disc !== '' ? +cfg.disc : ad.tier(it.count); const c = calcAddon(ad, it, yrs, p2); price = c.priceS; total = c.totalS; tot = c.total; it = Object.assign({}, it, { disc: '[#1c4587|-' + fmtPct(p2) + '%]' }); }

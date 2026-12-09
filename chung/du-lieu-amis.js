@@ -234,6 +234,18 @@ const ADDONS = {
       { id: '3', name: 'Gói 03 năm\n[#0000ff|Tặng 24 tháng]\nThời gian sử dụng: 60 tháng', short: 'Gói 03 năm', price: '4.400.000', disc: '[#ff0000|30%]', total: '3.080.000' },
       { id: '5', name: 'Gói 05 năm\n[#0000ff|Tặng 24 tháng]\nThời gian sử dụng: 84 tháng', short: 'Gói 05 năm', price: '5.900.000', disc: '[#ff0000|30%]', total: '4.130.000' }
     ]
+  },
+  // Chữ ký số từ xa nâng cao (gói nâng cao cho tổ chức) – giá niêm yết 09/12/2026, chưa có ưu đãi
+  ckscao: {
+    title: 'Chữ ký số từ xa nâng cao',
+    head: ['Gói sản phẩm/dịch vụ', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(VND)'],
+    desc: ['- Chữ ký số nâng cao, không cần cài đặt, không dùng USB, tự động ký', '- Dành cho khách hàng thuộc khối Bệnh viện, Ngân hàng, Khu vui chơi giải trí, Kinh doanh xăng dầu, ... có nhu cầu ký số hóa đơn điện tử phát hành MISA meInvoice với số lượng lớn, tốc độ cao'],
+    descSize: 9.3,
+    items: [
+      { id: '1', name: '[B|Gói nâng cao cho Tổ chức]\nThời gian sử dụng: 01 năm', short: 'Gói 01 năm', price: '3.900.000', disc: '-', total: '3.900.000' },
+      { id: '2', name: '[B|Gói nâng cao cho Tổ chức]\nThời gian sử dụng: 02 năm', short: 'Gói 02 năm', price: '5.900.000', disc: '-', total: '5.900.000' },
+      { id: '3', name: '[B|Gói nâng cao cho Tổ chức]\nThời gian sử dụng: 03 năm', short: 'Gói 03 năm', price: '7.900.000', disc: '-', total: '7.900.000' }
+    ]
   }
 };
 // Gói 1 năm, 2 năm: suy ra từ gói 3 năm (tài nguyên 100 hóa đơn/năm), bỏ các dòng quà tặng khuyến mãi
@@ -281,6 +293,10 @@ root.QUOTE_DATA = { PKG, SME, ADDONS, RED, BLUE };
    Khóa là câu tiếng Việt đã bỏ định dạng và bỏ tiền tố "- ", "• ", "o ", "1. ", "A. ". */
 (function (root) {
 const T = {
+  'Chữ ký số từ xa nâng cao': ['Advanced remote digital signature', '高级远程数字签名'],
+  'Chữ ký số nâng cao, không cần cài đặt, không dùng USB, tự động ký': ['Advanced digital signature: no installation, no USB token, automatic signing', '高级数字签名：无需安装、无需USB、自动签名'],
+  'Dành cho khách hàng thuộc khối Bệnh viện, Ngân hàng, Khu vui chơi giải trí, Kinh doanh xăng dầu, ... có nhu cầu ký số hóa đơn điện tử phát hành MISA meInvoice với số lượng lớn, tốc độ cao': ['For hospitals, banks, entertainment venues, fuel retailers, etc. that need to sign large volumes of MISA meInvoice e-invoices at high speed', '适用于医院、银行、游乐园、加油站等需要大批量、高速签署MISA meInvoice电子发票的客户'],
+  'Gói nâng cao cho Tổ chức': ['Advanced package for organizations', '组织高级套餐'],
   'Trong thời gian sử dụng nếu Doanh nghiệp có thay đổi thông tin giấy phép kinh doanh sẽ được thay đổi miễn phí bao gồm: Tên Công ty, Địa chỉ, với điều kiện KHÔNG THAY ĐỔI MÃ SỐ THUẾ.': ['During the subscription, changes to business license information (company name, address) are updated free of charge, provided the TAX CODE DOES NOT CHANGE.', '使用期间，如企业营业执照信息（公司名称、地址）发生变更，可免费更新，前提是不变更税号。'],
   'Ưu đãi phí duy trì: mua 3-4 năm giảm 10%, mua từ 5 năm giảm 30%.': ['Maintenance fee discount: 10% for 3-4 years, 30% for 5 years or more.', '服务维护费优惠：购买3-4年优惠10%，购买5年及以上优惠30%。'],
   'Gói 500 - 10.000 hóa đơn: mua 1 tặng 1.': ['500 - 10.000 invoice packages: buy 1 get 1 free.', '500 - 10.000张发票套餐：买一送一。'],

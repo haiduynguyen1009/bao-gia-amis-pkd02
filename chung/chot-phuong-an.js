@@ -9,7 +9,7 @@
    Trả về [{nhom, ten, dvt, sl, don_gia, ud}] — ud là số tiền ưu đãi của cả dòng. */
 (function (root) {
 const KEY = 'pkd02_chuyen_hop_dong';
-const ADDON_KEYS = ['meinvoice', 'mtt', 'inbot', 'bankhub', 'bhxh', 'tncn', 'cks'];
+const ADDON_KEYS = ['meinvoice', 'mtt', 'inbot', 'bankhub', 'bhxh', 'tncn', 'cks', 'ckscao'];
 const DEFAULT_CFG = { meinvoice: { years: 10 }, inbot: { years: 10, disc: 30, qty: 1 }, bankhub: { years: 1, disc: 30, extra: 0 }, mtt: { years: 1, disc: '' }, bhxh: { staff: 30 }, tncn: { staff: 30 } };
 
 const plain = s => String(s || '').replace(/\[[BIU]*(#[0-9a-fA-F]{6})?\|([^\]]*)\]/g, '$2').replace(/\s+/g, ' ').trim();
@@ -23,7 +23,8 @@ const TEN = {
   bankhub: 'Dịch vụ ngân hàng điện tử MISA Bankhub',
   bhxh: 'Phần mềm AMIS Bảo hiểm xã hội',
   tncn: 'Phần mềm AMIS Thuế TNCN',
-  cks: 'Chữ ký số MISA (1 USB Token + 1 chữ ký số từ xa MISA eSign Remote)'
+  cks: 'Chữ ký số MISA (1 USB Token + 1 chữ ký số từ xa MISA eSign Remote)',
+  ckscao: 'Chữ ký số từ xa nâng cao MISA (gói nâng cao cho Tổ chức)'
 };
 const pad2 = n => String(n).padStart(2, '0');
 
@@ -73,7 +74,8 @@ function addonLine(D, key, id, cfgAll) {
   // chữ ký số: giá cố định trong bảng giá
   const price = num(it.price), total = num(it.total);
   const parts = String(it.name).split('\n').map(plain).filter(Boolean);
-  const ten = key === 'cks'
+  const ten = key === 'ckscao' ? title + ' – ' + it.short.replace(/^Gói/, 'gói')
+    : key === 'cks'
     ? title + ' – ' + parts.map((s, i) => i ? s.charAt(0).toLowerCase() + s.slice(1) : s.replace(/^Gói/, 'gói')).join(', ')
     : title + ' – gói ' + it.short + ' thu tiền, thời hạn 10 năm' + (parts[1] ? '\n' + parts.slice(1).join('. ') : '');
   return { nhom: key, ten, dvt: 'Gói', sl: 1, don_gia: price, ud: Math.max(0, price - total) };

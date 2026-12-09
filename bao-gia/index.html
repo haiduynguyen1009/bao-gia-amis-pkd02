@@ -286,9 +286,10 @@ const GROUPS=[
   {key:'bankhub',title:'Ngân hàng điện tử MISA Bankhub',cfg:true,items:()=>D.ADDONS.bankhub.items.map(i=>({id:i.id,label:i.short,price:(c=>c.totalS+' đ\n'+fmtVND(i.annual)+' đ/năm\n≈ '+fmtVND(c.total/c.tx)+' đ/GD')(calcBankhub(D.ADDONS.bankhub,i,st.addon.bankhub.years,st.addon.bankhub.disc))}))},
   {key:'bhxh',title:'AMIS Bảo hiểm xã hội',cfg:'hr',items:()=>D.ADDONS.bhxh.items.map(i=>({id:i.id,label:'Gói '+i.years+' năm',price:calcHR(D.ADDONS.bhxh,st.addon.bhxh.staff,i.years).totalS}))},
   {key:'tncn',title:'AMIS Thuế TNCN',cfg:'hr',items:()=>D.ADDONS.tncn.items.map(i=>({id:i.id,label:'Gói '+i.years+' năm',price:calcHR(D.ADDONS.tncn,st.addon.tncn.staff,i.years).totalS}))},
-  {key:'cks',title:'Chữ ký số',hint:'USB Token + ký số từ xa',items:()=>D.ADDONS.cks.items.map(i=>({id:i.id,label:i.short,price:i.total}))}
+  {key:'cks',title:'Chữ ký số',hint:'USB Token + ký số từ xa',items:()=>D.ADDONS.cks.items.map(i=>({id:i.id,label:i.short,price:i.total}))},
+  {key:'ckscao',title:'Chữ ký số từ xa nâng cao',hint:'Gói nâng cao cho Tổ chức, ký số lượng lớn',items:()=>D.ADDONS.ckscao.items.map(i=>({id:i.id,label:i.short,price:i.total}))}
 ];
-const ALL={terms:['1','2','3','5','7'],meinvoice:D.ADDONS.meinvoice.items.map(i=>i.id),inbot:D.ADDONS.inbot.items.map(i=>i.id),mtt:D.ADDONS.mtt.items.map(i=>i.id),bankhub:D.ADDONS.bankhub.items.map(i=>i.id),bhxh:D.ADDONS.bhxh.items.map(i=>i.id),tncn:D.ADDONS.tncn.items.map(i=>i.id),cks:D.ADDONS.cks.items.map(i=>i.id)};
+const ALL={terms:['1','2','3','5','7'],meinvoice:D.ADDONS.meinvoice.items.map(i=>i.id),inbot:D.ADDONS.inbot.items.map(i=>i.id),mtt:D.ADDONS.mtt.items.map(i=>i.id),bankhub:D.ADDONS.bankhub.items.map(i=>i.id),bhxh:D.ADDONS.bhxh.items.map(i=>i.id),tncn:D.ADDONS.tncn.items.map(i=>i.id),cks:D.ADDONS.cks.items.map(i=>i.id),ckscao:D.ADDONS.ckscao.items.map(i=>i.id)};
 const perInv=(ad,i,y,p,g=0,q=1)=>{const c=calcAddon(ad,i,y,p,q);return c.totalS+' đ'+(g?'\n+ tặng '+fmtVND(g)+' HĐ':'')+'\n≈ '+fmtVND(c.total/((i.count||+i.id)*q+g))+' đ/'+(ad.unit==='lượt xử lý'?'lượt':'HĐ')};
 const mttPct=i=>st.addon.mtt.disc===''?D.ADDONS.mtt.tier(i.count):st.addon.mtt.disc;
 const GENERIC=['XUẤT NHẬP KHẨU','THƯƠNG MẠI','DỊCH VỤ','PHÁT TRIỂN','SẢN XUẤT','ĐẦU TƯ','XÂY DỰNG','KỸ THUẬT','CÔNG NGHỆ','TRUYỀN THÔNG','ĐA PHƯƠNG TIỆN','GIẢI PHÁP','TMDV','TM','DV','SX','XNK','VÀ'];
@@ -322,7 +323,7 @@ async function assets(){
   else{await Promise.all(Object.entries(files).map(async([k,f])=>{const r=await fetch('assets/'+f);if(!r.ok)throw new Error('Không tải được '+f);out[k]=new Uint8Array(await r.arrayBuffer())}))}
   return A=out;
 }
-const opts=row=>({lang:st.lang,product:st.product,pkg:st.pkg,newco:st.newco,users:st.users,addonCfg:st.addon,gift:st.gift,contact:st.contact,deadline:st.deadline,name:upper(row.name),tt:upper(noMark(row.ck)),terms:st.sel.terms.map(Number),meinvoice:st.sel.meinvoice,inbot:st.sel.inbot,mtt:st.sel.mtt,bankhub:st.sel.bankhub,bhxh:st.sel.bhxh,tncn:st.sel.tncn,cks:st.sel.cks});
+const opts=row=>({lang:st.lang,product:st.product,pkg:st.pkg,newco:st.newco,users:st.users,addonCfg:st.addon,gift:st.gift,contact:st.contact,deadline:st.deadline,name:upper(row.name),tt:upper(noMark(row.ck)),terms:st.sel.terms.map(Number),meinvoice:st.sel.meinvoice,inbot:st.sel.inbot,mtt:st.sel.mtt,bankhub:st.sel.bankhub,bhxh:st.sel.bhxh,tncn:st.sel.tncn,cks:st.sel.cks,ckscao:st.sel.ckscao});
 const anySel=()=>Object.values(st.sel).some(a=>a.length);
 async function build(row){return window.buildQuote(PDFLib,fontkit,await assets(),D,opts(row))}
 const fileName=row=>'BÁO GIÁ MISA - '+PNAME()+' '+PK().label+({en:' - VI-EN',zh:' - VI-CN'}[st.lang]||'')+(st.users>3?' - '+st.users+' USER':'')+(NEWCO()?' - DN MỚI TL':'')+' - '+(shortName(row.name)||'KHACH HANG')+'.pdf';
