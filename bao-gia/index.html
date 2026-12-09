@@ -301,6 +301,7 @@ try{const s=JSON.parse(localStorage.getItem('bg-amis-4')||'{}');if(D.PKG[s.pkg])
   if(s.contact&&typeof s.contact==='object')for(const k of ['name','phone','email'])if(typeof s.contact[k]==='string')st.contact[k]=s.contact[k].slice(0,120);
   if(s.gift&&typeof s.gift==='object')for(const k of ['hd','xl'])if(typeof s.gift[k]==='boolean')st.gift[k]=s.gift[k];
   if(s.addon)for(const k of ['meinvoice','inbot','bankhub']){const a=s.addon[k];if(a&&Number.isFinite(a.years)&&a.years>=1&&a.years<=30)st.addon[k].years=a.years;if(k!=='meinvoice'&&a&&Number.isFinite(a.disc)&&a.disc>=0&&a.disc<=100)st.addon[k].disc=a.disc;if(k==='bankhub'&&a&&Number.isFinite(a.extra)&&a.extra>=0&&a.extra<=999)st.addon[k].extra=Math.round(a.extra);if(k==='inbot'&&a&&Number.isFinite(a.qty)&&a.qty>=1&&a.qty<=999)st.addon[k].qty=Math.round(a.qty)}if(s.sel&&typeof s.sel==='object')for(const k in ALL)if(Array.isArray(s.sel[k]))st.sel[k]=s.sel[k].filter(v=>ALL[k].includes(v))}catch(e){}
+window.GOPY_ST=()=>st; // cho nút Góp ý biết nhân viên đang chọn gì
 const save=()=>{try{localStorage.setItem('bg-amis-4',JSON.stringify({lang:st.lang,product:st.product,pkg:st.pkg,newco:st.newco,users:st.users,addon:st.addon,deadline:st.deadline,gift:st.gift,contact:st.contact,sel:st.sel}))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)};
@@ -503,5 +504,6 @@ if(window.claude&&claude.use){claude.use('downloads').then(n=>{dl=n}).catch(()=>
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
+<script src="../chung/gop-y.js"></script>
 </body>
 </html>
