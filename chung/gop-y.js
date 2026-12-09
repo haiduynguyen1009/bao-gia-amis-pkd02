@@ -1,12 +1,14 @@
 /* Nút "Góp ý" dùng chung cho các trang PKD02.
    Nhân viên điền popup -> gửi tới Google Apps Script của anh Hải -> ghi vào Google Sheet "Góp ý" + gửi email báo.
-   Mã nhóm KHÔNG để trong file này (repo công khai): Apps Script tự kiểm tra.
+   Mã nhóm gửi kèm tự động (MA_NHOM bên dưới, phải khớp Apps Script); nhân viên chỉ chọn danh mục sản phẩm.
    Đổi nơi nhận: sửa GOPY_URL (URL ứng dụng web Apps Script, đuôi /exec). Để trống thì ẩn nút. */
 (function () {
 const GOPY_URL = 'https://script.google.com/macros/s/AKfycbyI-mMk69aWxxX0Dk_gv7Bi40fe8B_wHGMPGLrVZOpIV7ZW0ERKbtjHv2jhcizEpSEZ/exec';
 if (!GOPY_URL || typeof document === 'undefined') return;
 
 const LS = 'pkd02_gopy';
+const MA_NHOM = 'PKD02'; // khớp MA_NHOM trong Apps Script
+const DANH_MUC = ['Phần mềm AMIS Kế toán', 'MISA SME 2026', 'Hóa đơn đầu ra meInvoice', 'Hóa đơn máy tính tiền', 'Hóa đơn đầu vào Inbot', 'Ngân hàng điện tử Bankhub', 'AMIS Bảo hiểm xã hội', 'AMIS Thuế TNCN', 'Chữ ký số', 'Chữ ký số từ xa nâng cao', 'Hợp đồng', 'Đề nghị thanh toán', 'Chung / giao diện trang'];
 const LOAI = ['Sai giá / sai cách tính', 'Thêm sản phẩm / gói mới', 'Sửa mô tả, nội dung', 'Giao diện, khó dùng', 'Lỗi không chạy được', 'Khác'];
 const TRANG = /\/hop-dong\//.test(location.pathname) ? 'Hợp đồng' : /\/bao-gia\//.test(location.pathname) ? 'Báo giá' : 'Trang chủ';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -33,16 +35,16 @@ dialog.gy::backdrop{background:rgba(4,40,48,.55)}
 .gy .h{padding:16px 20px 8px;border-bottom:1px solid #e3eef1}.gy .h h2{margin:0;font-size:19px}.gy .h p{margin:2px 0 0;color:#5b7179;font-size:13.5px}
 .gy .b{overflow:auto;padding:10px 20px 6px;display:grid;gap:10px}
 .gy label{display:grid;gap:4px;font-weight:700;font-size:14px}
-.gy input,.gy select,.gy textarea{font:inherit;font-weight:400;border:1px solid #cfe1e6;border-radius:12px;padding:10px 12px;min-height:44px;background:#fff;color:inherit;width:100%;box-sizing:border-box}
-.gy textarea{min-height:110px;resize:vertical}.gy input,.gy textarea,.gy select{text-transform:none;letter-spacing:normal}
+dialog.gy input,dialog.gy select,dialog.gy textarea{font:inherit;font-weight:400;border:1px solid #cfe1e6;border-radius:12px;padding:10px 12px;min-height:44px;background:#fff;color:inherit;width:100%;box-sizing:border-box}
+dialog.gy textarea{min-height:110px;resize:vertical}.gy input,.gy textarea,.gy select{text-transform:none;letter-spacing:normal}
 .gy input:focus,.gy select:focus,.gy textarea:focus{outline:0;border-color:#12c2d6;box-shadow:0 0 0 3px rgba(18,194,214,.22)}
-.gy .gy-row{display:grid;grid-template-columns:1fr 130px;gap:10px}
+.gy .gy-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.gy .gy-row{grid-template-columns:1fr}}
 .gy .ctx{font-size:12.5px;color:#5b7179;background:#f1f8fa;border-radius:10px;padding:8px 10px;font-weight:400}
 .gy .msg{min-height:20px;font-size:14px;font-weight:700}.gy .msg.err{color:#d93025}.gy .msg.ok{color:#0a8f4a}
 .gy .f{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e3eef1}
 .gy .f button{font:700 15px/1 inherit;border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer;border:1px solid #cfe1e6;background:#fff;color:#12323a}
 .gy .f button.go{border:0;color:#fff;background:linear-gradient(135deg,#0a8fa1,#12c2d6)}.gy .f button:disabled{opacity:.6;cursor:wait}
-@media(prefers-color-scheme:dark){dialog.gy{background:#0f2a31;color:#e6f6f9}.gy input,.gy select,.gy textarea,.gy .f button{background:#123740;border-color:#24535e;color:#e6f6f9}.gy .ctx{background:#123740;color:#a9c9d0}.gy .h,.gy .f{border-color:#24535e}.gy .h p{color:#a9c9d0}}
+@media(prefers-color-scheme:dark){dialog.gy{background:#0f2a31;color:#e6f6f9}dialog.gy input,dialog.gy select,dialog.gy textarea,dialog.gy .f button{background:#123740;border-color:#24535e;color:#e6f6f9}.gy .ctx{background:#123740;color:#a9c9d0}.gy .h,.gy .f{border-color:#24535e}.gy .h p{color:#a9c9d0}}
 `;
 const st0 = document.createElement('style'); st0.textContent = css; document.head.appendChild(st0);
 
@@ -57,9 +59,9 @@ function open() {
   const ctx = boiCanh();
   dlg.innerHTML = `<form method="dialog"><div class="h"><h2>Góp ý cải tiến</h2><p>Góp ý được gửi tới anh Hải duyệt. Duyệt xong trang sẽ được sửa.</p></div>
   <div class="b">
-    <div class="gy-row"><label>Họ tên<input name="ten" required maxlength="80" value="${esc(mem.ten || '')}" autocomplete="name"></label>
-    <label>Mã nhóm<input name="ma" required maxlength="20" value="${esc(mem.ma || '')}" autocomplete="off"></label></div>
-    <label>Loại góp ý<select name="loai">${LOAI.map(l => `<option>${esc(l)}</option>`).join('')}</select></label>
+    <label>Họ tên<input name="ten" required maxlength="80" value="${esc(mem.ten || '')}" autocomplete="name"></label>
+    <div class="gy-row"><label>Danh mục sản phẩm<select name="dm" required><option value="">-- Chọn danh mục --</option>${DANH_MUC.map(l => `<option${l === mem.dm ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label>Loại góp ý<select name="loai">${LOAI.map(l => `<option>${esc(l)}</option>`).join('')}</select></label></div>
     <label>Nội dung<textarea name="noiDung" required maxlength="3000" placeholder="Ví dụ: gói BH-5.000 thiếu trong danh sách; giá MEIR-2.000 đúng ra là ..."></textarea></label>
     <label>Ảnh chụp màn hình (không bắt buộc)<input name="anh" type="file" accept="image/*"></label>
     ${ctx ? `<div class="ctx"><b>Đang chọn trên trang (gửi kèm):</b> ${esc(ctx)}</div>` : ''}
@@ -87,15 +89,15 @@ async function send(ctx) {
   const f = dlg.querySelector('form'), msg = dlg.querySelector('.msg'), go = dlg.querySelector('.go');
   const v = n => f.elements[n].value.trim();
   msg.className = 'msg';
-  if (!v('ten') || !v('ma') || !v('noiDung')) { msg.className = 'msg err'; msg.textContent = 'Điền đủ họ tên, mã nhóm và nội dung.'; return; }
+  if (!v('ten') || !v('dm') || !v('noiDung')) { msg.className = 'msg err'; msg.textContent = 'Điền họ tên, chọn danh mục sản phẩm và ghi nội dung.'; return; }
   go.disabled = true; go.textContent = 'Đang gửi...';
   try {
     const anh = await shrink(f.elements.anh.files[0]);
-    const r = await fetch(GOPY_URL, { method: 'POST', body: JSON.stringify({ ten: v('ten'), ma: v('ma'), loai: v('loai'), noiDung: v('noiDung'), trang: TRANG, boiCanh: ctx, anh }) });
+    const r = await fetch(GOPY_URL, { method: 'POST', body: JSON.stringify({ ten: v('ten'), ma: MA_NHOM, loai: v('dm') + ' · ' + v('loai'), noiDung: v('noiDung'), trang: TRANG, boiCanh: ctx, anh }) });
     const j = await r.json();
-    if (!j.ok) throw new Error(j.loi === 'Sai mã nhóm' ? 'Sai mã nhóm, hỏi lại anh Hải.' : (j.loi || 'Gửi không được'));
-    try { localStorage.setItem(LS, JSON.stringify({ ten: v('ten'), ma: v('ma') })); } catch (e) {}
-    mem.ten = v('ten'); mem.ma = v('ma');
+    if (!j.ok) throw new Error(j.loi === 'Sai mã nhóm' ? 'Trang chưa khớp mã với Google Sheet, báo anh Hải.' : (j.loi || 'Gửi không được'));
+    try { localStorage.setItem(LS, JSON.stringify({ ten: v('ten'), dm: v('dm') })); } catch (e) {}
+    mem.ten = v('ten'); mem.dm = v('dm');
     msg.className = 'msg ok'; msg.textContent = 'Đã gửi. Cảm ơn bạn, anh Hải sẽ xem và duyệt.';
     f.elements.noiDung.value = ''; f.elements.anh.value = '';
     go.textContent = 'Gửi góp ý khác'; go.disabled = false;
