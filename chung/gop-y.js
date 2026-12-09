@@ -27,7 +27,7 @@ function boiCanh() {
 const css = `
 .gy-btn{position:fixed;right:22px;bottom:22px;z-index:900;display:flex;align-items:center;gap:12px;border:0;border-radius:999px;padding:20px 34px;font:800 26px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:linear-gradient(135deg,#0a8fa1,#12c2d6);box-shadow:0 10px 28px -8px rgba(7,94,110,.6);cursor:pointer}
 .gy-btn svg{width:32px;height:32px}
-@media(max-width:960px){.gy-btn{bottom:calc(86px + env(safe-area-inset-bottom));right:12px;padding:14px 24px;font-size:20px;gap:10px}.gy-btn svg{width:24px;height:24px}}
+@media(max-width:960px){.gy-btn{bottom:calc(150px + env(safe-area-inset-bottom));right:12px;padding:14px 24px;font-size:20px;gap:10px}.gy-btn svg{width:24px;height:24px}}
 @media print{.gy-btn{display:none}}
 dialog.gy{border:0;border-radius:20px;padding:0;width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 20px);color:#12323a;background:#fff;box-shadow:0 30px 80px -20px rgba(4,60,70,.55);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 dialog.gy::backdrop{background:rgba(4,40,48,.55)}

@@ -41,6 +41,8 @@ main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
 .card h2 .n{background:radial-gradient(circle at 35% 30%,#fff3b0,var(--gold) 55%,var(--gold-deep));color:#4a3000;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px;font-weight:800;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 2px 4px rgba(178,122,0,.35);border:1.5px solid #e2a100}
 .grid{display:grid;gap:10px 14px;grid-template-columns:repeat(12,1fr)}
 .f{display:flex;flex-direction:column;gap:4px}
+.mstrow{display:flex;gap:6px}.mstrow input{flex:1;min-width:0}.mstrow .btn{white-space:nowrap;padding-left:12px;padding-right:12px}
+#mstStatus.ok{color:#0a8f4a}#mstStatus.err{color:#d93025}
 .f label{font-size:12px;color:var(--muted);font-weight:600}
 .f label .req{color:var(--brand)}
 input,select,textarea{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);width:100%;transition:border-color .15s, box-shadow .15s}
@@ -335,7 +337,7 @@ code{background:#e3f7f9}
     </div>
     <div class="grid">
       <div class="f c8"><label>Tên công ty <span class="req">*</span></label><input id="ten_cong_ty" placeholder="CÔNG TY CỔ PHẦN …"><span class="hint">Tự viết hoa khi tạo hợp đồng.</span></div>
-      <div class="f c4"><label>Mã số thuế <span class="req">*</span></label><input id="ma_so_thue" inputmode="numeric" placeholder="0301448525"></div>
+      <div class="f c4"><label>Mã số thuế <span class="req">*</span></label><div class="mstrow"><input id="ma_so_thue" inputmode="numeric" placeholder="0301448525"><button type="button" class="btn" id="mstGo" title="Tự điền tên công ty và địa chỉ theo mã số thuế">🔎 Tra MST</button></div><span class="hint" id="mstStatus">Dán MST rồi bấm Tra MST: tên công ty, địa chỉ tự điền.</span></div>
       <div class="f c12"><label>Địa chỉ <span class="req">*</span></label><input id="dia_chi"></div>
       <div class="f c2"><label>Danh xưng</label><select id="danh_xung"><option>Ông</option><option>Bà</option></select></div>
       <div class="f c5"><label>Người đại diện <span class="req">*</span></label><input id="nguoi_dai_dien" placeholder="Nguyễn Văn A"></div>
@@ -1067,6 +1069,27 @@ async function makePdfBlob(data, kind){
 
 /* ---------- ⚡ Điền nhanh thông tin khách ---------- */
 let sampleFn = null, sampleImg = false;
+// Tra cứu MST qua API công khai của VietQR (miễn phí, không cần khóa): trả về tên và địa chỉ đăng ký thuế. Không có người đại diện.
+async function traMST(auto){
+  const inp=$("ma_so_thue"), st=$("mstStatus"), btn=$("mstGo");
+  const mst=inp.value.replace(/[\s.]/g,"").trim(); inp.value=mst;
+  if(!/^\d{10}(-\d{3})?$/.test(mst)){ if(!auto){st.className="hint err"; st.textContent="MST phải có 10 số, hoặc 10 số + “-” + 3 số (chi nhánh).";} return; }
+  st.className="hint"; st.textContent="Đang tra cứu…"; btn.disabled=true;
+  try{
+    const r=await fetch("https://api.vietqr.io/v2/business/"+encodeURIComponent(mst));
+    const j=await r.json();
+    if(j.code!=="00"||!j.data||!j.data.name) throw new Error(j.desc||"Không tìm thấy");
+    const set=(id,v)=>{ if(!v) return; const el=$(id); if(auto && el.value.trim() && el.value.trim()!==v) return; el.value=v; el.classList.remove("bad"); el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); };
+    set("ten_cong_ty", upperVN(j.data.name.trim())); set("dia_chi", (j.data.address||"").trim());
+    st.className="hint ok"; st.textContent="Đã điền tên và địa chỉ theo đăng ký thuế. Kiểm tra lại địa chỉ, rồi nhập người đại diện.";
+  }catch(e){
+    st.className="hint err"; st.textContent=/fetch|network|load/i.test(e.message)?"Không kết nối được máy chủ tra cứu, thử lại sau hoặc nhập tay.":"Không tìm thấy doanh nghiệp với MST này ("+e.message+").";
+  }finally{ btn.disabled=false; }
+}
+$("mstGo").addEventListener("click",()=>traMST(false));
+$("ma_so_thue").addEventListener("change",()=>traMST(true));
+$("ma_so_thue").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); traMST(false);} });
+
 const QF_FIELDS = ["ten_cong_ty","ma_so_thue","dia_chi","danh_xung","nguoi_dai_dien","chuc_vu","dien_thoai","email"];
 const QF_LABEL = {ten_cong_ty:"tên công ty",ma_so_thue:"mã số thuế",dia_chi:"địa chỉ",nguoi_dai_dien:"người đại diện",chuc_vu:"chức vụ",dien_thoai:"điện thoại",email:"email"};
 function cleanVal(v){ return String(v||"").replace(/\s+/g," ").replace(/^[\s:–\-,.]+|[\s,;–\-]+$/g,"").trim(); }
