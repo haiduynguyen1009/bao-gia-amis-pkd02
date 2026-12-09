@@ -358,7 +358,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         let lines = [...ts.terms[t].lines];
         // dòng tặng hóa đơn GTGT / lượt xử lý hóa đơn: nhân viên tick chọn có in hay không
         const gift = o.gift || {};
-        if (gift.hd === false) lines = lines.filter(s => !/số hóa đơn GTGT/.test(s));
+        if (gift.hd === false) lines = lines.filter(s => !/số hóa đơn (GTGT|VAT)/.test(s));
         if (gift.xl === false) lines = lines.filter(s => !/(lượt|số) xử lý hóa đơn/.test(s));
         lines = lines.filter((s, k) => !/^Tài nguyên/.test(s) || /^- /.test(lines[k + 1] || ''));
         if (users > 3) lines.splice(2, 0, 'Số người dùng: [B|' + pad + ']' + (pk.sme ? '' : ' (3 + ' + (users - 3) + ' mua thêm)'));
