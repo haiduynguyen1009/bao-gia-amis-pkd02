@@ -3,7 +3,7 @@
    Mã nhóm KHÔNG để trong file này (repo công khai): Apps Script tự kiểm tra.
    Đổi nơi nhận: sửa GOPY_URL (URL ứng dụng web Apps Script, đuôi /exec). Để trống thì ẩn nút. */
 (function () {
-const GOPY_URL = '';
+const GOPY_URL = 'https://script.google.com/macros/s/AKfycbyI-mMk69aWxxX0Dk_gv7Bi40fe8B_wHGMPGLrVZOpIV7ZW0ERKbtjHv2jhcizEpSEZ/exec';
 if (!GOPY_URL || typeof document === 'undefined') return;
 
 const LS = 'pkd02_gopy';
