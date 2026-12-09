@@ -234,7 +234,7 @@ const ADDONS = {
     desc: ['- Bao gồm 1 chữ ký số USB TOKEN + 1 chữ ký số từ xa MISA ESGIN REMOTE', '- Chữ ký số có giá trị pháp lý như con dấu của tổ chức/doanh nghiệp khi giao dịch điện tử', '- Đáp ứng các nghiệp vụ ký số: Thuế điện tử, Hải quan điện tử, Hóa đơn điện tử, BHXH điện tử và nhiều giao dịch điện tử khác'],
     descSize: 9.3,
     items: [
-      { id: '2', name: 'Gói 02 năm\n[#ff0000|tặng 6 tháng]\nThời gian sử dụng: 30 tháng', short: 'Gói 02 năm', price: '3.500.000', disc: '[#ff0000|20%]', total: '2.800.000' },
+      { id: '2', name: 'Gói 02 năm\n[#ff0000|Tặng 6 tháng]\nThời gian sử dụng: 30 tháng', short: 'Gói 02 năm', price: '3.500.000', disc: '[#ff0000|20%]', total: '2.800.000' },
       { id: '3', name: 'Gói 03 năm\n[#0000ff|Tặng 24 tháng]\nThời gian sử dụng: 60 tháng', short: 'Gói 03 năm', price: '4.400.000', disc: '[#ff0000|30%]', total: '3.080.000' },
       { id: '5', name: 'Gói 05 năm\n[#0000ff|Tặng 24 tháng]\nThời gian sử dụng: 84 tháng', short: 'Gói 05 năm', price: '5.900.000', disc: '[#ff0000|30%]', total: '4.130.000' }
     ]
@@ -247,7 +247,7 @@ const ADDONS = {
     descSize: 9.3,
     items: [
       { id: '1', name: '[B|Gói nâng cao cho Tổ chức]\nThời gian sử dụng: 12 tháng', short: 'Gói 01 năm', price: '4.400.000', disc: '-', total: '4.400.000' },
-      { id: '2', name: '[B|Gói nâng cao cho Tổ chức]\nGói 02 năm\n[#ff0000|tặng 6 tháng]\nThời gian sử dụng: 30 tháng', short: 'Gói 02 năm', price: '6.400.000', disc: '[#ff0000|20%]', total: '5.120.000' },
+      { id: '2', name: '[B|Gói nâng cao cho Tổ chức]\nGói 02 năm\n[#ff0000|Tặng 6 tháng]\nThời gian sử dụng: 30 tháng', short: 'Gói 02 năm', price: '6.400.000', disc: '[#ff0000|20%]', total: '5.120.000' },
       { id: '3', name: '[B|Gói nâng cao cho Tổ chức]\nGói 03 năm\n[#0000ff|Tặng 24 tháng]\nThời gian sử dụng: 60 tháng', short: 'Gói 03 năm', price: '8.400.000', disc: '[#ff0000|30%]', total: '5.880.000' }
     ]
   }
