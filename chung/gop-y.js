@@ -102,7 +102,11 @@ async function send(ctx) {
     f.elements.noiDung.value = ''; f.elements.anh.value = '';
     go.textContent = 'Gửi góp ý khác'; go.disabled = false;
   } catch (e) {
-    msg.className = 'msg err'; msg.textContent = (e && e.message && !/fetch|network/i.test(e.message)) ? e.message : 'Không gửi được, kiểm tra mạng rồi thử lại.';
+    const m = e && e.message || '';
+    msg.className = 'msg err';
+    msg.textContent = !navigator.onLine ? 'Máy đang mất mạng, kết nối lại rồi bấm Gửi lại.'
+      : /fetch|network|load/i.test(m) ? 'Chưa gửi được tới Google Sheet của anh Hải (lỗi cài đặt phía Google). Nội dung vẫn giữ nguyên, bạn chụp màn hình gửi anh Hải nhé.'
+      : /JSON|token/i.test(m) ? 'Google Sheet chưa sẵn sàng nhận góp ý. Bạn chụp màn hình gửi anh Hải nhé.' : m;
     go.textContent = 'Gửi lại'; go.disabled = false;
   }
 }
