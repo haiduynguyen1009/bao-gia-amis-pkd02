@@ -36,7 +36,7 @@ function softwareLine(D, c) {
   const label = pk.label.charAt(0) + pk.label.slice(1).toLowerCase();
   const ten = (pk.sme ? 'Phần mềm kế toán MISA SME 2026' : 'Phần mềm MISA AMIS Kế toán') + ' – gói ' + label + ' – ' + pad2(users) + ' người dùng';
   const thang = c.gift && c.gift.thang ? Math.max(0, Math.round(+((c.gift.m || {})[t]) || 0)) : 0;
-  return { nhom: 'terms', ten: ten + (thang ? ' – tặng thêm ' + thang + ' tháng sử dụng' : ''), dvt: 'Năm', sl: t, don_gia: g.annual, ud: g.disc };
+  return { nhom: 'terms', ten: ten + (thang ? ' – tặng thêm ' + thang + ' tháng sử dụng' : '') + (c.gift && c.gift.cks && c.newco ? ' – tặng 1 năm chữ ký số từ xa MISA eSign' : ''), dvt: 'Năm', sl: t, don_gia: g.annual, ud: g.disc };
 }
 
 function addonLine(D, key, id, cfgAll) {
