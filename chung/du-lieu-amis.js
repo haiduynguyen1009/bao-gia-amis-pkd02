@@ -140,14 +140,18 @@ const ADDONS = {
     // ưu đãi khách mua mới theo số hóa đơn: dưới 10k: 10%, 10k đến dưới 100k: 20%, từ 100k: 30%
     tier: n => n >= 100000 ? 30 : n >= 10000 ? 20 : 10,
     items: [
-      { id: '5000', count: 5000, name: 'MEIR-5.000 hóa đơn', pkg: 1950000 },
-      { id: '10000', count: 10000, name: 'MEIR-10.000 hóa đơn', pkg: 3050000 },
-      { id: '20000', count: 20000, name: 'MEIR-20.000 hóa đơn', pkg: 5650000 },
-      { id: '50000', count: 50000, name: 'MEIR-50.000 hóa đơn', pkg: 11650000 },
-      { id: '100000', count: 100000, name: 'MEIR-100.000 hóa đơn', pkg: 19950000 },
-      { id: '200000', count: 200000, name: 'MEIR-200.000 hóa đơn', pkg: 33950000 },
-      { id: '500000', count: 500000, name: 'MEIR-500.000 hóa đơn', pkg: 74950000 },
-      { id: '1000000', count: 1000000, name: 'MEIR-1.000.000 hóa đơn', pkg: 129950000 }
+      { id: '5000', count: 5000, name: 'MEIMTT-5.000 hóa đơn', pkg: 1950000 },
+      { id: '10000', count: 10000, name: 'MEIMTT-10.000 hóa đơn', pkg: 3050000 },
+      { id: '20000', count: 20000, name: 'MEIMTT-20.000 hóa đơn', pkg: 5650000 },
+      { id: '50000', count: 50000, name: 'MEIMTT-50.000 hóa đơn', pkg: 11650000 },
+      { id: '100000', count: 100000, name: 'MEIMTT-100.000 hóa đơn', pkg: 19950000 },
+      { id: '200000', count: 200000, name: 'MEIMTT-200.000 hóa đơn', pkg: 33950000 },
+      { id: '500000', count: 500000, name: 'MEIMTT-500.000 hóa đơn', pkg: 74950000 },
+      { id: '1000000', count: 1000000, name: 'MEIMTT-1.000.000 hóa đơn', pkg: 129950000 },
+      { id: '2000000', count: 2000000, name: 'MEIMTT-2.000.000 hóa đơn', pkg: 259900000 },
+      { id: '3000000', count: 3000000, name: 'MEIMTT-3.000.000 hóa đơn', pkg: 389850000 },
+      { id: '4000000', count: 4000000, name: 'MEIMTT-4.000.000 hóa đơn', pkg: 519800000 },
+      { id: '5000000', count: 5000000, name: 'MEIMTT-5.000.000 hóa đơn', pkg: 649750000 }
     ]
   },
   inbot: {
@@ -487,7 +491,7 @@ const P = [
   [/^Tặng (\d+) tháng sử dụng Kế toán$/, m => [m[1] + ' extra months of Accounting free', '赠送' + m[1] + '个月会计软件使用']],
   [/^Tặng (\d+) năm chữ ký số từ xa$/, m => [m[1] + ' year of remote digital signature free', '赠送' + m[1] + '年远程数字签名']],
   [/^[Tt]ặng (\d+) tháng$/, m => [m[1] + ' months free', '赠送' + m[1] + '个月']],
-  [/^(MEI[XR])-([\d.]+) hóa đơn$/, m => [m[1] + '-' + m[2] + ' invoices', m[1] + '-' + m[2] + '张发票']],
+  [/^(MEI[XR]|MEIMTT)-([\d.]+) hóa đơn$/, m => [m[1] + '-' + m[2] + ' invoices', m[1] + '-' + m[2] + '张发票']],
   [/^Gói MEIX - ([\d.]+)$/, m => ['MEIX package - ' + m[1], 'MEIX套餐 - ' + m[1]]],
   [/^Gói (BH-[\d.]+) \(([\d.]+) giao dịch\)$/, m => [m[1] + ' package (' + m[2] + ' transactions)', m[1] + '套餐（' + m[2] + '笔交易）']],
   [/^([\d.]+) đ\/năm × (\d+) năm$/, m => [m[1] + ' VND/year × ' + m[2] + ' years', m[1] + '越南盾/年 × ' + m[2] + '年']],

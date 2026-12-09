@@ -281,7 +281,7 @@ if(!window.PDFLib||!window.fontkit||!window.pdfjsLib){const w=document.getElemen
 const GROUPS=[
   {key:'terms',title:'Phần mềm kế toán',hint:'giá sau ưu đãi',items:pkg=>[1,2,3,5,7].map(t=>({id:String(t),label:'Gói '+t+' năm',price:calcSoftware(PK(),t,st.users,st.newco).totalS}))},
   {key:'meinvoice',title:'Hóa đơn đầu ra meInvoice (MEIR)',cfg:true,items:()=>D.ADDONS.meinvoice.items.map(i=>({id:i.id,label:fmtVND(+i.id)+' HĐ',price:(c=>c.totalS+' đ'+(c.gift?'\n+ tặng '+fmtVND(c.gift)+' HĐ':'')+'\n≈ '+fmtVND(c.total/(+i.id+c.gift))+' đ/HĐ')(calcMeinv(D.ADDONS.meinvoice,i,st.addon.meinvoice.years))}))},
-  {key:'mtt',title:'Hóa đơn từ máy tính tiền (MEIR)',cfg:'mtt',items:()=>D.ADDONS.mtt.items.map(i=>({id:i.id,label:fmtVND(i.count)+' HĐ',price:perInv(D.ADDONS.mtt,i,st.addon.mtt.years,mttPct(i))}))},
+  {key:'mtt',title:'Hóa đơn từ máy tính tiền (MEIMTT)',cfg:'mtt',items:()=>D.ADDONS.mtt.items.map(i=>({id:i.id,label:fmtVND(i.count)+' HĐ',price:perInv(D.ADDONS.mtt,i,st.addon.mtt.years,mttPct(i))}))},
   {key:'inbot',title:'Hóa đơn đầu vào Inbot (MEIX)',cfg:true,items:()=>D.ADDONS.inbot.items.map(i=>({id:i.id,label:fmtVND(+i.id)+' lượt',price:perInv(D.ADDONS.inbot,i,st.addon.inbot.years,st.addon.inbot.disc,0,st.addon.inbot.qty)}))},
   {key:'bankhub',title:'Ngân hàng điện tử MISA Bankhub',cfg:true,items:()=>D.ADDONS.bankhub.items.map(i=>({id:i.id,label:i.short,price:(c=>c.totalS+' đ\n'+fmtVND(i.annual)+' đ/năm\n≈ '+fmtVND(c.total/c.tx)+' đ/GD')(calcBankhub(D.ADDONS.bankhub,i,st.addon.bankhub.years,st.addon.bankhub.disc))}))},
   {key:'bhxh',title:'AMIS Bảo hiểm xã hội',cfg:'hr',items:()=>D.ADDONS.bhxh.items.map(i=>({id:i.id,label:'Gói '+i.years+' năm',price:calcHR(D.ADDONS.bhxh,st.addon.bhxh.staff,i.years).totalS}))},
