@@ -3,7 +3,7 @@
    Mã nhóm gửi kèm tự động (MA_NHOM bên dưới, phải khớp Apps Script); nhân viên chỉ chọn danh mục sản phẩm.
    Đổi nơi nhận: sửa GOPY_URL (URL ứng dụng web Apps Script, đuôi /exec). Để trống thì ẩn nút. */
 (function () {
-const GOPY_URL = 'https://script.google.com/macros/s/AKfycbyI-mMk69aWxxX0Dk_gv7Bi40fe8B_wHGMPGLrVZOpIV7ZW0ERKbtjHv2jhcizEpSEZ/exec';
+const GOPY_URL = 'https://script.google.com/macros/s/AKfycbwU8w5VBSjO_3mh0fkaDTFao3GUTWpU9EIA3gamvemklM__yJTRRZyDM1ljIywOQIsO/exec';
 if (!GOPY_URL || typeof document === 'undefined') return;
 
 const LS = 'pkd02_gopy';
