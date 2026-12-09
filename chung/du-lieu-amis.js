@@ -99,9 +99,9 @@ const PKG = {
       7: { lines: ['[B#ff0000|Gói 7 năm]', 'Thời gian sử dụng: [B#ff0000|07 năm]', 'Tài nguyên kèm theo:', '- 700 số hóa đơn GTGT', '- 700 số xử lý hóa đơn đầu vào'], price: '48.650.000', disc: '10.842.000', total: '37.808.000', pm: '450.095' }
     },
     newco: { pmBold: false, pmLabelBold: false, terms: {
-      3: { lines: ['[B#ff0000|Gói 3 năm]', 'Thời gian sử dụng: [B#ff0000|03 năm]', 'Tài nguyên tặng bao gồm:', '- 300 số hóa đơn GTGT', '- 300 lượt xử lý hóa đơn', '[B|Tặng 2 tháng sử dụng Kế toán]'], price: '20.850.000', disc: '5.282.000', total: '15.568.000', pm: '432.444' },
-      5: { lines: ['[B#ff0000|Gói 5 năm]', 'Thời gian sử dụng: [B#ff0000|05 năm]', 'Tài nguyên tặng bao gồm:', '- 500 số hóa đơn GTGT', '- 500 lượt xử lý hóa đơn', '[B|Tặng 3 tháng sử dụng Kế toán]'], price: '34.750.000', disc: '9.174.000', total: '25.576.000', pm: '426.267' },
-      7: { lines: ['[B#ff0000|Gói 7 năm]', 'Thời gian sử dụng: [B#ff0000|07 năm]', 'Tài nguyên tặng bao gồm:', '- 700 số hóa đơn GTGT', '- 700 lượt xử lý hóa đơn', '[B|Tặng 3 tháng sử dụng Kế toán]'], price: '48.650.000', disc: '13.066.000', total: '35.584.000', pm: '423.619' } } },
+      3: { lines: ['[B#ff0000|Gói 3 năm]', 'Thời gian sử dụng: [B#ff0000|03 năm]', 'Tài nguyên tặng bao gồm:', '- 300 số hóa đơn GTGT', '- 300 lượt xử lý hóa đơn'], price: '20.850.000', disc: '5.282.000', total: '15.568.000', pm: '432.444' },
+      5: { lines: ['[B#ff0000|Gói 5 năm]', 'Thời gian sử dụng: [B#ff0000|05 năm]', 'Tài nguyên tặng bao gồm:', '- 500 số hóa đơn GTGT', '- 500 lượt xử lý hóa đơn'], price: '34.750.000', disc: '9.174.000', total: '25.576.000', pm: '426.267' },
+      7: { lines: ['[B#ff0000|Gói 7 năm]', 'Thời gian sử dụng: [B#ff0000|07 năm]', 'Tài nguyên tặng bao gồm:', '- 700 số hóa đơn GTGT', '- 700 lượt xử lý hóa đơn'], price: '48.650.000', disc: '13.066.000', total: '35.584.000', pm: '423.619' } } },
     bRules: [...LOI_ICH, CHUYEN_GOI, DOI_TT],
     c: [C_DAO_TAO, ...C_CHUNG],
     d: dSteps('[B|55556666 ][I|(Bốn số 5, bốn số 6)]', '[B|Hội Sở Ngân Hàng TMCP Á Châu ACB - Hồ Chí Minh]', false)
@@ -468,6 +468,7 @@ const T = {
 
 // Mẫu câu có số
 const P = [
+  [/^Tặng thêm (\d+) tháng sử dụng$/, m => [m[1] + ' extra months of use free', '额外赠送' + m[1] + '个月使用期']],
   [/^(BH-[\d.]+) \(số lượng giao dịch: ([\d.]+)\)$/, m => [m[1] + ' (transactions: ' + m[2] + ')', m[1] + '（交易数量：' + m[2] + '）']],
   [/^Tặng ([\d.]+) HĐ$/, m => [m[1] + ' free invoices', '赠送' + m[1] + '张发票']],
   [/^Phí khởi tạo ([\d.]+) \(thanh toán 1 lần\) \+ ([\d.]+) đ\/năm × (\d+) năm$/, m => ['Setup fee ' + m[1] + ' (one-time) + ' + m[2] + ' VND/year × ' + m[3] + ' years', '开通费' + m[1] + '（一次性） + ' + m[2] + '越南盾/年 × ' + m[3] + '年']],
