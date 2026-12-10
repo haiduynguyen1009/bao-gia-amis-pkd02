@@ -111,7 +111,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
     <h2 style="margin-top:22px">3. Thông tin sản phẩm</h2>
     <div class="f"><span class="lt">Thời hạn đưa vào báo giá</span><div class="chips" id="colBox"></div></div>
     <div id="prodBox"></div>
-    <div class="f"><span class="lt">Dịch vụ kèm theo</span>
+    <div class="f hidden"><span class="lt">Dịch vụ kèm theo</span>
       <div class="addon"><label class="chk" style="border:0;padding:0"><input type="checkbox" id="aInv"> Hóa đơn đầu vào</label>
         <div class="two" id="aInvF"><label>Tên gói<input type="text" id="aInvName"></label><label>Đơn giá gốc (đ)<input type="text" id="aInvPrice" inputmode="numeric"></label><label>Giảm (%)<input type="text" id="aInvPct" inputmode="numeric"></label><label>Thành tiền<input type="text" id="aInvTotal" readonly></label></div></div>
       <div class="addon"><label class="chk" style="border:0;padding:0"><input type="checkbox" id="aBank"> Ngân hàng điện tử</label>
@@ -223,12 +223,13 @@ const D_STD2 = `<b>Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán �
 const D_STDMM = `<b>Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán Gói Standard_3 tài khoản người dùng:</b> ${MODS}.`;
 const D_SME = `<b>Nghiệp vụ:</b> ${MODS_PRO}.<br><i>* Đơn giá tính trên 1 MST công ty</i>`;
 const PKGS = {
-  amis:[{id:"STD",name:"Standard",price:4050000},{id:"PRO",name:"Professional",price:5250000},{id:"ENT",name:"Enterprise",price:6450000},{id:"ENTP",name:"Enterprise Plus",price:7650000}],
-  sme:[{id:"SME",name:"MISA SME – Enterprise",price:9150000}]};
-const PKG_ADD = {STD:"", PRO:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương", ENT:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương, Giá thành", ENTP:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương, Giá thành, Quản lý ngân sách, Phân tích tài chính chuyên sâu"};
+  amis:[{id:"STD",name:"Standard",price:4050000},{id:"PRO",name:"Professional",price:5250000},{id:"ENT",name:"Enterprise",price:6450000}],
+  sme:[{id:"SSTD",name:"Standard",price:6150000},{id:"SPRO",name:"Professional",price:7650000},{id:"SENT",name:"Enterprise",price:9150000}]};
+const PKG_ADD = {STD:"", PRO:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương", ENT:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương, Giá thành"};
+const SME_MODS = {SSTD:[12, MODS], SPRO:[16, MODS+", Tài sản cố định, Hợp đồng, Khế ước vay, Tiền lương"], SENT:[18, MODS+", Tài sản cố định, Hợp đồng, Khế ước vay, Tiền lương, Giá thành, Ngân sách"]};
 const pkgName = id => (PKGS.amis.concat(PKGS.sme).find(p=>p.id===id)||{}).name||id;
 function pkgDesc(id){
-  if(id==="SME") return D_SME;
+  if(SME_MODS[id]){ const [n,m]=SME_MODS[id]; return `<b>MISA SME 2026 – Gói ${pkgName(id)}_3 người dùng (${n} nghiệp vụ):</b> ${m}.<br><i>* Đơn giá tính trên 1 MST công ty</i>`; }
   return `<b>Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán – Gói ${pkgName(id)}_3 người dùng:</b> ${MODS}${PKG_ADD[id]||""}, <b>Trợ lý AI – AVA, App mobile.</b>`;
 }
 const NOTICE_SME = "Kể từ <b>01/10/2026</b> MISA chính thức ngừng cung cấp dịch vụ hỗ trợ cập nhật/ nâng cấp/ mua mới đối với bản <b>MISA SME</b>";
@@ -292,7 +293,7 @@ const TPL = {
     intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá cập nhật/nâng cấp phần mềm MISA SME 2026 như sau:",
     cols:[1,2,3,5], show:[1,2,3], file:"Bao_gia_MISA_SME_ENT", hdMau:"sme",
     rules:{sec:"MISA SME 2026 offline thuê bao:", items:[R_FEE,{t:"Trong thời gian thuê bao, Quý khách sẽ được:", chk:CHK()},{t:"Ngoài thời gian thuê bao, Quý khách vẫn được sử dụng phần mềm để xem/in chứng từ, sổ sách, báo cáo đã lập nhưng không được thực hiện các chức năng khác của phần mềm."},R_UP,R_USER]},
-    tables:[{sec:"MISA SME 2026 offline thuê bao – Gói Enterprise", pkg:"SME", rows:[
+    tables:[{sec:"MISA SME 2026 offline thuê bao – Gói Enterprise", pkg:"SENT", rows:[
       {k:"ng", lbl:"Nguyên giá", v:[9150000,18300000,27450000,45750000]},
       {k:"total", lbl:"Tổng tiền thanh toán", tag:"Thanh toán trong tháng 12/2026", v:[7320000,13908000,20496000,33672000]},
       {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Thanh toán từ 01/01/2027", v:[8235000,16470000,24705000,41175000]}]}]}
@@ -362,7 +363,7 @@ const ddmmyyyy = v => { const [y,m,d]=(v||"").split("-"); return y?`${d}/${m}/${
 /* ---------- thông tin sản phẩm: gói, % giảm, tặng tháng ---------- */
 const st = {};   // st[mau][ti] = {pkg, pct:{y}, gift:{y}, pct2:{y}}
 const S = (k,ti) => ((st[k]=st[k]||{})[ti] = st[k][ti] || {pkg:TPL[k].tables[ti].pkg, pct:{}, gift:{}, pct2:{}});
-const kindOf = (k,ti) => TPL[k].tables[ti].pkg==="SME" ? "sme" : "amis";
+const kindOf = (k,ti) => SME_MODS[TPL[k].tables[ti].pkg] ? "sme" : "amis";
 const pprice = id => prices.__pkg[id] || 0;
 const parsePct = v => { const x=parseFloat(String(v).replace(",",".")); return Number.isFinite(x)?Math.min(100,Math.max(0,x)):0; };
 const pctTxt = x => (Math.round(x*100)/100).toString().replace(".",",");
@@ -431,7 +432,7 @@ function tableHtml(k, ti){
     const tag = r.tag ? `<br><span class="tag ${r.k==="dec"?"green":"red"}">${esc(r.tag)}</span>` : "";
     return `<tr class="${r.k}"><td class="c">${stt}</td><td><span class="lbl">${esc(r.lbl)}</span>${r.k==="ng"||r.k==="py"?"":tag}</td>${y.map((_,c)=>`<td class="n">${cell(r,c,yrs,rows)}</td>`).join("")}</tr>`;
   }).join("");
-  const secT = /^I+\. Gói /.test(tb.sec||"") ? tb.sec.replace(/Gói .*/,"Gói "+pkgName(S(k,ti).pkg)) : tb.sec;
+  const secT = /Gói /.test(tb.sec||"") ? tb.sec.replace(/Gói .*/,"Gói "+pkgName(S(k,ti).pkg)) : tb.sec;
   return `${secT?`<div class="sec">${esc(secT)}</div>`:""}<div class="desc">${pkgDesc(S(k,ti).pkg)}</div>
   <table><thead><tr><th style="width:${w[0]}">STT</th><th style="width:${w[1]}">Diễn giải</th>${y.map(x=>`<th>${x} Năm</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
 }
