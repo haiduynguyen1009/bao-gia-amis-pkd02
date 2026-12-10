@@ -118,7 +118,7 @@ const ADDONS = {
     fee: 500000, years: 10, disc: 0, giftMax: 10000,
     // chính sách 08/12/2026: phí duy trì giảm 10% (mua 3-4 năm) / 30% (từ 5 năm), chỉ giảm trên phí duy trì;
     // gói 500 - 10.000 HĐ mua 1 tặng 1; gói từ 20.000 HĐ giảm 30% phí gói hóa đơn. Các ưu đãi áp dụng đồng thời.
-    policyDesc: ['[B#ff0000|- Ưu đãi phí duy trì: mua 3-4 năm giảm 10%, mua từ 5 năm giảm 30%.]', '[B#ff0000|- Gói 500 - 10.000 hóa đơn: mua 1 tặng 1.]', '[B#ff0000|- Gói từ 20.000 hóa đơn: giảm 30% phí hóa đơn.]'],
+    policyDesc: [], // 10/12/2026: anh Hải bỏ 3 dòng chính sách đỏ trong mô tả (ưu đãi vẫn tính như cũ)
     items: [
       { id: '500', name: 'MEIR-500 hóa đơn', pkg: 650000 },
       { id: '1000', name: 'MEIR-1.000 hóa đơn', pkg: 1050000 },
