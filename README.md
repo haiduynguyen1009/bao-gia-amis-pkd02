@@ -13,6 +13,7 @@ Trang tạo báo giá và hợp đồng AMIS. Chạy hoàn toàn trên trình du
 - `chung/giao-dien.css`: giao diện chung cả 3 trang theo tông misa.vn (màu, nút, thẻ). **Đổi màu ở các biến `--m-*` đầu file.**
 - `chung/chot-phuong-an.js`: quy đổi phương án khách chốt thành dòng hợp đồng; chuyển dữ liệu từ báo giá sang hợp đồng.
 - `chung/gop-y.js`: nút "Góp ý" trên cả 3 trang. Góp ý gửi tới Google Apps Script (Sheet "Góp ý" + email anh Hải). Dán URL ứng dụng web vào `GOPY_URL` để bật nút; mã nhóm chỉ nằm trong Apps Script, không để ở đây.
+- `kieu-trinh/`: bộ báo giá + hợp đồng riêng của chị Kiều Trinh (Phòng Chuyển Đổi), chạy độc lập với `chung/`. `index.html` là báo giá (6 mẫu STD, PRO, PRO_STD, ENT_mm, STD_mm, SME_ENT; ô MST tự lấy tên, địa chỉ từ VietQR), `hopdong.html` là hợp đồng. Bản gốc chỉnh trong Claude rồi chép đè vào đây.
 - `manifest.webmanifest`, `sw.js`, `icons/`: cho phép cài như app trên điện thoại và mở được khi mất mạng. Trang và `chung/` luôn lấy bản mới khi có mạng; nếu thay file trong `bao-gia/lib/` hoặc `bao-gia/assets/` thì tăng `STATIC_V` trong `sw.js`.
 - `.github/workflows/deploy.yml`: mỗi lần push lên `main`, GitHub Actions kiểm tra file rồi đăng lên GitHub Pages.
 - `CNAME` (khi đã gắn tên miền riêng): chứa tên miền.

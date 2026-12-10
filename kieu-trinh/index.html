@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo giá – Kiều Trinh</title>
+<meta name="claude:search" content="Công cụ tạo báo giá phần mềm kế toán MISA AMIS và MISA SME theo các mẫu có sẵn. Người dùng chọn mẫu, nhập mã số thuế để tự lấy tên và địa chỉ doanh nghiệp, xem trước trang A4 và tải file PDF. Có bảng giá sửa được theo từng mẫu và nút chuyển sang trang tạo hợp đồng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gọn, chắc tay, như bàn làm việc của người bán hàng
+   IDEA: tờ báo giá MISA nằm trên bàn, phiếu điền bên cạnh
+   PICTURE: bản xem trước trang A4 thật, lớn, bên phải
+   COLOUR and TYPE: xanh MISA #0b5fa5, nền giấy trắng, điểm đỏ #d61f26; Be Vietnam Pro cho giao diện, Times New Roman cho tờ báo giá
+   LAYOUT: thanh tiêu đề + tab; hai cột phiếu | xem trước; dưới 960px xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f9,#0b1622);--card:light-dark(#fff,#132232);--ink:light-dark(#0f2740,#e6eef7);--mute:light-dark(#5b6f85,#9fb3c8);--line:light-dark(#d5e0ec,#25394f);--blue:#0b5fa5;--deep:light-dark(#0b3d6e,#7fb8ec);--red:#d61f26;--soft:light-dark(#e6f0fa,#1a3048)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.top .row{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;max-width:1440px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800}
+.top p{margin:6px 0 0;color:#d7e8f8;font-size:15px}
+.tabs{display:flex;gap:6px;max-width:1440px;margin:16px auto 0;flex-wrap:wrap}
+.tabs a,.tabs button{border:0;background:rgba(255,255,255,.14);color:#fff;padding:10px 18px;border-radius:12px 12px 0 0;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.tabs .on{background:var(--bg);color:var(--deep)}
+.tabs a{margin-left:auto;background:#fff;color:var(--blue)}
+</style>
+<header class="top">
+  <div class="row"><div><h1>Báo giá MISA – chị Kiều Trinh</h1><p>Chọn mẫu, điền khách, tải PDF. Xong báo giá bấm một nút là sang làm hợp đồng.</p></div></div>
+  <nav class="tabs">
+    <button id="tQ" class="on" type="button">Tạo báo giá</button>
+    <button id="tP" type="button">Bảng giá</button>
+    <a href="hopdong.html" id="toHdTab">Tạo hợp đồng →</a>
+  </nav>
+</header>
+
+<style>
+main{max-width:1440px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+.grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 12px;font-size:18px;color:var(--deep)}
+.f{margin-top:14px}.f>label,.lt{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
+input[type=text],input[type=date],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #7fb8ec;outline-offset:1px}
+.hint{color:var(--mute);font-size:13px;margin:4px 0 0}
+.mau{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mau button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer;min-height:44px}
+.mau button b{display:block;font-size:15px}.mau button span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.mau button[aria-pressed=true]{border-color:var(--blue);background:var(--soft);box-shadow:0 0 0 1px var(--blue) inset}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chk{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;background:var(--bg);font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--blue)}
+.mstrow{display:flex;gap:8px}.mstrow input{flex:1}.mstrow .btn{flex:none}
+#mstMsg.ok{color:#15803d}#mstMsg.bad{color:var(--red)}#mstMsg a{color:var(--blue);font-weight:700}
+.prod{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:var(--bg)}
+.prod h3{margin:0 0 8px;font-size:15px;color:var(--deep)}
+.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pk button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 9px;text-align:left;cursor:pointer;min-height:44px}
+.pk button b{display:block;font-size:14px}.pk button span{font-size:13px;color:var(--mute)}
+.pk button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset;background:var(--soft)}
+.ptab{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.ptab th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:3px 4px}
+.ptab td{padding:3px 4px;vertical-align:middle;border-top:1px solid var(--line)}
+.ptab input{width:100%;min-height:38px;padding:5px 6px;font-size:16px;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.ptab .out{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ptab .y{font-weight:700;white-space:nowrap}
+.ptab .sub{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.prod .rst{margin-top:6px;background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0;min-height:36px;font-size:13px;text-decoration:underline}
+.addon{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.addon .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.addon .two label{font-size:12.5px;color:var(--mute);display:grid;gap:3px}
+.btn{border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:700;padding:0 18px;min-height:44px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{font-size:14px;margin-top:8px;color:var(--mute)}.msg.bad{color:var(--red);font-weight:600}
+#pv{position:sticky;top:12px}
+@media(max-width:960px){#pv{position:static}}
+.pvh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.pvh h2{margin:0}
+#sheets{background:light-dark(#cfdbe8,#07101a);border-radius:12px;padding:14px;display:grid;gap:14px;justify-items:center;max-height:calc(100vh - 120px);overflow:auto}
+@media(max-width:960px){#sheets{max-height:none}}
+.sw{position:relative;width:100%;max-width:794px}
+.sw .page{position:absolute;top:0;left:0;transform-origin:top left;box-shadow:0 8px 26px -10px rgba(0,0,0,.5)}
+</style>
+<main>
+<section id="vQ" class="grid">
+  <div class="card">
+    <h2>1. Chọn mẫu báo giá</h2>
+    <div class="mau" id="mauBox"></div>
+
+    <h2 style="margin-top:22px">2. Thông tin khách</h2>
+    <div class="f"><label for="mst">Mã số thuế</label>
+      <div class="mstrow"><input type="text" id="mst" inputmode="numeric" autocomplete="off" placeholder="Nhập MST rồi bấm Lấy thông tin"><button class="btn" id="mstGo" type="button">Lấy thông tin</button></div>
+      <p class="hint" id="mstMsg">Tự lấy tên công ty và địa chỉ từ VietQR theo mã số thuế.</p></div>
+    <div class="f"><label for="ten">Tên công ty</label><input type="text" id="ten" placeholder="CÔNG TY TNHH ..." autocomplete="off"></div>
+    <div class="f"><label for="dc">Địa chỉ</label><input type="text" id="dc" autocomplete="off"></div>
+    <div class="f"><label for="ngay">Ngày báo giá</label><input type="date" id="ngay"></div>
+    <p class="hint" id="custHint"></p>
+
+    <h2 style="margin-top:22px">3. Thông tin sản phẩm</h2>
+    <div class="f"><span class="lt">Thời hạn đưa vào báo giá</span><div class="chips" id="colBox"></div></div>
+    <div id="prodBox"></div>
+    <div class="f"><span class="lt">Dịch vụ kèm theo</span>
+      <div class="addon"><label class="chk" style="border:0;padding:0"><input type="checkbox" id="aInv"> Hóa đơn đầu vào</label>
+        <div class="two" id="aInvF"><label>Tên gói<input type="text" id="aInvName"></label><label>Đơn giá gốc (đ)<input type="text" id="aInvPrice" inputmode="numeric"></label><label>Giảm (%)<input type="text" id="aInvPct" inputmode="numeric"></label><label>Thành tiền<input type="text" id="aInvTotal" readonly></label></div></div>
+      <div class="addon"><label class="chk" style="border:0;padding:0"><input type="checkbox" id="aBank"> Ngân hàng điện tử</label>
+        <div class="two" id="aBankF"><label>Số giao dịch<input type="text" id="aBankTx"></label><label>Thời hạn<input type="text" id="aBankTerm"></label><label>Thành tiền (đ)<input type="text" id="aBankPrice" inputmode="numeric"></label></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="pv">
+    <div class="pvh"><h2 id="pvTitle">Xem trước</h2>
+      <span class="chips"><button class="btn" id="dlPdf" type="button">Tải PDF</button><button class="btn red" id="toHd" type="button">Làm hợp đồng →</button></span></div>
+    <div class="msg" id="pvMsg"></div>
+    <div id="sheets"></div>
+  </div>
+</section>
+
+<style>
+#vP .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+#vP select{max-width:360px}
+.ptbl{margin-top:16px}.ptbl h3{margin:0 0 6px;font-size:16px;color:var(--deep)}
+.scroll{overflow-x:auto}
+.pt{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+.pt th{background:var(--deep);color:light-dark(#fff,#0b1622);padding:8px;text-align:center;font-weight:600}
+.pt td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+.pt td input{min-height:38px;padding:6px 8px;font-size:15px;text-align:right;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.pt td input.l{text-align:left}
+.pt .pct{display:block;font-size:12px;color:var(--mute);text-align:right;margin-top:2px}
+.pt .kind{font-size:12px;color:var(--mute);white-space:nowrap}
+.pt input:read-only{opacity:.7}
+</style>
+<section id="vP" class="hidden">
+  <div class="card">
+    <h2>Bảng giá theo từng mẫu</h2>
+    <p class="hint" id="pMode">Đang tải bảng giá…</p>
+    <div class="bar" style="margin-top:12px"><select id="pSel" aria-label="Chọn mẫu"></select>
+      <button class="btn" id="pSave" type="button">Lưu bảng giá</button>
+      <button class="btn alt" id="pReset" type="button">Về giá gốc của mẫu này</button>
+      <button class="btn alt hidden" id="pExport" type="button">Tải bản dùng ngoài Claude</button>
+      <span class="msg" id="pMsg"></span></div>
+    <p class="hint" id="pExpHint" style="display:none">Bản tải về là 1 file HTML có sẵn bảng giá hiện tại. Mở bằng Chrome hoặc đưa lên trang web của nhóm thì ô MST tự lấy được thông tin từ VietQR. Để nút "Tạo hợp đồng" chạy, tải thêm bản hợp đồng ở trang Hợp đồng › Bảng giá › Tải bản cho team và để 2 file cùng một thư mục.</p>
+    <p class="hint">Sửa nhãn ngày (ví dụ "Tháng 01/2027"), giá và quà tặng tháng. Dòng "Số tiền/năm" tự tính. Dưới mỗi ô có % giảm so với nguyên giá để soát số.</p>
+    <div id="pEdit"></div>
+  </div>
+</section>
+</main>
+
+<style>
+/* ===== tờ báo giá (A4 794×1123 px) ===== */
+.page{width:794px;height:1123px;background:#fff;color:#1f2937;font:10.5pt/1.36 "Times New Roman",Tinos,Times,serif;overflow:hidden;position:relative}
+.page .pad{padding:34px 56px 26px}
+.page .in{transform-origin:top left}
+.q .head{display:flex;align-items:center;gap:14px;padding-bottom:7px;border-bottom:2.5px solid #0b5fa5}.q .head img{width:92px}
+.q .head .co{font-size:9pt;color:#374151}.q .head .co b{font-size:10.5pt;color:#0b5fa5;display:block}
+.q .date{text-align:right;font-style:italic;font-size:9.5pt;color:#374151;margin-top:5px}
+.q .title{text-align:center;margin:4px 0 8px}.q .title h1{font-size:21pt;line-height:1.15;font-weight:700;letter-spacing:1px;color:#0b3d6e;margin:0}.q .title p{display:flex;align-items:center;justify-content:center;gap:12px;font-size:13pt;font-weight:700;color:#0b5fa5;letter-spacing:.5px;margin:3px 0 0}.q .title p::before,.q .title p::after{content:"";height:1.5px;width:70px;background:#0b5fa5;opacity:.55}
+.q .notice{text-align:center;font-size:9.3pt;font-weight:600;color:#b91c1c;margin:0 0 5px}
+.q .to{margin-bottom:6px}.q .to .cus{font-weight:700;font-size:11.5pt;color:#0b3d6e}.q .to i{color:#4b5563}.q .addr{font-size:9pt;color:#374151}
+.q h2{font-size:10.5pt;color:#0b3d6e;margin:8px 0 3px;padding-left:8px;border-left:4px solid #0b5fa5}
+.q .sec{font-weight:700;color:#0b5fa5;font-size:9.8pt;margin:4px 0 1px}.q .desc{font-size:9pt;color:#374151;line-height:1.3;margin-bottom:3px}.q .desc b{color:#0b3d6e}
+.q table{width:100%;border-collapse:collapse;margin-top:2px;font-size:10pt}
+.q th{background:#0b3d6e;color:#fff;padding:4px 6px;font-weight:600;font-size:9.6pt;text-align:center}
+.q td{border-bottom:1px solid #dbe3ec;padding:4px 8px;vertical-align:middle}
+.q td.c{text-align:center}.q td.n{text-align:center;white-space:nowrap}
+.q .strike{text-decoration:line-through;color:#6b7280}
+.q .tag{white-space:nowrap;display:inline-block;font-size:8pt;font-weight:700;padding:1px 7px;border-radius:9px;margin-top:2px}
+.q .tag.red{background:#fde8e8;color:#d61f26}.q .tag.green{background:#dcfce7;color:#166534}
+.q tr.total td{background:#fff1f1;border-top:1.5px solid #d61f26;border-bottom:1.5px solid #d61f26}
+.q tr.total .lbl{color:#d61f26;font-weight:800}.q tr.total .amt{color:#d61f26;font-weight:900;font-size:12.5pt}
+.q tr.dec td{background:#ecfdf3}.q tr.dec .lbl{color:#166534;font-weight:700}.q tr.dec .amt{color:#166534;font-weight:800;font-size:11pt}
+.q tr.py td{font-style:italic;color:#374151;font-size:9.3pt}
+.q .unit{text-align:right;font-style:italic;font-size:8.6pt;color:#4b5563;margin-top:2px}
+.q table.inv th{background:#0b5fa5}.q .note2{font-size:8.5pt;font-style:italic;color:#166534;background:#ecfdf3;line-height:1.3}
+.q ul{list-style:none;margin:0 0 0 4px;padding:0}.q ul li{padding-left:16px;position:relative;font-size:8.9pt;line-height:1.3}
+.q ul.ck>li::before{content:"✓";position:absolute;left:0;color:#0b8a4a;font-weight:700}
+.q ul.dash>li::before{content:"–";position:absolute;left:2px;color:#0b5fa5;font-weight:700}
+.q ul.sub{margin-left:10px}.q ul.sub li{font-style:italic;font-size:8.5pt}
+.q ol{list-style:none;margin:0;padding:0}.q ol li{position:relative;padding-left:58px;font-size:9.2pt;line-height:1.4;margin:1px 0}.q ol li b.st{position:absolute;left:0;color:#0b5fa5}
+.q .bk{display:flex;margin:4px 0 5px 58px;border:1px solid #c9dcf0;border-radius:8px;overflow:hidden;background:#fff}
+.q .bk-l{flex:0 0 33%;background:linear-gradient(160deg,#0b3d6e,#0b5fa5);color:#fff;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.q .bk-cap{font-size:8pt;letter-spacing:1.5px;text-transform:uppercase;color:#cfe3f7}
+.q .bk-acc{font-size:20pt;font-weight:700;letter-spacing:2.5px;line-height:1.15;margin:2px 0 1px;color:#fff}
+.q .bk-read{font-size:8.5pt;font-style:italic;color:#ffd66b}
+.q .bk-r{flex:1;padding:6px 12px;background:#f5f9fe}
+.q .bk-row{display:flex;gap:8px;font-size:9.5pt;line-height:1.45}.q .bk-row span{flex:0 0 82px;color:#6b7280}.q .bk-row b{color:#0b3d6e}
+.q .bk-memo{display:flex;gap:8px;align-items:center;margin-top:3px;padding:3px 8px;border:1px dashed #d61f26;border-radius:5px;background:#fff5f5;font-size:9.5pt}
+.q .bk-memo span{flex:0 0 74px;color:#b91c1c;font-size:8.6pt;line-height:1.2}.q .bk-memo b{color:#d61f26;font-size:11pt;letter-spacing:.5px}
+.q table.bank{font-size:9.6pt;margin:0}.q table.bank td{border:none;padding:1px 6px;vertical-align:top}.q table.bank td.k{color:#4b5563;white-space:nowrap;width:13%}
+.q .acc{font-size:14pt;font-weight:900;color:#0b3d6e;letter-spacing:1.5px}
+.q .thanks{text-align:center;font-weight:700;color:#0b3d6e;margin:7px 0 5px;font-size:11pt}
+.q .foot{display:flex;gap:16px;border-top:1px solid #c7dcf2;padding-top:6px;font-size:9pt}
+.q .foot .sale{flex:1}.q .foot .name{font-weight:800;font-size:11pt;color:#0b3d6e}.q .foot .role{color:#4b5563;font-size:8.8pt}
+.q .foot .off{flex:1.2;color:#374151}.q .foot .off b{color:#0b3d6e}
+.q .pgno{position:absolute;bottom:10px;right:24px;font-size:8pt;color:#9ca3af}
+</style>
+<div id="host" style="position:fixed;left:-12000px;top:0" aria-hidden="true"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const LOGO = "data:image/png;base64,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";
+const $ = id => document.getElementById(id);
+const fmt = n => (Math.round(n)||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const num = s => { const d=String(s??"").replace(/[^\d]/g,""); return d?parseInt(d,10):0; };
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const noAcc = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D");
+const lsGet = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+
+/* ---------- nội dung cố định ---------- */
+const MODS = "Quỹ, Thủ Quỹ, Ngân hàng, Mua hàng, Bán hàng, Quản lý hoá đơn, Thuế, Kho, Thủ kho, Công cụ dụng cụ, Tổng hợp, Thuế điện tử (MISA mTax)";
+const MODS_PRO = MODS + ", Tài sản cố định, Hợp đồng, Khế ước vay, Tiền lương, Giá thành";
+const D_PRO = `<b>Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán – Gói Professional_3 người dùng:</b> ${MODS_PRO}, Trợ lý AI – AVA, App mobile.`;
+const D_STD = `<b>Gói Standard_3 tài khoản người dùng:</b> ${MODS}, <b>Trợ lý AI – AVA, App mobile.</b>`;
+const D_STD2 = `<b>Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán – Gói Standard_3 tài khoản người dùng:</b> ${MODS}, <b>Trợ lý AI – AVA, App mobile.</b>`;
+const D_STDMM = `<b>Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán Gói Standard_3 tài khoản người dùng:</b> ${MODS}.`;
+const D_SME = `<b>Nghiệp vụ:</b> ${MODS_PRO}.<br><i>* Đơn giá tính trên 1 MST công ty</i>`;
+const PKGS = {
+  amis:[{id:"STD",name:"Standard",price:4050000},{id:"PRO",name:"Professional",price:5250000},{id:"ENT",name:"Enterprise",price:6450000},{id:"ENTP",name:"Enterprise Plus",price:7650000}],
+  sme:[{id:"SME",name:"MISA SME – Enterprise",price:9150000}]};
+const PKG_ADD = {STD:"", PRO:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương", ENT:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương, Giá thành", ENTP:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương, Giá thành, Quản lý ngân sách, Phân tích tài chính chuyên sâu"};
+const pkgName = id => (PKGS.amis.concat(PKGS.sme).find(p=>p.id===id)||{}).name||id;
+function pkgDesc(id){
+  if(id==="SME") return D_SME;
+  return `<b>Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán – Gói ${pkgName(id)}_3 người dùng:</b> ${MODS}${PKG_ADD[id]||""}, <b>Trợ lý AI – AVA, App mobile.</b>`;
+}
+const NOTICE_SME = "Kể từ <b>01/10/2026</b> MISA chính thức ngừng cung cấp dịch vụ hỗ trợ cập nhật/ nâng cấp/ mua mới đối với bản <b>MISA SME</b>";
+const NOTICE_PRO = "Kể từ <b>1/10/2026</b> MISA ngừng cung cấp dịch vụ cập nhật/ nâng cấp/ mua mới/ hỗ trợ đối với bản <b>MISA SME offline</b>";
+const SUB4 = ["<b>Đã đáp ứng ký phát hành hóa đơn theo chuẩn SHA-256</b>","Đã cập nhật Thông tư 99/2025/TT-BTC và dự kiến TT mới thay thế TT133 sắp tới.","Đã cập nhật tờ khai thuế GTGT Thông tư 89","Đã cập nhật Nghị định số 70/2025/NĐ-CP: khi xuất hóa đơn điện tử cho cá nhân không có MST, có thể ghi số định danh cá nhân/CCCD của người mua thay cho MST. Lập hóa đơn thay thế/điều chỉnh ngay trên phần mềm kế toán."];
+const CHK = sub => [{t:"Cập nhật kịp thời các thay đổi mới nhất về chế độ kế toán, chính sách thuế"+(sub?":":""), sub}, {t:"Cập nhật liên tục các công nghệ tiên tiến và các tính năng tiện ích mới nhất của phần mềm"}, {t:"Miễn phí thay đổi thông tin giấy phép sử dụng (tên công ty, địa chỉ)"}];
+const R_FEE = {t:"Phí thuê bao được tính theo năm (12 tháng)"};
+const R_UP = {t:"Trường hợp khách hàng muốn chuyển đổi lên gói nhiều nghiệp vụ hơn, khách hàng sẽ thanh toán cho MISA khoản phí thuê bao chênh lệch giữa hai gói theo thời gian sử dụng còn lại của khách hàng."};
+const R_USER = {t:"Số lượng người dùng tại mỗi gói là số lượng cố định, quý khách hàng có thể tăng thêm người dùng tại mỗi gói bằng cách mua thêm người dùng của gói sản phẩm tương ứng."};
+const R_SMEDATA = {t:"KH đang dùng MISA SME bản cũ (offline), MISA hỗ trợ chuyển dữ liệu năm 2026 lên AMIS KT online (nếu có), dữ liệu từ 2025 trở về trước vẫn lưu trữ ở phần mềm SME."};
+const R_ONLINE = {t:"Làm việc mọi lúc, mọi nơi trên nền tảng online, dữ liệu được đồng bộ tức thời giữa các người dùng, giúp xử lý công việc liền mạch, không gián đoạn. Dữ liệu được bảo mật, an toàn tuyệt đối."};
+const RULES_AMIS = {sec:"MISA AMIS KT 2026 Online:", items:[R_FEE,{t:"Trong thời gian thuê bao, Quý khách sẽ được:", chk:CHK(SUB4)},R_UP,R_USER,R_SMEDATA]};
+
+/* ---------- các mẫu & giá mặc định (T12/2026) ---------- */
+const G3 = ["","+ Tặng 1 tháng","+ Tặng 2 tháng","+ Tặng 3 tháng"];
+const TPL = {
+  STD:{name:"STD", sub:"Cập nhật SME → AMIS Standard", t1:"BÁO GIÁ CẬP NHẬT", t2:"PHẦN MỀM KẾ TOÁN AMIS", notice:NOTICE_SME,
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá chuyển đổi cập nhật phần mềm AMIS Kế toán online như sau:",
+    cols:[1,2,3,5], show:[1,2,3], rules:RULES_AMIS, file:"Bao_gia_AMIS_STD",
+    tables:[{sec:"", pkg:"STD", rows:[
+      {k:"ng", lbl:"Nguyên giá", v:[4050000,8100000,12150000,20250000]},
+      {k:"total", lbl:"Tổng tiền thanh toán", tag:"12/12/2026", v:[2632500,5001750,7371000,12109500], g:G3},
+      {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Tháng 12/2026", v:[3412500,6483750,9555000,15697500]}]}]},
+  PRO:{name:"PRO", sub:"Chuyển đổi SME → AMIS Professional", t1:"BÁO GIÁ CHUYỂN ĐỔI", t2:"PHẦN MỀM KẾ TOÁN", notice:NOTICE_PRO,
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá chuyển đổi phần mềm AMIS Kế toán online như sau:",
+    cols:[1,2,3,5], show:[1,2,3,5], rules:RULES_AMIS, file:"Bao_gia_AMIS_PRO",
+    tables:[{sec:"", pkg:"PRO", rows:[
+      {k:"ng", lbl:"Nguyên giá", v:[5250000,10500000,15750000,26250000]},
+      {k:"total", lbl:"Tổng tiền thanh toán", tag:"FLASH SALE ngày đôi đến 12/12/2026", v:[3412500,6483750,9555000,15697500], g:G3},
+      {k:"py", lbl:"Số tiền/năm (giá FLASH SALE)"},
+      {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Từ tháng 01/2027", v:[4192500,7965750,11739000,19285500]}]}]},
+  PRO_STD:{name:"PRO_STD", sub:"Chuyển đổi, 2 bảng Professional + Standard", t1:"BÁO GIÁ CHUYỂN ĐỔI", t2:"PHẦN MỀM KẾ TOÁN", notice:NOTICE_PRO,
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá chuyển đổi phần mềm AMIS Kế toán online như sau:",
+    cols:[1,2,3,5], show:[1,2,3,5], rules:RULES_AMIS, file:"Bao_gia_AMIS_PRO_STD",
+    tables:[{sec:"I. Gói Professional", pkg:"PRO", rows:[
+      {k:"ng", lbl:"Nguyên giá", v:[5250000,10500000,15750000,26250000]},
+      {k:"total", lbl:"Tổng tiền thanh toán", tag:"FLASH SALE ngày đôi đến 12/12/2026", v:[3412500,6483750,9555000,15697500], g:G3},
+      {k:"py", lbl:"Số tiền/năm (giá FLASH SALE)"},
+      {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Từ tháng 01/2027", v:[4192500,7965750,11739000,19285500]}]},
+     {sec:"II. Gói Standard", pkg:"STD", rows:[
+      {k:"ng", lbl:"Nguyên giá", v:[4050000,8100000,12150000,20250000]},
+      {k:"total", lbl:"Tổng tiền thanh toán", tag:"FLASH SALE ngày đôi đến 12/12/2026", v:[2632500,5001750,7371000,12109500], g:G3},
+      {k:"py", lbl:"Số tiền/năm (giá FLASH SALE)"},
+      {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Từ tháng 01/2027", v:[3412500,6483750,9555000,16905000]}]}]},
+  ENT_mm:{name:"ENT_mm", sub:"Mua mới AMIS Enterprise", t1:"BÁO GIÁ PHẦN MỀM", t2:"AMIS KẾ TOÁN", notice:"",
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá phần mềm AMIS Kế toán 2026 như sau:", optCust:true,
+    cols:[1,2,3], show:[1,2,3], file:"Bao_gia_AMIS_Ke_toan",
+    rules:{sec:"MISA AMIS KT 2026 Online:", items:[R_ONLINE,R_FEE,{t:"Trong thời gian thuê bao, Quý khách sẽ được:", chk:CHK()},R_UP,R_USER]},
+    tables:[{sec:"", pkg:"ENT", rows:[
+      {k:"ng", lbl:"Nguyên giá", plain:true, v:[6450000,12900000,19350000]},
+      {k:"total", lbl:"Tổng tiền thanh toán", tag:"Tháng 12/2026", v:[6450000,10416750,15351000], g:["","+ Tặng thêm 1 tháng","+ Tặng thêm 2 tháng"]}]}]},
+  STD_mm:{name:"STD_mm", sub:"Mua mới AMIS Standard", t1:"BÁO GIÁ", t2:"PHẦN MỀM AMIS KẾ TOÁN", notice:"",
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá phần mềm AMIS Kế toán online như sau:",
+    cols:[1,2,3,5], show:[1,2,3,5], rules:RULES_AMIS, file:"Bao_gia_AMIS_STANDARD",
+    tables:[{sec:"", pkg:"STD", rows:[
+      {k:"ng", lbl:"Nguyên giá", v:[4050000,8100000,12150000,20250000]},
+      {k:"total", lbl:"Tổng tiền thanh toán", tag:"FLASH SALE đến 12/12/2026", v:[4050000,6540750,9639000,15835500], g:["","","+ Tặng thêm 2 tháng","+ Tặng thêm 3 tháng"]},
+      {k:"py", lbl:"Số tiền/năm (giá FLASH SALE)"},
+      {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Từ tháng 01/2027", v:[4550000,7290000,10935000,18225000]}]}]},
+  SME_ENT:{name:"SME_ENT", sub:"Nâng cấp MISA SME 2026 thuê bao", t1:"BÁO GIÁ NÂNG CẤP", t2:"PHẦN MỀM KẾ TOÁN MISA SME 2026", notice:"",
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá cập nhật/nâng cấp phần mềm MISA SME 2026 như sau:",
+    cols:[1,2,3,5], show:[1,2,3], file:"Bao_gia_MISA_SME_ENT", hdMau:"sme",
+    rules:{sec:"MISA SME 2026 offline thuê bao:", items:[R_FEE,{t:"Trong thời gian thuê bao, Quý khách sẽ được:", chk:CHK()},{t:"Ngoài thời gian thuê bao, Quý khách vẫn được sử dụng phần mềm để xem/in chứng từ, sổ sách, báo cáo đã lập nhưng không được thực hiện các chức năng khác của phần mềm."},R_UP,R_USER]},
+    tables:[{sec:"MISA SME 2026 offline thuê bao – Gói Enterprise", pkg:"SME", rows:[
+      {k:"ng", lbl:"Nguyên giá", v:[9150000,18300000,27450000,45750000]},
+      {k:"total", lbl:"Tổng tiền thanh toán", tag:"Thanh toán trong tháng 12/2026", v:[7320000,13908000,20496000,33672000]},
+      {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Thanh toán từ 01/01/2027", v:[8235000,16470000,24705000,41175000]}]}]}
+};
+const ORDER = ["STD","PRO","PRO_STD","ENT_mm","STD_mm","SME_ENT"];
+const DEFAULT = JSON.parse(JSON.stringify(Object.fromEntries(ORDER.map(k=>[k,TPL[k].tables.map(t=>t.rows.map(r=>({tag:r.tag||"",v:r.v||null,g:r.g||null})))]))));
+DEFAULT.__pkg = Object.fromEntries(PKGS.amis.concat(PKGS.sme).map(p=>[p.id,p.price]));
+let prices = JSON.parse(JSON.stringify(DEFAULT));
+const PKEY = "nktrinh_bg_prices_v1";
+const STANDALONE = true;
+const EMBED = /*PR*/null/*PR_END*/;
+if(EMBED) applySaved(EMBED);
+{ const loc=lsGet(PKEY); if(loc && (!EMBED || (loc.__t||"") > (EMBED.__t||""))) applySaved(loc); }
+function applySaved(p){ if(!p) return; if(p.__pkg) for(const id in prices.__pkg){ if(Number.isFinite(p.__pkg[id])) prices.__pkg[id]=p.__pkg[id]; } for(const k of ORDER){ if(!p[k]) continue; p[k].forEach((tb,i)=>tb.forEach((r,j)=>{ const d=prices[k]?.[i]?.[j]; if(!d||!r) return; if(typeof r.tag==="string") d.tag=r.tag; if(Array.isArray(r.v)&&d.v) d.v=d.v.map((x,c)=>Number.isFinite(r.v[c])?r.v[c]:x); if(Array.isArray(r.g)&&d.g) d.g=d.g.map((x,c)=>typeof r.g[c]==="string"?r.g[c]:x); })); } }
+
+/* ---------- trạng thái ---------- */
+let mau = lsGet("nktrinh_bg_mau") || "STD"; if(!TPL[mau]) mau="STD";
+const showCols = lsGet("nktrinh_bg_cols") || {};
+const colsOf = k => (showCols[k] || TPL[k].show).filter(y=>TPL[k].cols.includes(y)).sort((a,b)=>a-b);
+
+$("mauBox").innerHTML = ORDER.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===mau}"><b>${TPL[k].name}</b><span>${TPL[k].sub}</span></button>`).join("");
+$("mauBox").onclick = e => { const b=e.target.closest("button[data-k]"); if(!b) return; mau=b.dataset.k; lsSet("nktrinh_bg_mau",mau); [...$("mauBox").children].forEach(x=>x.setAttribute("aria-pressed", x===b)); renderCols(); renderProd(); render(); };
+function renderCols(){
+  const sel = colsOf(mau);
+  $("colBox").innerHTML = TPL[mau].cols.map(y=>`<label class="chk"><input type="checkbox" value="${y}" ${sel.includes(y)?"checked":""}> ${y} năm</label>`).join("");
+}
+$("colBox").onchange = () => { const v=[...$("colBox").querySelectorAll("input:checked")].map(i=>+i.value); if(!v.length){ renderCols(); return; } showCols[mau]=v; lsSet("nktrinh_bg_cols",showCols); renderProd(); render(); };
+
+const today = new Date(); $("ngay").value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+const addonDef = {name:"Gói xử lý hóa đơn đầu vào", price:4990000, pct:30, tx:"Không giới hạn", term:"1 năm", bank:""};
+const ad = Object.assign({}, addonDef, lsGet("nktrinh_bg_addon")||{});
+$("aInvName").value=ad.name; $("aInvPrice").value=fmt(ad.price); $("aInvPct").value=ad.pct; $("aBankTx").value=ad.tx; $("aBankTerm").value=ad.term; $("aBankPrice").value=ad.bank?fmt(ad.bank):"";
+function syncAddon(){
+  $("aInvF").classList.toggle("hidden", !$("aInv").checked); $("aBankF").classList.toggle("hidden", !$("aBank").checked);
+  const p=num($("aInvPrice").value), pc=Math.min(100,num($("aInvPct").value)); $("aInvTotal").value = fmt(p*(100-pc)/100);
+  lsSet("nktrinh_bg_addon",{name:$("aInvName").value,price:p,pct:pc,tx:$("aBankTx").value,term:$("aBankTerm").value,bank:num($("aBankPrice").value)});
+}
+
+/* ---------- tra cứu MST qua VietQR ---------- */
+const mstMsg=(t,c)=>{ $("mstMsg").className="hint"+(c?" "+c:""); $("mstMsg").innerHTML=t; };
+let lastLook="";
+async function lookupMst(force){
+  const m=$("mst").value.replace(/\s/g,"").trim(); $("mst").value=m;
+  if(!/^\d{10}(-\d{3})?$/.test(m)){ if(force) mstMsg("MST cần 10 số, hoặc 10 số-3 số với chi nhánh.","bad"); return; }
+  if(m===lastLook && !force) return; lastLook=m;
+  const btn=$("mstGo"); btn.disabled=true; mstMsg("Đang tra cứu VietQR…");
+  try{
+    const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch("https://api.vietqr.io/v2/business/"+encodeURIComponent(m),{signal:ctl.signal}); clearTimeout(tm);
+    const j=await r.json();
+    if(j && j.code==="00" && j.data && j.data.name){
+      $("ten").value=String(j.data.name).toLocaleUpperCase("vi-VN"); $("dc").value=String(j.data.address||"");
+      mstMsg("Đã lấy thông tin từ VietQR. Anh/chị xem lại tên và địa chỉ trước khi gửi khách.","ok"); render();
+    } else mstMsg("VietQR không tìm thấy MST "+esc(m)+(j&&j.desc?" ("+esc(j.desc)+")":"")+". Kiểm tra lại số hoặc nhập tay.","bad");
+  }catch(e){
+    lastLook="";
+    mstMsg(`Không gọi được VietQR ở đây${STANDALONE?" (kiểm tra mạng)":" "}. Nhập tay hoặc <a href="https://masothue.com/Search/?q=${encodeURIComponent(m)}" target="_blank" rel="noopener">tra trên masothue.com</a>.`,"bad");
+  }
+  btn.disabled=false;
+}
+$("mstGo").onclick=()=>lookupMst(true);
+$("mst").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); lookupMst(true); } });
+$("mst").addEventListener("input",()=>{ const v=$("mst").value.replace(/\s/g,""); if(/^\d{10}$/.test(v)){ clearTimeout(lookupMst.t); lookupMst.t=setTimeout(()=>lookupMst(false),700); } });
+
+/* ---------- dựng tờ báo giá ---------- */
+const ddmmyyyy = v => { const [y,m,d]=(v||"").split("-"); return y?`${d}/${m}/${y}`:""; };
+/* ---------- thông tin sản phẩm: gói, % giảm, tặng tháng ---------- */
+const st = {};   // st[mau][ti] = {pkg, pct:{y}, gift:{y}, pct2:{y}}
+const S = (k,ti) => ((st[k]=st[k]||{})[ti] = st[k][ti] || {pkg:TPL[k].tables[ti].pkg, pct:{}, gift:{}, pct2:{}});
+const kindOf = (k,ti) => TPL[k].tables[ti].pkg==="SME" ? "sme" : "amis";
+const pprice = id => prices.__pkg[id] || 0;
+const parsePct = v => { const x=parseFloat(String(v).replace(",",".")); return Number.isFinite(x)?Math.min(100,Math.max(0,x)):0; };
+const pctTxt = x => (Math.round(x*100)/100).toString().replace(".",",");
+function calc(k, ti){
+  const T=TPL[k], tb=T.tables[ti], pr=prices[k][ti], s=S(k,ti);
+  const defP = pprice(tb.pkg), P = pprice(s.pkg);
+  return tb.rows.map((r,j)=>{
+    const o=Object.assign({},r,{tag:pr[j].tag});
+    if(r.k==="ng") o.v=T.cols.map(y=>P*y);
+    else if(r.k==="total"||r.k==="dec"){
+      const map = r.k==="total"?s.pct:s.pct2;
+      o.v=T.cols.map((y,c)=>{ const ng=P*y, ratio = defP ? pr[j].v[c]/(defP*y) : 1;
+        if(map[y]!=null) return Math.round(ng*(1-map[y]/100));
+        return s.pkg===tb.pkg ? pr[j].v[c] : Math.round(ng*ratio/250)*250; });
+      o.pctDef=T.cols.map((y,c)=> defP ? (1-pr[j].v[c]/(defP*y))*100 : 0);
+      if(r.k==="total"){ o.g=T.cols.map((y,c)=>{ const n = s.gift[y]!=null ? s.gift[y] : num((pr[j].g||[])[c]); return n?`+ Tặng ${n} tháng`:""; });
+        o.giftDef=T.cols.map((y,c)=>num((pr[j].g||[])[c])); }
+    }
+    return o;
+  });
+}
+function renderProd(){
+  const T=TPL[mau], y=colsOf(mau);
+  $("prodBox").innerHTML = T.tables.map((tb,ti)=>{
+    const s=S(mau,ti), rows=calc(mau,ti), tot=rows.find(r=>r.k==="total"), dec=rows.find(r=>r.k==="dec");
+    const list=PKGS[kindOf(mau,ti)];
+    return `<div class="prod" data-ti="${ti}"><h3>${esc(T.tables.length>1?(ti?"Bảng II":"Bảng I"):"Gói phần mềm")}</h3>
+     <div class="pk">${list.map(p=>`<button type="button" data-pkg="${p.id}" aria-pressed="${p.id===s.pkg}"><b>${esc(p.name)}</b><span>${fmt(pprice(p.id))} đ/năm</span></button>`).join("")}</div>
+     <table class="ptab"><thead><tr><th>Thời hạn</th><th>% giảm</th><th>Tặng (tháng)</th><th style="text-align:right">Thanh toán</th></tr></thead><tbody>
+     ${y.map(yy=>{ const c=T.cols.indexOf(yy);
+       return `<tr><td class="y">${yy} năm<span class="sub">${fmt(pprice(s.pkg)*yy)}</span></td>
+       <td><input data-f="pct" data-y="${yy}" inputmode="decimal" value="${pctTxt(s.pct[yy]!=null?s.pct[yy]:tot.pctDef[c])}" aria-label="% giảm gói ${yy} năm"></td>
+       <td><input data-f="gift" data-y="${yy}" inputmode="numeric" value="${s.gift[yy]!=null?s.gift[yy]:tot.giftDef[c]||0}" aria-label="Tặng thêm tháng gói ${yy} năm"></td>
+       <td class="out" id="o_${ti}_${yy}">${fmt(tot.v[c])}</td></tr>`; }).join("")}
+     </tbody></table>
+     ${dec?`<table class="ptab"><thead><tr><th>Dòng xanh: ${esc(dec.tag)}</th><th>% giảm</th><th></th><th style="text-align:right">Thanh toán</th></tr></thead><tbody>
+     ${y.map(yy=>{ const c=T.cols.indexOf(yy); return `<tr><td class="y">${yy} năm</td><td><input data-f="pct2" data-y="${yy}" inputmode="decimal" value="${pctTxt(s.pct2[yy]!=null?s.pct2[yy]:dec.pctDef[c])}" aria-label="% giảm dòng xanh ${yy} năm"></td><td></td><td class="out" id="o2_${ti}_${yy}">${fmt(dec.v[c])}</td></tr>`; }).join("")}</tbody></table>`:""}
+     <button type="button" class="rst" data-rst="1">Về giá theo mẫu</button></div>`; }).join("");
+}
+function updOut(){ const T=TPL[mau]; T.tables.forEach((_,ti)=>{ const rows=calc(mau,ti), tot=rows.find(r=>r.k==="total"), dec=rows.find(r=>r.k==="dec");
+  colsOf(mau).forEach(yy=>{ const c=T.cols.indexOf(yy); const a=$(`o_${ti}_${yy}`); if(a) a.textContent=fmt(tot.v[c]); const b=$(`o2_${ti}_${yy}`); if(b&&dec) b.textContent=fmt(dec.v[c]); }); }); }
+$("prodBox").addEventListener("click", e=>{
+  const box=e.target.closest(".prod"); if(!box) return; const ti=+box.dataset.ti, s=S(mau,ti);
+  const b=e.target.closest("button[data-pkg]"); if(b){ s.pkg=b.dataset.pkg; renderProd(); render(); return; }
+  if(e.target.closest("[data-rst]")){ st[mau][ti]=null; S(mau,ti); renderProd(); render(); }
+});
+$("prodBox").addEventListener("input", e=>{
+  const t=e.target; if(!t.dataset.f) return; const ti=+t.closest(".prod").dataset.ti, s=S(mau,ti), yy=+t.dataset.y;
+  if(t.dataset.f==="gift") s.gift[yy]=Math.min(36,num(t.value)); else s[t.dataset.f][yy]=parsePct(t.value);
+  updOut(); clearTimeout(render.t); render.t=setTimeout(render,200);
+});
+function cell(r, c, yrs, tb){
+  if(r.k==="py"){ const ref=tb.find(x=>x.k==="total"); const i=yrs.idx[c]; return ref&&ref.v? fmt(Math.round(ref.v[i]/yrs.y[c])) : ""; }
+  const i=yrs.idx[c]; const v=r.v?r.v[i]:0; const g=r.g&&r.g[i] ? `<br><span class="tag red">${esc(r.g[i])}</span>` : "";
+  if(r.k==="ng") return `<span class="${r.plain?"":"strike"}">${fmt(v)}</span>`;
+  return `<span class="amt">${fmt(v)}</span>${g}`;
+}
+function tableHtml(k, ti){
+  const T=TPL[k], tb=T.tables[ti];
+  const rows=calc(k,ti);
+  const y=colsOf(k), yrs={y, idx:y.map(x=>T.cols.indexOf(x))};
+  const w = y.length>3 ? ["6%","26%"] : ["7%","30%"];
+  let n=0;
+  const body=rows.map(r=>{
+    const stt = r.k==="py" ? "" : (++n);
+    const tag = r.tag ? `<br><span class="tag ${r.k==="dec"?"green":"red"}">${esc(r.tag)}</span>` : "";
+    return `<tr class="${r.k}"><td class="c">${stt}</td><td><span class="lbl">${esc(r.lbl)}</span>${r.k==="ng"||r.k==="py"?"":tag}</td>${y.map((_,c)=>`<td class="n">${cell(r,c,yrs,rows)}</td>`).join("")}</tr>`;
+  }).join("");
+  const secT = /^I+\. Gói /.test(tb.sec||"") ? tb.sec.replace(/Gói .*/,"Gói "+pkgName(S(k,ti).pkg)) : tb.sec;
+  return `${secT?`<div class="sec">${esc(secT)}</div>`:""}<div class="desc">${pkgDesc(S(k,ti).pkg)}</div>
+  <table><thead><tr><th style="width:${w[0]}">STT</th><th style="width:${w[1]}">Diễn giải</th>${y.map(x=>`<th>${x} Năm</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function addonHtml(){
+  let h="";
+  if($("aInv").checked){ const p=num($("aInvPrice").value), pc=Math.min(100,num($("aInvPct").value));
+    h+=`<table class="inv" style="margin-top:6px"><thead><tr><th style="width:42%">Gói sản phẩm</th><th>Đơn giá gốc</th><th>Ưu đãi</th><th>Thành tiền</th></tr></thead><tbody>
+    <tr><td><b>${esc($("aInvName").value)}</b></td><td class="n"><span class="strike">${fmt(p)}</span></td><td class="n">${pc?`<span class="tag red">Giảm ${pc}%</span>`:"–"}</td><td class="n"><b>${fmt(p*(100-pc)/100)}</b></td></tr>
+    <tr><td colspan="4" class="note2">Chi phí đã bao gồm phí thuê bao lưu trữ 10 năm (đúng theo thông tin CQT) và gói hóa đơn. Sử dụng hết hóa đơn mà còn thời gian thuê bao: chỉ cần mua thêm gói hóa đơn. Còn hóa đơn nhưng hết thời gian thuê bao: chỉ cần mua thêm phí thuê bao hằng năm.</td></tr></tbody></table>`; }
+  if($("aBank").checked){ const b=num($("aBankPrice").value);
+    h+=`<div class="desc" style="margin-top:6px"><b>Ngân hàng điện tử:</b> theo dõi sổ phụ ngân hàng ngay trên phần mềm kế toán, sinh chứng từ thu/chi (không giới hạn giao dịch & chứng từ); tạo lệnh chuyển tiền (đẩy UNC) trực tiếp (không giới hạn); tra cứu số dư; đối chiếu sổ phụ với sổ kế toán.</div>
+    <table class="inv"><thead><tr><th style="width:42%">Gói sản phẩm/Dịch vụ</th><th>Số giao dịch</th><th>Thời hạn</th><th>Thành tiền</th></tr></thead><tbody>
+    <tr><td><b>Ngân hàng điện tử</b></td><td class="n">${esc($("aBankTx").value)}</td><td class="n">${esc($("aBankTerm").value)}</td><td class="n"><b>${b?fmt(b):"…"}</b></td></tr></tbody></table>`; }
+  return h ? `<div class="sec" style="margin-top:6px">Dịch vụ kèm theo</div>${h}` : "";
+}
+function rulesHtml(R){
+  const li = it => `<li>${it.t}${it.chk?`<ul class="ck">${it.chk.map(c=>`<li>${c.t}${c.sub?`<ul class="dash sub">${c.sub.map(s=>`<li>${s}</li>`).join("")}</ul>`:""}</li>`).join("")}</ul>`:""}</li>`;
+  return `<div class="sec">${R.sec}</div><ul class="dash">${R.items.map(li).join("")}</ul>`;
+}
+function stepsHtml(mst){
+  return `<ol>
+  <li><b class="st">Bước 1:</b>Khách hàng xác nhận gói sản phẩm triển khai và thông tin doanh nghiệp.</li>
+  <li><b class="st">Bước 2:</b>Nhân Viên MISA gửi đơn hàng xác nhận qua mail kèm thông tin thanh toán.</li>
+  <li><b class="st">Bước 3:</b>Khách hàng thanh toán 100% giá trị đơn hàng trong vòng 24h (và trước thời gian hết hạn ưu đãi) theo thông tin:</li></ol>
+  <div class="bk">
+   <div class="bk-l">
+     <div class="bk-cap">Thông tin chuyển khoản</div>
+     <div class="bk-acc">5555 6666</div>
+     <div class="bk-read">(Bốn số 5, Bốn số 6)</div>
+   </div>
+   <div class="bk-r">
+     <div class="bk-row"><span>Chủ tài khoản</span><b>CÔNG TY CỔ PHẦN MISA</b></div>
+     <div class="bk-row"><span>Ngân hàng</span><b>Ngân hàng TMCP Á Châu (ACB) – Hội sở Hồ Chí Minh</b></div>
+     <div class="bk-row"><span>Số tiền</span><b>Theo gói Quý khách chọn</b></div>
+     ${mst?`<div class="bk-memo"><span>Nội dung chuyển khoản</span><b>MST ${esc(mst)}</b></div>`:""}
+   </div>
+  </div>
+  <ol>
+  <li><b class="st">Bước 4:</b>Nhân Viên MISA cấp bản quyền và tiến hành cài đặt.</li>
+  <li><b class="st">Bước 5:</b>MISA xuất hóa đơn điện tử gửi qua mail trong vòng 24h.</li>
+  <li><b class="st">Bước 6:</b>Nhân Viên MISA bàn giao công cụ hỗ trợ, tài liệu hướng dẫn phần mềm.</li>
+  <li><b class="st">Bước 7:</b>Khách hàng được đưa vào hệ thống bảo hành, chăm sóc khách hàng của MISA</li></ol>`;
+}
+const FOOT = `<div class="foot"><div class="sale"><div class="role">Nhân viên chuyển đổi | Phòng Chuyển Đổi | Trung tâm KD Bán Thêm</div><div class="name">NGUYỄN THỊ KIỀU TRINH</div><div>ĐT: 0934 600 659 | Zalo: 0932 608 890</div><div>Fax: 04 3795 8088 | Email: nktrinh@hcm.misa.com.vn</div></div>
+ <div class="off"><b>VĂN PHÒNG ĐẠI DIỆN CÔNG TY CỔ PHẦN MISA TẠI TP. HỒ CHÍ MINH</b><br>Tòa nhà MISA, Lô 5, Công viên phần mềm Quang Trung, 49 Tô Ký, Phường Tân Chánh Hiệp, Q12, TP.HCM</div></div>`;
+
+function blocks(){
+  const T=TPL[mau], ten=$("ten").value.trim(), mst=$("mst").value.trim(), dc=$("dc").value.trim();
+  const cus = ten ? `<i>Kính gửi:</i> <span class="cus">${esc(ten)}</span>${(mst||dc)?`<div class="addr">${mst?`<b>MST:</b> ${esc(mst)}`:""}${mst&&dc?" · ":""}${dc?`<b>Địa chỉ:</b> ${esc(dc)}`:""}</div>`:""}` : `<b>Kính gửi: Quý Khách hàng,</b>`;
+  const top = `<div class="head"><img src="${LOGO}" alt="MISA"><div class="co"><b>CÔNG TY CỔ PHẦN MISA</b>MST: 0101243150<br>Tầng 9, tòa nhà Technosoft, phố Duy Tân, phường Cầu Giấy, TP. Hà Nội</div></div>
+   <div class="date">Hà Nội, ngày ${ddmmyyyy($("ngay").value)}</div>
+   <div class="title"><h1>${T.t1}</h1><p>${T.t2}</p></div>${T.notice?`<div class="notice">${T.notice}</div>`:""}
+   <div class="to">${cus}<div>${T.intro}</div></div>`;
+  const s1 = `<h2>1. Thông tin mua hàng</h2>${T.tables.map((_,i)=>tableHtml(mau,i)).join("")}<div class="unit">Đơn vị: VNĐ</div>${addonHtml()}`;
+  const s2 = `<h2>2. Quy định chung</h2>${rulesHtml(T.rules)}`;
+  const s3 = `<h2>3. Quy trình triển khai phần mềm</h2>${stepsHtml(mst)}<div class="thanks">Xin chân thành cảm ơn Quý khách!</div>${FOOT}`;
+  return [top, s1, s2, s3];
+}
+const PH = 1123 - 34 - 26;  // chiều cao vùng nội dung
+function makePage(html){ const p=document.createElement("div"); p.className="page q"; p.innerHTML=`<div class="pad"><div class="in">${html}</div></div>`; return p; }
+function fit(p){ const inn=p.querySelector(".in"); $("host").appendChild(p); const h=inn.scrollHeight; const k=Math.min(1, PH/h); inn.style.transform=`scale(${k})`; inn.style.width=`${100/k}%`; p.remove(); return k; }
+function buildPages(){
+  const [a,b,c,d]=blocks();
+  const one=makePage(a+b+c+d); const k=fit(one);
+  if(k>=0.85) return [one];
+  const p1=makePage(a+b+c), p2=makePage(d); fit(p1); fit(p2);
+  return [p1,p2];
+}
+let pages=[];
+function render(){
+  syncAddon();
+  pages = buildPages();
+  const box=$("sheets"); box.innerHTML="";
+  pages.forEach((p,i)=>{ if(pages.length>1){ const n=document.createElement("div"); n.className="pgno"; n.textContent=`Trang ${i+1}/${pages.length}`; p.appendChild(n); }
+    const w=document.createElement("div"); w.className="sw"; w.appendChild(p); box.appendChild(w); });
+  scalePv();
+  const T=TPL[mau], ten=$("ten").value.trim(), mst=$("mst").value.trim();
+  $("pvTitle").textContent = `Xem trước · mẫu ${T.name}`;
+  const warn=[]; if(!ten && !T.optCust) warn.push("chưa có tên công ty"); if(ten && !mst) warn.push("chưa có MST (nội dung chuyển khoản sẽ thiếu)");
+  if(mst && !/^\d{10}(-\d{3})?$/.test(mst)) warn.push("MST nên có 10 số (hoặc 10 số-3 số)");
+  if($("aBank").checked && !num($("aBankPrice").value)) warn.push("chưa nhập giá Ngân hàng điện tử");
+  $("pvMsg").textContent = warn.length ? "Lưu ý: "+warn.join("; ")+"." : `${pages.length} trang A4 · sẵn sàng tải.`;
+  $("pvMsg").className = "msg"+(warn.length?" bad":"");
+  $("custHint").textContent = T.optCust ? "Mẫu này để trống tên khách cũng được (ghi Quý Khách hàng)." : "";
+}
+function scalePv(){ document.querySelectorAll(".sw").forEach(w=>{ const p=w.firstChild; const k=w.clientWidth/794; p.style.transform=`scale(${k})`; w.style.height=(1123*k)+"px"; }); }
+new ResizeObserver(scalePv).observe($("sheets"));
+["ten","mst","dc","ngay","aInv","aBank","aInvName","aInvPrice","aInvPct","aBankTx","aBankTerm","aBankPrice"].forEach(id=>$(id).addEventListener("input", ()=>{ clearTimeout(render.t); render.t=setTimeout(render,200); }));
+$("ten").addEventListener("blur", ()=>{ $("ten").value=$("ten").value.toLocaleUpperCase("vi-VN"); render(); });
+
+/* ---------- tải PDF ---------- */
+let downloads=null;
+async function saveBlob(blob, name){
+  if(downloads){ await downloads.save({filename:name, data:blob}); return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),2000);
+}
+$("dlPdf").onclick = async () => {
+  const T=TPL[mau], ten=$("ten").value.trim();
+  if(!ten && !T.optCust){ $("pvMsg").textContent="Cần tên công ty trước khi tải."; $("pvMsg").className="msg bad"; $("ten").focus(); return; }
+  if(!window.html2canvas || !window.jspdf){ $("pvMsg").textContent="Chưa tải xong thư viện tạo PDF, thử lại sau vài giây."; return; }
+  const btn=$("dlPdf"); btn.disabled=true; btn.textContent="Đang tạo PDF…";
+  try{
+    await document.fonts.ready;
+    const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",compress:true});
+    const src=buildPages();
+    for(let i=0;i<src.length;i++){
+      const p=src[i]; $("host").appendChild(p);
+      const cv=await html2canvas(p,{scale:2.2,backgroundColor:"#ffffff",useCORS:true,logging:false,width:794,height:1123,windowWidth:900});
+      p.remove();
+      if(i) pdf.addPage();
+      pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297);
+    }
+    const nm = ten ? "_"+noAcc(ten).replace(/^(CONG TY|CTY)\s+(TNHH|CO PHAN|CP)?\s*/i,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,40) : `_T${$("ngay").value.slice(5,7)}_${$("ngay").value.slice(0,4)}`;
+    await saveBlob(pdf.output("blob"), `${T.file}${nm}.pdf`);
+    $("pvMsg").textContent="Đã tạo file PDF."; $("pvMsg").className="msg";
+  }catch(e){ $("pvMsg").textContent = e && e.code==="declined" ? "Đã hủy tải." : "Chưa tạo được PDF: "+(e&&e.message||e); $("pvMsg").className="msg bad"; }
+  btn.disabled=false; btn.textContent="Tải PDF";
+};
+$("toHd").onclick = () => {
+  lsSet("nktrinh_handoff",{ten:$("ten").value.trim(), mst:$("mst").value.trim(), dia_chi:$("dc").value.trim(), mau:TPL[mau].hdMau||"ol", ts:Date.now()});
+  location.href=STANDALONE?"hopdong.html":"hopdong.html";
+};
+
+/* ---------- bảng giá ---------- */
+let canEdit=true, db=null, pDoc=null;
+$("pSel").innerHTML = ORDER.map(k=>`<option value="${k}">${TPL[k].name} – ${TPL[k].sub}</option>`).join("");
+function renderEdit(){
+  const k=$("pSel").value, T=TPL[k], ro=canEdit?"":"readonly";
+  const pk=PKGS.amis.concat(PKGS.sme);
+  const head=`<div class="ptbl"><h3>Giá gói (đ/năm, 3 người dùng)</h3><div class="scroll"><table class="pt" style="min-width:520px"><thead><tr>${pk.map(p=>`<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody><tr>${pk.map(p=>`<td><input data-a="pkg" data-id="${p.id}" inputmode="numeric" value="${fmt(pprice(p.id))}" ${ro}></td>`).join("")}</tr></tbody></table></div></div>`;
+  $("pEdit").innerHTML = head + T.tables.map((tb,i)=>{
+    const P=pprice(tb.pkg);
+    return `<div class="ptbl"><h3>${esc(TPL[k].name)} · ${esc(tb.sec||"Bảng giá")} · gói mặc định ${esc(pkgName(tb.pkg))}</h3><div class="scroll"><table class="pt"><thead><tr><th style="width:150px">Dòng</th><th style="width:190px">Nhãn ngày / chương trình</th>${T.cols.map(y=>`<th>${y} năm</th>`).join("")}</tr></thead><tbody>
+    ${tb.rows.map((r,j)=>{ const p=prices[k][i][j];
+      if(r.k==="py") return `<tr><td>${esc(r.lbl)}</td><td class="kind">Tự tính = giá dòng trên ÷ số năm</td>${T.cols.map(()=>"<td></td>").join("")}</tr>`;
+      if(r.k==="ng") return `<tr><td>${esc(r.lbl)}<div class="kind">= giá gói × số năm</div></td><td></td>${T.cols.map(y=>`<td style="text-align:right;padding-right:12px">${fmt(P*y)}</td>`).join("")}</tr>`;
+      return `<tr><td>${esc(r.lbl)}<div class="kind">${r.k==="total"?"dòng đỏ":"dòng xanh"}</div></td>
+      <td><input class="l" data-a="tag" data-i="${i}" data-j="${j}" value="${esc(p.tag)}" ${ro}></td>
+      ${T.cols.map((y,c)=>`<td><input data-a="v" data-i="${i}" data-j="${j}" data-c="${c}" inputmode="numeric" value="${fmt(p.v[c])}" ${ro}>${P?`<span class="pct">giảm ${pctTxt((1-p.v[c]/(P*y))*100)}%</span>`:""}${p.g?`<input class="l" style="margin-top:4px;font-size:13px" placeholder="quà tặng" data-a="g" data-i="${i}" data-j="${j}" data-c="${c}" value="${esc(p.g[c])}" ${ro}>`:""}</td>`).join("")}</tr>`; }).join("")}
+    </tbody></table></div></div>`; }).join("");
+}
+$("pSel").onchange = renderEdit;
+$("pEdit").addEventListener("change", e=>{
+  const t=e.target; if(!t.dataset.a) return;
+  if(t.dataset.a==="pkg"){ prices.__pkg[t.dataset.id]=num(t.value); $("pMsg").textContent="Chưa lưu"; renderEdit(); renderProd(); render(); return; }
+  const k=$("pSel").value, p=prices[k][+t.dataset.i][+t.dataset.j];
+  if(t.dataset.a==="tag") p.tag=t.value; else if(t.dataset.a==="v") p.v[+t.dataset.c]=num(t.value); else p.g[+t.dataset.c]=t.value;
+  $("pMsg").textContent="Chưa lưu"; renderEdit(); renderProd(); render();
+});
+$("pReset").onclick = () => { const k=$("pSel").value; prices[k]=JSON.parse(JSON.stringify(DEFAULT[k])); renderEdit(); renderProd(); render(); $("pMsg").textContent="Đã về giá gốc của mẫu, bấm Lưu để giữ."; };
+$("pSave").onclick = async () => {
+  prices.__t=new Date().toISOString(); lsSet(PKEY, prices);
+  if(pDoc && canEdit){ try{ await pDoc.set({prices, updated:new Date().toISOString()}); $("pMsg").textContent="Đã lưu bảng giá dùng chung."; }catch(e){ $("pMsg").textContent="Đã lưu trên máy này, chưa lưu được bản dùng chung."; } }
+  else $("pMsg").textContent="Đã lưu trên máy này.";
+};
+function setMode(){
+  $("pSave").classList.toggle("hidden",!canEdit); $("pReset").classList.toggle("hidden",!canEdit);
+  $("pMode").textContent = pDoc ? (canEdit?"Bảng giá dùng chung: sửa ở đây là mọi máy mở link này đều thấy giá mới.":"Chỉ chủ link sửa được bảng giá. Bạn đang xem.") : "Bảng giá lưu trên máy này.";
+  renderEdit();
+}
+async function exportQ(){
+  const btn=$("pExport"), old=btn.textContent; btn.disabled=true; btn.textContent="Đang đóng gói…";
+  try{
+    const res=await fetch("index.html",{cache:"no-store"}); if(!res.ok) throw new Error("HTTP "+res.status);
+    let html=await res.text(); const A="/*"+"PR*/", B="/*"+"PR_END*/", F="const STAND"+"ALONE = ";
+    const a=html.indexOf(A), b=html.indexOf(B); if(a<0||b<0||html.indexOf(F+"false;")<0) throw new Error("không tìm thấy vị trí bảng giá");
+    const snap=JSON.parse(JSON.stringify(prices)); snap.__t=new Date().toISOString();
+    html=html.slice(0,a+A.length)+JSON.stringify(snap).replace(/</g,"\\u003c")+html.slice(b);
+    html=html.replace(F+"false;",F+"true;").replace('href="hopdong.html"','href="hopdong.html"').replace('location.href="hopdong.html"','location.href="hopdong.html"');
+    await saveBlob(new Blob([html],{type:"text/html"}),"bao-gia-kieu-trinh.html");
+    $("pMsg").textContent="Đã tạo bản dùng ngoài Claude kèm bảng giá hiện tại.";
+  }catch(e){ $("pMsg").textContent = e&&e.code==="declined" ? "Đã hủy." : "Chưa tạo được ("+(e&&e.message||e)+")."; }
+  btn.disabled=false; btn.textContent=old;
+}
+$("pExport").onclick=exportQ;
+$("tQ").onclick=()=>{ $("vQ").classList.remove("hidden"); $("vP").classList.add("hidden"); $("tQ").classList.add("on"); $("tP").classList.remove("on"); render(); };
+$("tP").onclick=()=>{ $("vP").classList.remove("hidden"); $("vQ").classList.add("hidden"); $("tP").classList.add("on"); $("tQ").classList.remove("on"); renderEdit(); };
+
+renderCols(); renderProd(); setMode(); render();
+document.fonts && document.fonts.ready.then(render);
+
+if(STANDALONE){ $("pMode").textContent="Bản online: giá theo lần cập nhật gần nhất. Sửa ở đây chỉ lưu trên máy này."; }
+if(!STANDALONE && window.claude && typeof window.claude.use==="function"){
+  window.claude.use("downloads").then(d=>{ downloads=d; }).catch(()=>{});
+  Promise.all([window.claude.use("db"), window.claude.use("user")]).then(async ([d,u])=>{
+    if(!d) return; db=d; pDoc=db.doc("prices/main");
+    let own=false; try{ own = u ? !!(await u.isOwner()) : false; }catch(e){}
+    canEdit=own; setMode(); $("pExport").classList.toggle("hidden",!own); $("pExpHint").style.display=own?"":"none";
+    pDoc.onSnapshot(snap=>{ const val = snap && (typeof snap.data==="function" ? snap.data() : snap);
+      if(val && val.prices){ prices=JSON.parse(JSON.stringify(DEFAULT)); applySaved(val.prices); renderEdit(); renderProd(); render(); } }, ()=>{});
+  }).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
