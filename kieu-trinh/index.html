@@ -11,9 +11,9 @@
 /* VOICE: gọn, chắc tay, như bàn làm việc của người bán hàng
    IDEA: tờ báo giá MISA nằm trên bàn, phiếu điền bên cạnh
    PICTURE: bản xem trước trang A4 thật, lớn, bên phải
-   COLOUR and TYPE: xanh MISA #0b5fa5, nền giấy trắng, điểm đỏ #d61f26; Be Vietnam Pro cho giao diện, Times New Roman cho tờ báo giá
+   COLOUR and TYPE: giao diện xanh pastel #a9d0f2 + xanh pastel đậm #4a7fb5, tờ báo giá giữ xanh MISA; Be Vietnam Pro cho giao diện, Times New Roman cho tờ báo giá
    LAYOUT: thanh tiêu đề + tab; hai cột phiếu | xem trước; dưới 960px xếp dọc */
-:root{color-scheme:light dark;--bg:light-dark(#eef3f9,#0b1622);--card:light-dark(#fff,#132232);--ink:light-dark(#0f2740,#e6eef7);--mute:light-dark(#5b6f85,#9fb3c8);--line:light-dark(#d5e0ec,#25394f);--blue:#0b5fa5;--deep:light-dark(#0b3d6e,#7fb8ec);--red:#d61f26;--soft:light-dark(#e6f0fa,#1a3048)}
+:root{color-scheme:light dark;--bg:light-dark(#eef6fd,#0e1a26);--card:light-dark(#fff,#15263a);--ink:light-dark(#1e3a5f,#e4f0fb);--mute:light-dark(#5b7894,#a3bdd6);--line:light-dark(#c7def3,#2a4560);--blue:#4a7fb5;--deep:light-dark(#2f5f8f,#a9d0f2);--red:#d61f26;--soft:light-dark(#dcecfb,#1d3550)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
@@ -24,14 +24,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.top{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.top{background:linear-gradient(120deg,#2f5f8f 0%,#4a7fb5 45%,#86bbe8 100%);color:#fff;padding:18px max(4vw,16px) 0}
 .top .row{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;max-width:1440px;margin:0 auto}
 .top h1{margin:0;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800}
-.top p{margin:6px 0 0;color:#d7e8f8;font-size:15px}
+.top p{margin:6px 0 0;color:#e3f0fc;font-size:15px}
 .tabs{display:flex;gap:6px;max-width:1440px;margin:16px auto 0;flex-wrap:wrap}
-.tabs a,.tabs button{border:0;background:rgba(255,255,255,.14);color:#fff;padding:10px 18px;border-radius:12px 12px 0 0;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.tabs a,.tabs button{border:0;background:rgba(255,255,255,.2);color:#fff;padding:10px 18px;border-radius:12px 12px 0 0;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .tabs .on{background:var(--bg);color:var(--deep)}
-.tabs a{margin-left:auto;background:#fff;color:var(--blue)}
+.tabs a{margin-left:auto;background:#fff;color:#2f5f8f}
 </style>
 <header class="top">
   <div class="row"><div><h1>Báo giá MISA – chị Kiều Trinh</h1><p>Chọn mẫu, điền khách, tải PDF. Xong báo giá bấm một nút là sang làm hợp đồng.</p></div></div>
@@ -51,7 +51,7 @@ main{max-width:1440px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .f{margin-top:14px}.f>label,.lt{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
 input[type=text],input[type=date],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px}
 textarea{min-height:70px;resize:vertical}
-input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #7fb8ec;outline-offset:1px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #a9d0f2;outline-offset:1px}
 .hint{color:var(--mute);font-size:13px;margin:4px 0 0}
 .mau{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mau button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer;min-height:44px}
@@ -88,7 +88,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 @media(max-width:960px){#pv{position:static}}
 .pvh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
 .pvh h2{margin:0}
-#sheets{background:light-dark(#cfdbe8,#07101a);border-radius:12px;padding:14px;display:grid;gap:14px;justify-items:center;max-height:calc(100vh - 120px);overflow:auto}
+#sheets{background:light-dark(#cfe4f6,#0a1520);border-radius:12px;padding:14px;display:grid;gap:14px;justify-items:center;max-height:calc(100vh - 120px);overflow:auto}
 @media(max-width:960px){#sheets{max-height:none}}
 .sw{position:relative;width:100%;max-width:794px}
 .sw .page{position:absolute;top:0;left:0;transform-origin:top left;box-shadow:0 8px 26px -10px rgba(0,0,0,.5)}
