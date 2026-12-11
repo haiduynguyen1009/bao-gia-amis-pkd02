@@ -190,7 +190,6 @@ const ADDONS = {
     descSize: 8.6,
     items: [
       { id: '500', count: 500, short: 'BH-500', name: 'Gói BH-500', annual: 590000 },
-      { id: '1000', count: 1000, short: 'BH-1.000', name: 'Gói BH-1.000', annual: 1095000 },
       { id: '2000', count: 2000, short: 'BH-2.000', name: 'Gói BH-2.000', annual: 2190000 },
       { id: '5000', count: 5000, short: 'BH-5.000', name: 'Gói BH-5.000', annual: 4990000 },
       { id: '10000', count: 10000, short: 'BH-10.000', name: 'Gói BH-10.000', annual: 8990000 }
