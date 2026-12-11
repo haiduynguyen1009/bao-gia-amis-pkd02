@@ -56,8 +56,8 @@ function addonLine(D, key, id, cfgAll) {
     return { nhom: key, ten: title + ' – gói ' + it.short + ' (' + fmt(it.count) + ' giao dịch/năm), thời hạn ' + yrs + ' năm, gồm phí khởi tạo ' + fmt(ad.setup) + (x ? '; mua thêm ' + pk + ' gói ' + ad.extra.tx + ' giao dịch' : ''), dvt: 'Gói', sl: 1, don_gia: g.price + (x ? x.price : 0), ud: g.disc + (x ? x.disc : 0) };
   }
   if (ad.policy) {
-    const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1)); const g = root.calcMeinv(ad, it, yrs);
-    const ten = title + ' – gói ' + plain(it.name).replace(/\s*hóa đơn$/, '') + ' hóa đơn' + (g.gift ? ', tặng thêm ' + fmt(g.gift) + ' hóa đơn' : '') + ', thời hạn ' + yrs + ' năm';
+    const yrs = Math.max(1, Math.round(cfg.years || ad.years || 1)); const g = root.calcMeinv(ad, it, yrs, !!cfg.kem);
+    const ten = title + ' – gói ' + plain(it.name).replace(/\s*hóa đơn$/, '') + ' hóa đơn' + (g.gift ? ', tặng thêm ' + fmt(g.gift) + ' hóa đơn' : '') + (cfg.kem ? ' (mua kèm phần mềm kế toán)' : ', thời hạn ' + yrs + ' năm');
     return { nhom: key, ten, dvt: 'Gói', sl: 1, don_gia: g.price, ud: g.disc };
   }
   if (ad.fee) {
