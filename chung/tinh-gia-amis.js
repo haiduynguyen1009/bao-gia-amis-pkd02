@@ -368,6 +368,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         const thang = gift.thang ? Math.max(0, Math.min(120, Math.round(+((gift.m || {})[t]) || 0))) : 0;
         if (thang) { const at = lines.findIndex(s => /^Thời gian sử dụng/.test(s)); lines.splice(at < 0 ? 1 : at + 1, 0, '[B#ff0000|Tặng thêm ' + thang + ' tháng sử dụng]'); }
         // DN mới thành lập: tick tặng 1 năm chữ ký số từ xa
+        lines = lines.filter(s => !/(chữ ký số|CKS) từ xa/.test(s)); // dòng tặng CKS có sẵn trong bảng giá: chỉ in theo ô tick, tránh in 2 lần
         if (gift.cks && o.newco && pk.newco) lines.push('[B#ff0000|Tặng 1 năm CKS từ xa MISA eSign]');
         lines = lines.filter((s, k) => !/^Tài nguyên/.test(s) || /^- /.test(lines[k + 1] || ''));
         if (users > 3) lines.splice(2, 0, 'Số người dùng: [B|' + pad + ']' + (pk.sme ? '' : ' (3 + ' + (users - 3) + ' mua thêm)'));
