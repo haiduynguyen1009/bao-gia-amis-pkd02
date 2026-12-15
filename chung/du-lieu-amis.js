@@ -490,6 +490,7 @@ const T = {
 
 // Mẫu câu có số
 const P = [
+  [/^([\d.]+) giao dịch$/, m => [m[1] + ' transactions', m[1] + '笔交易']],
   [/^- ([\d.]+) giao dịch ngân hàng điện tử$/, m => ['- ' + m[1] + ' e-banking transactions', '- ' + m[1] + '笔电子银行交易']],
   [/^Ngân hàng điện tử Bankhub: ([\d.]+) giao dịch\/năm, miễn phí khởi tạo$/, m => ['Bankhub e-banking: ' + m[1] + ' transactions/year, no setup fee', 'Bankhub电子银行：每年' + m[1] + '笔交易，免开通费']],
   [/^Gói (Standard|Professional|Enterprise|Enterprise Plus) - 3 người dùng$/, m => [m[1] + ' package - 3 users', m[1] + '套餐 - 3个用户']],

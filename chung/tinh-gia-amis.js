@@ -407,7 +407,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
           name = '[B|Mua thêm ' + it.packs + ' gói ' + ad.extra.tx + ' giao dịch]';
           it = Object.assign({}, it, { disc: c.disc ? '[#1c4587|-' + fmtPct(pct) + '%]' : '-' }); }
         else if (ad.perYear) { const c = calcBankhub(ad, it, yrs, pct); price = c.priceS; total = c.totalS;
-          name = '[B|' + it.short + '] (số lượng giao dịch: ' + fmt(c.tx) + ')';
+          name = '[B|' + fmt(c.tx) + ' giao dịch]\nThời gian sử dụng: ' + String(yrs).padStart(2, '0') + ' năm';
           it = Object.assign({}, it, { disc: c.disc ? '[#1c4587|-' + fmtPct(pct) + '%]' : '-' }); }
         else if (ad.fee) { const c = calcAddon(ad, it, yrs, pct, qty); price = c.priceS; total = c.totalS; tot = c.total; }
         if (tot != null) { const n = (it.count || +it.id) * qty + (it.gift || 0); name = it.name + (qty > 1 ? '\nSố lượng: ' + String(qty).padStart(2, '0') + ' gói (' + fmt((it.count || +it.id) * qty) + ' ' + (ad.unit || 'hóa đơn') + ')' : '') + (it.gift ? '\n+ tặng ' + fmt(it.gift) + ' hóa đơn' : '') + '\n[I#1c4587|Tương đương ' + fmt(tot / n) + ' đ/' + (ad.unit || 'hóa đơn') + ']'; }
