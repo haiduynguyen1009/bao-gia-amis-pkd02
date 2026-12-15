@@ -289,13 +289,34 @@ for (const [key, annual, extraUser] of [['standard', 6150000, 2050000], ['profes
     c: C_SME, d: PKG[key].d
   };
 }
-root.QUOTE_DATA = { PKG, SME, ADDONS, RED, BLUE };
+// MISA Finance 360 (store.misa.vn, T12/2026) = AMIS Kế toán + ngân hàng điện tử Bankhub, gộp một giá/năm, không phí khởi tạo Bankhub.
+// Tính giá như phần mềm kế toán: năm 2 trở đi giảm 10%, từ 3 năm giảm thêm 15% (DN mới thành lập 20%). Đội không bán gói Starter.
+const F360 = {};
+[['standard', 'standard', 'Standard', 5140000, 1350000, 500], ['professional', 'professional', 'Professional', 7940000, 1750000, 2000],
+ ['enterprise', 'enterprise', 'Enterprise', 9140000, 2150000, 2000], ['enterprisePlus', 'enterprise', 'Enterprise Plus', 13140000, 2550000, 5000]].forEach(([key, base, label, annual, extraUser, tx]) => {
+  const b = PKG[base], f = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const bh = t => '- ' + f(tx * t) + ' giao dịch ngân hàng điện tử';
+  const terms = o => { const r = {}; for (const t in o) r[t] = Object.assign({}, o[t], { lines: [...o[t].lines, bh(+t)] }); return r; };
+  let desc = b.desc.slice(3);
+  if (key === 'enterprisePlus') desc = desc.map(s => s.replace('Phân tích tài chính cơ bản', 'Phân tích tài chính nâng cao - Quản lý ngân sách'));
+  F360[key] = Object.assign({}, b, {
+    f360: true, label, annual, extraUser, tx,
+    swHead: ['1. Bộ giải pháp MISA Finance 360', ...b.swHead.slice(1)],
+    desc: ['[B#ff0000|Gói ' + label + ' - 3 người dùng]', '[B|- Đơn giá: ' + f(annual) + '/năm/3 người dùng]', '- Mua thêm người dùng: ' + f(extraUser) + '/năm/1 người dùng', ...desc,
+      '[B#1c4587|Ngân hàng điện tử Bankhub: ' + f(tx) + ' giao dịch/năm, miễn phí khởi tạo]'],
+    terms: terms(b.terms), newco: b.newco ? Object.assign({}, b.newco, { terms: terms(b.newco.terms) }) : undefined
+  });
+});
+root.QUOTE_DATA = { PKG, SME, F360, ADDONS, RED, BLUE };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Bộ dịch song ngữ cho báo giá: tiếng Anh (en) và tiếng Trung giản thể (zh).
    Khóa là câu tiếng Việt đã bỏ định dạng và bỏ tiền tố "- ", "• ", "o ", "1. ", "A. ". */
 (function (root) {
 const T = {
+  '1. Bộ giải pháp MISA Finance 360': ['1. MISA Finance 360 solution suite', '1. MISA Finance 360 解决方案'],
+  'BÁO GIÁ BỘ GIẢI PHÁP MISA FINANCE 360': ['QUOTATION FOR MISA FINANCE 360 SOLUTION SUITE', 'MISA FINANCE 360 解决方案报价单'],
+  'Phân tích tài chính nâng cao - Quản lý ngân sách': ['Advanced financial analysis - Budget management', '高级财务分析 - 预算管理'],
   'Tặng 1 năm CKS từ xa MISA eSign': ['1 year of MISA eSign remote digital signature free', '赠送1年MISA eSign远程数字签名'],
   'TỔNG CỘNG': ['TOTAL', '合计'],
   'Chữ ký số từ xa nâng cao': ['Advanced remote digital signature', '高级远程数字签名'],
@@ -469,6 +490,11 @@ const T = {
 
 // Mẫu câu có số
 const P = [
+  [/^- ([\d.]+) giao dịch ngân hàng điện tử$/, m => ['- ' + m[1] + ' e-banking transactions', '- ' + m[1] + '笔电子银行交易']],
+  [/^Ngân hàng điện tử Bankhub: ([\d.]+) giao dịch\/năm, miễn phí khởi tạo$/, m => ['Bankhub e-banking: ' + m[1] + ' transactions/year, no setup fee', 'Bankhub电子银行：每年' + m[1] + '笔交易，免开通费']],
+  [/^Gói (Standard|Professional|Enterprise|Enterprise Plus) - 3 người dùng$/, m => [m[1] + ' package - 3 users', m[1] + '套餐 - 3个用户']],
+  [/^- Đơn giá: ([\d.]+)\/năm\/3 người dùng$/, m => ['- Unit price: ' + m[1] + '/year/3 users', '- 单价：' + m[1] + '/年/3个用户']],
+  [/^- Mua thêm người dùng: ([\d.]+)\/năm\/1 người dùng$/, m => ['- Additional user: ' + m[1] + '/year/1 user', '- 增加用户：' + m[1] + '/年/1个用户']],
   [/^Tặng thêm (\d+) tháng sử dụng$/, m => [m[1] + ' extra months of use free', '额外赠送' + m[1] + '个月使用期']],
   [/^(BH-[\d.]+) \(số lượng giao dịch: ([\d.]+)\)$/, m => [m[1] + ' (transactions: ' + m[2] + ')', m[1] + '（交易数量：' + m[2] + '）']],
   [/^Tặng ([\d.]+) HĐ$/, m => [m[1] + ' free invoices', '赠送' + m[1] + '张发票']],

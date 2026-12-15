@@ -207,6 +207,7 @@ dialog.chot::backdrop{background:rgba(4,40,48,.55)}
       <div class="seg" id="prod">
         <button type="button" data-v="amis">AMIS Kế toán</button>
         <button type="button" data-v="sme">MISA SME 2026</button>
+        <button type="button" data-v="f360">MISA Finance 360</button>
       </div>
       <p class="hint" id="prodHint"></p>
     </div>
@@ -217,6 +218,7 @@ dialog.chot::backdrop{background:rgba(4,40,48,.55)}
         <button type="button" data-v="standard">Standard</button>
         <button type="button" data-v="professional">Professional</button>
         <button type="button" data-v="enterprise">Enterprise</button>
+        <button type="button" data-v="enterprisePlus" id="pkgEP" hidden>Enterprise Plus</button>
       </div>
     </div>
 
@@ -297,8 +299,8 @@ const mttPct=i=>st.addon.mtt.disc===''?D.ADDONS.mtt.tier(i.count):st.addon.mtt.d
 const GENERIC=['XUẤT NHẬP KHẨU','THƯƠNG MẠI','DỊCH VỤ','PHÁT TRIỂN','SẢN XUẤT','ĐẦU TƯ','XÂY DỰNG','KỸ THUẬT','CÔNG NGHỆ','TRUYỀN THÔNG','ĐA PHƯƠNG TIỆN','GIẢI PHÁP','TMDV','TM','DV','SX','XNK','VÀ'];
 const $=s=>document.querySelector(s);
 const st={lang:'vi',product:'amis',pkg:'professional',newco:false,users:3,addon:{meinvoice:{years:10,kem:false},inbot:{years:10,disc:30,qty:1},bankhub:{years:1,disc:30,extra:0},bhxh:{staff:30},tncn:{staff:30},mtt:{years:1,disc:''}},deadline:'',gift:{hd:true,xl:true,thang:false,cks:false,m:{}},contact:{name:'',phone:'',email:''},sel:Object.fromEntries(Object.keys(ALL).map(k=>[k,k==='terms'?['3','5','7']:[]])),rows:[],cur:0};
-const PK=()=>(st.product==='sme'?D.SME:D.PKG)[st.pkg],PNAME=()=>st.product==='sme'?'SME 2026':'AMIS',NEWCO=()=>st.newco&&st.product!=='sme';
-try{const s=JSON.parse(localStorage.getItem('bg-amis-4')||'{}');if(D.PKG[s.pkg])st.pkg=s.pkg;if(s.product==='sme')st.product='sme';if(['vi','en','zh'].includes(s.lang))st.lang=s.lang;st.newco=s.newco===true;if(Number.isInteger(s.users)&&s.users>=3&&s.users<=200)st.users=s.users;if(s.addon&&s.addon.mtt){const a=s.addon.mtt;if(Number.isInteger(a.years)&&a.years>=1&&a.years<=30)st.addon.mtt.years=a.years;if(a.disc===''||(Number.isFinite(a.disc)&&a.disc>=0&&a.disc<=100))st.addon.mtt.disc=a.disc}
+const PK=()=>(st.product==='sme'?D.SME:st.product==='f360'?D.F360:D.PKG)[st.pkg]||D.PKG.enterprise,PNAME=()=>st.product==='sme'?'SME 2026':st.product==='f360'?'FINANCE 360':'AMIS',NEWCO=()=>st.newco&&st.product!=='sme';
+try{const s=JSON.parse(localStorage.getItem('bg-amis-4')||'{}');if(D.PKG[s.pkg]||(s.product==='f360'&&D.F360[s.pkg]))st.pkg=s.pkg;if(s.product==='sme'||s.product==='f360')st.product=s.product;if(['vi','en','zh'].includes(s.lang))st.lang=s.lang;st.newco=s.newco===true;if(Number.isInteger(s.users)&&s.users>=3&&s.users<=200)st.users=s.users;if(s.addon&&s.addon.mtt){const a=s.addon.mtt;if(Number.isInteger(a.years)&&a.years>=1&&a.years<=30)st.addon.mtt.years=a.years;if(a.disc===''||(Number.isFinite(a.disc)&&a.disc>=0&&a.disc<=100))st.addon.mtt.disc=a.disc}
   if(s.addon)for(const k of ['bhxh','tncn']){const h=s.addon[k];if(h&&Number.isInteger(h.staff)&&h.staff>=1&&h.staff<=5000)st.addon[k].staff=h.staff}if(typeof s.deadline==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s.deadline))st.deadline=s.deadline;
   if(s.contact&&typeof s.contact==='object')for(const k of ['name','phone','email'])if(typeof s.contact[k]==='string')st.contact[k]=s.contact[k].slice(0,120);
   if(s.gift&&typeof s.gift==='object')for(const k of ['hd','xl','thang','cks'])if(typeof s.gift[k]==='boolean')st.gift[k]=s.gift[k];if(s.gift&&s.gift.m&&typeof s.gift.m==='object')for(const k in s.gift.m){const v=Math.round(+s.gift.m[k]);if(v>=0&&v<=120)st.gift.m[k]=v}
@@ -333,8 +335,9 @@ const fileName=row=>'BÁO GIÁ MISA - '+PNAME()+' '+PK().label+({en:' - VI-EN',z
 
 function renderGroups(){
   for(const b of document.querySelectorAll('#prod button'))b.setAttribute('aria-pressed',b.dataset.v===st.product);
-  $('#prodHint').textContent=st.product==='sme'?'Phần mềm cài trên máy, trả phí hằng năm. Năm đầu nguyên giá, từ năm thứ 2 giảm 10%. Báo giá không có mục Thông tin chi tiết.':'Phần mềm kế toán online trên nền tảng AMIS.';
-  $('#custGrp').style.display=st.product==='sme'?'none':'';GROUPS[0].title=st.product==='sme'?'Phần mềm MISA SME 2026':'Phần mềm AMIS Kế toán';
+  if(st.product!=='f360'&&st.pkg==='enterprisePlus')st.pkg='enterprise';$('#pkgEP').hidden=st.product!=='f360';
+  $('#prodHint').textContent=st.product==='f360'?'AMIS Kế toán + ngân hàng điện tử Bankhub, một giá/năm, miễn phí khởi tạo Bankhub. Mỗi năm có 100 HĐ đầu ra, 100 HĐ đầu vào và 500 / 2.000 / 5.000 giao dịch ngân hàng (Standard / Pro & Enterprise / Enterprise Plus). Giá tính như phần mềm kế toán.':st.product==='sme'?'Phần mềm cài trên máy, trả phí hằng năm. Năm đầu nguyên giá, từ năm thứ 2 giảm 10%. Báo giá không có mục Thông tin chi tiết.':'Phần mềm kế toán online trên nền tảng AMIS.';
+  $('#custGrp').style.display=st.product==='sme'?'none':'';GROUPS[0].title=st.product==='sme'?'Phần mềm MISA SME 2026':st.product==='f360'?'Bộ giải pháp MISA Finance 360':'Phần mềm AMIS Kế toán';
   for(const b of document.querySelectorAll('#pkg button'))b.setAttribute('aria-pressed',b.dataset.v===st.pkg);
   for(const b of document.querySelectorAll('#lang button'))b.setAttribute('aria-pressed',b.dataset.v===st.lang);
   $('#langHint').textContent={vi:'Báo giá chỉ có tiếng Việt.',en:'Mỗi dòng tiếng Việt có thêm dòng tiếng Anh in nghiêng ngay bên dưới.',zh:'Mỗi dòng tiếng Việt có thêm dòng tiếng Trung (giản thể) ngay bên dưới.'}[st.lang];

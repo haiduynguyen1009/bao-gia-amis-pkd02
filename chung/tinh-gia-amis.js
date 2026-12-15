@@ -283,13 +283,13 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       }
       return table([L, R], [{ min: 18 }], [{ r: 0, c: 0, paras: [para(text, size || 10.6, 'left', { b: true, c: TM.bandText || undefined })], fill: TM.bandFill, dark: TM.bandText === '#ffffff' }]);
     };
-    const pk = (o.product === 'sme' && D.SME ? D.SME : D.PKG)[o.pkg];
-    const SP = pk.sme ? 'MISA SME 2026' : 'MISA AMIS Kế toán';
+    const pk = (o.product === 'sme' && D.SME ? D.SME : o.product === 'f360' && D.F360 ? D.F360 : D.PKG)[o.pkg] || D.PKG.enterprise;
+    const SP = pk.sme ? 'MISA SME 2026' : pk.f360 ? 'MISA Finance 360' : 'MISA AMIS Kế toán';
 
     // tiêu đề + kính gửi
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(o.deadline || ''); const dl = m ? m[3] + '/' + m[2] + '/' + m[1] : '';
     // SME: tiêu đề và lời mở đầu theo mẫu Word SME26-DK-BG-VI-2.0
-    const TITLE = pk.sme ? 'BÁO GIÁ PHẦN MỀM KẾ TOÁN DOANH NGHIỆP VỪA & NHỎ - MISA SME 2026' : 'BÁO GIÁ BỘ GIẢI PHÁP TÀI CHÍNH KẾ TOÁN DOANH NGHIỆP',
+    const TITLE = pk.sme ? 'BÁO GIÁ PHẦN MỀM KẾ TOÁN DOANH NGHIỆP VỪA & NHỎ - MISA SME 2026' : pk.f360 ? 'BÁO GIÁ BỘ GIẢI PHÁP MISA FINANCE 360' : 'BÁO GIÁ BỘ GIẢI PHÁP TÀI CHÍNH KẾ TOÁN DOANH NGHIỆP',
       INTRO = pk.sme ? 'Công ty Cổ phần MISA xin gửi tới Quý khách báo giá phần mềm kế toán doanh nghiệp vừa và nhỏ - MISA SME 2026 phiên bản trả phí định kỳ như sau:' : 'Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá như sau:';
     const nm = clean(o.name);
     const TL = pk.sme ? ['BÁO GIÁ PHẦN MỀM KẾ TOÁN DOANH NGHIỆP VỪA & NHỎ -', 'MISA SME 2026'] : [TITLE]; // SME: 2 dòng như mẫu Word
@@ -442,7 +442,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
     const sec = pk.sme ? ['B', 'C'] : ['C', 'D']; // SME không có mục Thông tin chi tiết
     if (!pk.sme) {
     blocks.push({ keep: true, ...band('B. THÔNG TIN CHI TIẾT') });
-    blocks.push({ keep: true, ...table([L, R], [{ min: 22 }], [{ r: 0, c: 0, paras: [para('1. Phần mềm MISA AMIS Kế toán - Gói ' + pad + ' người dùng', 9.8, 'center', { b: true, c: TM.thText || undefined })], fill: TM.thFill || undefined }]) });
+    blocks.push({ keep: true, ...table([L, R], [{ min: 22 }], [{ r: 0, c: 0, paras: [para((pk.f360 ? '1. Bộ giải pháp MISA Finance 360' : '1. Phần mềm MISA AMIS Kế toán') + ' - Gói ' + pad + ' người dùng', 9.8, 'center', { b: true, c: TM.thText || undefined })], fill: TM.thFill || undefined }]) });
     blocks.push(box(pk.bRules.map(s => para(s, 8.4))));
     }
     blocks.push({ keep: true, ...band(sec[0] + '. QUY ĐỊNH CHUNG') });
@@ -458,7 +458,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       tp.push(para('[B|' + TH + ']', 9.8, 'center')); if (trl(TH)) tp.push(para('[BI' + TRC + '|' + clean(trl(TH)) + ']', 9.2, 'center')); const tl = layoutParas(tp, R - L);
       blocks.push({ keep: false, model: { type: 'thanks', paras: tp }, h: sumH(tl) + 12, draw(page, y) { drawParas(page, tl, L, y + 8, R - L); } }); }
 
-    if (o.output === 'model') return { title: 'Báo giá MISA - ' + (pk.sme ? 'SME 2026 ' : 'AMIS ') + pk.label + ' - ' + o.name, blocks: blocks.map(b => b.model) };
+    if (o.output === 'model') return { title: 'Báo giá MISA - ' + (pk.sme ? 'SME 2026 ' : pk.f360 ? 'Finance 360 ' : 'AMIS ') + pk.label + ' - ' + o.name, blocks: blocks.map(b => b.model) };
     // ---- dàn trang ----
     let page = null, y = 0;
     const newPage = () => {
@@ -487,7 +487,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       pg.drawText('Công ty Cổ phần MISA  ·  Báo giá ' + SP, { x: L, y: H - 826, size: 7.6, font: F.r, color: hex(P, '#667085') });
       const t = 'Trang ' + (k + 1) + '/' + ps.length; pg.drawText(t, { x: R - F.r.widthOfTextAtSize(t, 7.6), y: H - 826, size: 7.6, font: F.r, color: hex(P, '#667085') });
     }); }
-    doc.setTitle('Báo giá MISA - ' + (pk.sme ? 'SME 2026 ' : 'AMIS ') + pk.label + ' - ' + o.name);
+    doc.setTitle('Báo giá MISA - ' + (pk.sme ? 'SME 2026 ' : pk.f360 ? 'Finance 360 ' : 'AMIS ') + pk.label + ' - ' + o.name);
     doc.setAuthor('MISA'); doc.setCreator('Tạo báo giá AMIS - PKD02');
     return await doc.save();
   })();
