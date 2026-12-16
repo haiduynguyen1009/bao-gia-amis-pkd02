@@ -368,7 +368,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         if (gift.xl === false) lines = lines.filter(s => !/(lượt|số) xử lý hóa đơn/.test(s));
         // tặng thêm tháng sử dụng: nhân viên tick và tự điền số tháng cho từng gói
         lines = lines.filter(s => !/Tặng \d+ tháng sử dụng/.test(s));
-        const thang = gift.thang ? Math.max(0, Math.min(120, Math.round(+((gift.m || {})[t]) || 0))) : 0;
+        const thang = gift.thang && !pk.sme ? Math.max(0, Math.min(120, Math.round(+((gift.m || {})[t]) || 0))) : 0;
         if (thang) { const at = lines.findIndex(s => /^Thời gian sử dụng/.test(s)); lines.splice(at < 0 ? 1 : at + 1, 0, '[B#ff0000|Tặng thêm ' + thang + ' tháng sử dụng]'); }
         // DN mới thành lập: tick tặng 1 năm chữ ký số từ xa
         lines = lines.filter(s => !/(chữ ký số|CKS) từ xa/.test(s)); // dòng tặng CKS có sẵn trong bảng giá: chỉ in theo ô tick, tránh in 2 lần
