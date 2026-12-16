@@ -53,7 +53,7 @@ const PKG = {
     label: 'STANDARD', annual: 4550000, extraUser: 1350000,
     swHead: ['1. Phần mềm MISA AMIS Kế toán', 'Gói sản phẩm/dịch vụ\n3 USER', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(VND)'],
     desc: ['Gói Standard - 3 người dùng', '[I|- ][BI|Đơn giá: ][BI#ff0000|4.550.000/Năm/3 users/1 năm]', '[I|- Chi phí mua thêm user: 1.350.000/Năm/1 user/1 năm]', '- Thông tư 133, 99',
-      ...lines([...NHOM, ['3. Bán hàng'], ['4. Mua hàng'], ['5. Kho'], ['6. Thuế'], ['7. Công cụ dụng cụ', GIA_THANH], ['8. Tổng hợp', TONG_HOP], ['9. Giao tiếp & trợ lý cá nhân', GIAO_TIEP], ['10. Cổng kết nối bên ngoài', KET_NOI], ['11. Trợ lý AI - AVA', AVA]])],
+      ...lines([...NHOM, ['3. Bán hàng'], ['4. Mua hàng'], ['5. Kho'], ['6. Thuế'], ['7. Công cụ dụng cụ'], ['8. Tổng hợp', TONG_HOP], ['9. Giao tiếp & trợ lý cá nhân', GIAO_TIEP], ['10. Cổng kết nối bên ngoài', KET_NOI], ['11. Trợ lý AI - AVA', AVA]])],
     pmBold: false, pmLabelBold: false,
     terms: {
       3: { lines: ['[B#ff0000|Gói 3 năm]', '[B|Thời gian sử dụng: 03 năm]', 'Tài nguyên bao gồm:', '- Thời gian sử dụng 36 tháng', '- 300 số hóa đơn GTGT', '- 300 lượt xử lý hóa đơn'], price: '13.650.000', disc: '2.821.000', total: '10.829.000', pm: '300.806' },
