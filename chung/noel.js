@@ -1,4 +1,4 @@
-/* Giao diện Giáng sinh cho các trang PKD02: tuyết rơi, dây đèn, lời chúc.
+/* Giao diện Giáng sinh cho các trang PKD02: tuyết rơi, dây đèn, cây thông, người tuyết, ông già Noel, lời chúc.
    Chỉ bật đến hết 31/12/2026 (giờ Việt Nam); từ 01/01/2027 tự tắt, trang trở lại như cũ.
    Chỉ trang trí màn hình, không ảnh hưởng báo giá, hợp đồng xuất ra. */
 (function () {
@@ -37,6 +37,28 @@
   badge.addEventListener('click', () => { badge.classList.add('hide'); try { sessionStorage.setItem('noelBadge', '0'); } catch (e) {} });
   document.body.appendChild(badge);
 
+
+  // cảnh Noel: cây thông, người tuyết, quà, ông già Noel cưỡi xe tuần lộc bay ngang
+  const TREE = '<g><rect x="72" y="196" width="16" height="22" rx="2" fill="#7a4a24"/><path d="M80 40 L130 120 H108 L142 170 H116 L150 204 H10 L44 170 H18 L52 120 H30 Z" fill="#1f8f4a"/><path d="M80 40 L130 120 H108 L142 170 H116 L150 204 H80 Z" fill="#17763c"/><path d="M38 132 Q80 150 122 128" stroke="#ffd23b" stroke-width="3" fill="none"/><path d="M28 182 Q80 202 132 178" stroke="#ffd23b" stroke-width="3" fill="none"/><path d="M80 30 l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23b"/><g class="nb"><circle cx="64" cy="108" r="5" fill="#ff3b3b"/><circle cx="98" cy="100" r="5" fill="#3bb5ff"/><circle cx="56" cy="160" r="6" fill="#ffd23b"/><circle cx="104" cy="150" r="6" fill="#ff7ad9"/><circle cx="84" cy="132" r="5" fill="#ffffff"/><circle cx="122" cy="188" r="6" fill="#ff3b3b"/><circle cx="40" cy="192" r="6" fill="#3bb5ff"/><circle cx="82" cy="176" r="5" fill="#ff3b3b"/></g></g>';
+  const SNOWMAN = '<g><circle cx="270" cy="182" r="34" fill="#fff" stroke="#cfe3ec" stroke-width="2"/><circle cx="270" cy="128" r="24" fill="#fff" stroke="#cfe3ec" stroke-width="2"/><rect x="250" y="88" width="40" height="8" rx="2" fill="#222"/><rect x="257" y="66" width="26" height="26" rx="3" fill="#222"/><rect x="257" y="84" width="26" height="5" fill="#c8102e"/><circle cx="262" cy="124" r="2.6" fill="#222"/><circle cx="278" cy="124" r="2.6" fill="#222"/><path d="M270 130 l16 4 -16 3z" fill="#ff8a1f"/><path d="M261 139 q9 6 18 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M248 148 q22 10 44 0 v9 q-22 9 -44 0z" fill="#c8102e"/><path d="M284 152 l10 26 h-9 l-6 -22z" fill="#c8102e"/><circle cx="270" cy="170" r="3" fill="#222"/><circle cx="270" cy="186" r="3" fill="#222"/><path d="M240 160 l-26 -20 M218 143 l-6 -8 M218 143 l-9 1" stroke="#7a4a24" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M300 160 l26 -18 M322 145 l6 -8 M322 145 l9 2" stroke="#7a4a24" stroke-width="3" stroke-linecap="round" fill="none"/></g>';
+  const GIFTS = '<g><rect x="150" y="190" width="34" height="28" rx="3" fill="#c8102e"/><rect x="163" y="190" width="8" height="28" fill="#ffd23b"/><rect x="150" y="200" width="34" height="7" fill="#ffd23b"/><path d="M167 190 q-12 -14 -14 -2 q2 4 14 2 q12 -14 14 -2 q-2 4 -14 2" fill="#ffd23b"/><rect x="190" y="198" width="28" height="20" rx="3" fill="#2a7de1"/><rect x="200" y="198" width="7" height="20" fill="#fff"/><rect x="190" y="205" width="28" height="6" fill="#fff"/></g>';
+  const GROUND = '<ellipse cx="180" cy="226" rx="176" ry="22" fill="#eaf5fa"/><ellipse cx="180" cy="220" rx="168" ry="18" fill="#ffffff"/><ellipse cx="110" cy="214" rx="60" ry="9" fill="#ffffff"/><ellipse cx="260" cy="214" rx="70" ry="10" fill="#ffffff"/>';
+  const SANTA = '<svg viewBox="0 0 260 80" aria-hidden="true"><g fill="#7a4a24"><path d="M14 44 q10 -8 26 -4 l10 -10 4 3 -8 10 q8 4 8 12 l-6 14 h-4 l3 -12 q-12 4 -22 0 l-6 12 h-4 l4 -14 q-8 -2 -5 -11z"/><path d="M40 30 l-4 -10 M44 29 l2 -10 M40 22 l-6 -4 M45 21 l5 -5" stroke="#7a4a24" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M74 44 q10 -8 26 -4 l10 -10 4 3 -8 10 q8 4 8 12 l-6 14 h-4 l3 -12 q-12 4 -22 0 l-6 12 h-4 l4 -14 q-8 -2 -5 -11z"/><path d="M100 30 l-4 -10 M104 29 l2 -10 M100 22 l-6 -4 M105 21 l5 -5" stroke="#7a4a24" stroke-width="2.2" stroke-linecap="round" fill="none"/></g><circle cx="113" cy="34" r="3" fill="#ff3b3b"/><path d="M52 50 L76 50 M112 48 L150 52" stroke="#d9b45a" stroke-width="1.6" fill="none"/><path d="M146 40 h70 q14 0 16 -14 l6 2 q-2 26 -22 28 h-62 q-10 0 -12 -10z" fill="#c8102e"/><path d="M140 66 h86 q10 0 14 -8" stroke="#d9b45a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M152 58 l-4 8 M214 58 l4 8" stroke="#d9b45a" stroke-width="3"/><circle cx="186" cy="20" r="9" fill="#f6c9a8"/><path d="M176 18 q10 -16 22 -2 l6 -6 2 4 -6 4z" fill="#c8102e"/><circle cx="206" cy="12" r="3" fill="#fff"/><path d="M176 18 h22" stroke="#fff" stroke-width="3"/><path d="M178 22 q8 16 16 0 q-2 10 -8 12 q-6 -2 -8 -12z" fill="#fff"/><rect x="176" y="30" width="22" height="14" rx="4" fill="#c8102e"/><rect x="152" y="30" width="20" height="12" rx="2" fill="#2a7de1"/><rect x="160" y="30" width="4" height="12" fill="#ffd23b"/></svg>';
+  const sceneCss = document.createElement('style');
+  sceneCss.textContent = `.noel-scene{position:absolute;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
+  .noel-scene .nb circle{animation:noelBlink 1.6s ease-in-out infinite}.noel-scene .nb circle:nth-child(2n){animation-delay:.8s}
+  .noel-santa{position:fixed;z-index:945;pointer-events:none;width:230px;top:70px;left:-260px;animation:noelFly 26s linear infinite;animation-delay:3s}
+  @keyframes noelFly{0%{transform:translate(0,0)}12%{transform:translate(calc(50vw + 130px),-18px)}24%{transform:translate(calc(100vw + 280px),8px)}100%{transform:translate(calc(100vw + 280px),8px)}}
+  @media(max-width:760px){.noel-scene{display:none}.noel-santa{width:150px;top:64px}}
+  @media print{.noel-scene,.noel-santa{display:none!important}}`;
+  document.head.appendChild(sceneCss);
+  const path = location.pathname;
+  const cfg = /\/bao-gia\//.test(path) ? { top: 96, right: 70, h: 270 } : /\/hop-dong\//.test(path) ? { top: 150, right: 360, h: 108 } : { top: 120, right: 70, h: 250 };
+  const sc = document.createElement('div'); sc.className = 'noel-scene'; sc.setAttribute('aria-hidden', 'true');
+  sc.style.cssText = 'top:' + cfg.top + 'px;right:' + cfg.right + 'px;height:' + cfg.h + 'px;width:' + Math.round(cfg.h * 360 / 260) + 'px';
+  sc.innerHTML = '<svg viewBox="0 0 360 260" width="100%" height="100%">' + GROUND + TREE + GIFTS + SNOWMAN + '</svg>';
+  document.body.appendChild(sc);
+  if (!reduce) { const sa = document.createElement('div'); sa.className = 'noel-santa'; sa.innerHTML = SANTA; document.body.appendChild(sa); }
   if (reduce) return;
   // tuyết rơi: canvas nhẹ, dừng khi tab ẩn
   const cv = document.createElement('canvas'); cv.className = 'noel-snow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
