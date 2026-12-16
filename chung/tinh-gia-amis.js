@@ -423,7 +423,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       if (ad.sharedFmt && !ad.mtt && !b1g1 && !ad.policy) cells.push({ r: 1, c: 3, rs: items.length, split: 'repeat', paras: [para(ad.sharedFmt(fmtPct(pct)), 9.3, 'center', { c: ad.sharedColor })] });
       // hóa đơn đầu ra/đầu vào/máy tính tiền: số năm sử dụng theo ô nhân viên chọn + phí duy trì hằng năm
       let desc = ad.desc;
-      if (ad.policy && cfg.kem) desc = [...desc, '[B#ff0000|- Mua kèm phần mềm kế toán: không tính phí duy trì hàng năm, gói 500 - 10.000 hóa đơn mua 1 tặng 1.]'];
+      if (ad.policy && cfg.kem) { /* mua kèm phần mềm: không in dòng chính sách (16/12/2026) */ }
       else if (ad.fee) { const add = ['- Thời gian sử dụng và tra cứu: [B|' + String(yrs).padStart(2, '0') + ' năm]', '- Phí duy trì sử dụng dịch vụ: ' + fmt(ad.fee) + '/năm'];
         const at = desc.findIndex(s => /^=>>/.test(s)); desc = at < 0 ? [...desc, ...add] : [...desc.slice(0, at), ...add, ...desc.slice(at)]; }
       cells.push({ r: 1, c: 0, rs: items.length, split: 'flow', paras: [...desc, ...(ad.policyDesc || []), ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
