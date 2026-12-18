@@ -335,7 +335,7 @@ const fileName=row=>'BÁO GIÁ MISA - '+PNAME()+' '+PK().label+({en:' - VI-EN',z
 
 function renderGroups(){
   for(const b of document.querySelectorAll('#prod button'))b.setAttribute('aria-pressed',b.dataset.v===st.product);
-  if(st.product!=='f360'&&st.pkg==='enterprisePlus')st.pkg='enterprise';$('#pkgEP').hidden=st.product!=='f360';
+  if(st.product==='sme'&&st.pkg==='enterprisePlus')st.pkg='enterprise';$('#pkgEP').hidden=st.product==='sme';
   $('#prodHint').textContent=st.product==='f360'?'AMIS Kế toán + ngân hàng điện tử Bankhub, một giá/năm, miễn phí khởi tạo Bankhub. Mỗi năm có 100 HĐ đầu ra, 100 HĐ đầu vào và 500 / 2.000 / 5.000 giao dịch ngân hàng (Standard / Pro & Enterprise / Enterprise Plus). Giá tính như phần mềm kế toán.':st.product==='sme'?'Phần mềm cài trên máy, trả phí hằng năm. Năm đầu nguyên giá, từ năm thứ 2 giảm 10%. Báo giá không có mục Thông tin chi tiết.':'Phần mềm kế toán online trên nền tảng AMIS.';
   $('#custGrp').style.display=st.product==='sme'?'none':'';GROUPS[0].title=st.product==='sme'?'Phần mềm MISA SME 2026':st.product==='f360'?'Bộ giải pháp MISA Finance 360':'Phần mềm AMIS Kế toán';
   for(const b of document.querySelectorAll('#pkg button'))b.setAttribute('aria-pressed',b.dataset.v===st.pkg);

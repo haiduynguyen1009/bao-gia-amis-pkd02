@@ -107,6 +107,15 @@ const PKG = {
     d: dSteps('[B|55556666 ][I|(Bốn số 5, bốn số 6)]', '[B|Hội Sở Ngân Hàng TMCP Á Châu ACB - Hồ Chí Minh]', false)
   }
 };
+// Enterprise Plus (18/12/2026): như Enterprise + Phân tích tài chính nâng cao + Ngân sách; 8.150.000/năm/3 người dùng, thêm người dùng 2.550.000.
+// Chính sách giảm và tài nguyên kèm theo dùng chung với Enterprise.
+{ const e = PKG.enterprise, cp = t => { const r = {}; for (const k in t) r[k] = Object.assign({}, t[k], { lines: t[k].lines.slice() }); return r; };
+  PKG.enterprisePlus = Object.assign({}, e, {
+    label: 'ENTERPRISE PLUS', annual: 8150000, extraUser: 2550000,
+    desc: ['[B#ff0000|Gói Enterprise Plus - 3 người dùng]', '[B|- Chi phí: 8.150.000/3user 1 năm]', '- Mua thêm người dùng: 2.550.000/1 năm/1 người dùng', '- Thông tư 133, 99',
+      ...lines([...NHOM, ['3. Bán hàng'], ['4. Mua hàng'], ['5. Kho'], ['6. Thuế'], ['7. Công cụ dụng cụ & tài sản cố định'], ['8. Tính lương cơ bản', 'Lập bảng lương - Thông báo lương - Hồ sơ nhân sự'], ['9. Giá thành', GIA_THANH], ['10. Tổng hợp', 'Kết chuyển lãi lỗ - Báo cáo tài chính - Phân tích tài chính nâng cao'], ['11. Ngân sách'], ['12. Giao tiếp & trợ lý cá nhân', GIAO_TIEP], ['13. Cổng kết nối bên ngoài', KET_NOI], ['14. Trợ lý AI - AVA', AVA]])],
+    terms: cp(e.terms), newco: Object.assign({}, e.newco, { terms: cp(e.newco.terms) })
+  }); }
 
 // Sản phẩm đi kèm – dùng chung cho cả 3 gói
 const ADDONS = {
@@ -293,12 +302,11 @@ for (const [key, annual, extraUser] of [['standard', 6150000, 2050000], ['profes
 // Tính giá như phần mềm kế toán: năm 2 trở đi giảm 10%, từ 3 năm giảm thêm 15% (DN mới thành lập 20%). Đội không bán gói Starter.
 const F360 = {};
 [['standard', 'standard', 'Standard', 5140000, 1350000, 500], ['professional', 'professional', 'Professional', 7940000, 1750000, 2000],
- ['enterprise', 'enterprise', 'Enterprise', 9140000, 2150000, 2000], ['enterprisePlus', 'enterprise', 'Enterprise Plus', 13140000, 2550000, 5000]].forEach(([key, base, label, annual, extraUser, tx]) => {
+ ['enterprise', 'enterprise', 'Enterprise', 9140000, 2150000, 2000], ['enterprisePlus', 'enterprisePlus', 'Enterprise Plus', 13140000, 2550000, 5000]].forEach(([key, base, label, annual, extraUser, tx]) => {
   const b = PKG[base], f = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const bh = t => '- ' + f(tx * t) + ' giao dịch ngân hàng điện tử';
   const terms = o => { const r = {}; for (const t in o) r[t] = Object.assign({}, o[t], { lines: [...o[t].lines, bh(+t)] }); return r; };
   let desc = b.desc.slice(3);
-  if (key === 'enterprisePlus') desc = desc.map(s => s.replace('Phân tích tài chính cơ bản', 'Phân tích tài chính nâng cao - Quản lý ngân sách'));
   F360[key] = Object.assign({}, b, {
     f360: true, label, annual, extraUser, tx,
     swHead: ['1. Bộ giải pháp MISA Finance 360', ...b.swHead.slice(1)],
@@ -314,6 +322,8 @@ root.QUOTE_DATA = { PKG, SME, F360, ADDONS, RED, BLUE };
    Khóa là câu tiếng Việt đã bỏ định dạng và bỏ tiền tố "- ", "• ", "o ", "1. ", "A. ". */
 (function (root) {
 const T = {
+  'Kết chuyển lãi lỗ - Báo cáo tài chính - Phân tích tài chính nâng cao': ['Profit/loss transfer - Financial statements - Advanced financial analysis', '损益结转 - 财务报表 - 高级财务分析'],
+  '11. Ngân sách': ['11. Budget', '11. 预算'],
   '1. Bộ giải pháp MISA Finance 360': ['1. MISA Finance 360 solution suite', '1. MISA Finance 360 解决方案'],
   'BÁO GIÁ BỘ GIẢI PHÁP MISA FINANCE 360': ['QUOTATION FOR MISA FINANCE 360 SOLUTION SUITE', 'MISA FINANCE 360 解决方案报价单'],
   'Phân tích tài chính nâng cao - Quản lý ngân sách': ['Advanced financial analysis - Budget management', '高级财务分析 - 预算管理'],
