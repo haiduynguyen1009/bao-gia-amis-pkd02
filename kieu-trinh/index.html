@@ -11,9 +11,9 @@
 /* VOICE: gọn, chắc tay, như bàn làm việc của người bán hàng
    IDEA: tờ báo giá MISA nằm trên bàn, phiếu điền bên cạnh
    PICTURE: bản xem trước trang A4 thật, lớn, bên phải
-   COLOUR and TYPE: giao diện xanh pastel #a9d0f2 + xanh pastel đậm #4a7fb5, tờ báo giá giữ xanh MISA; Be Vietnam Pro cho giao diện, Times New Roman cho tờ báo giá
+   COLOUR and TYPE: giao diện tình yêu hồng #ff6f91 + hồng đậm #b8325e, tờ báo giá giữ xanh MISA; Be Vietnam Pro cho giao diện, Times New Roman cho tờ báo giá
    LAYOUT: thanh tiêu đề + tab; hai cột phiếu | xem trước; dưới 960px xếp dọc */
-:root{color-scheme:light dark;--bg:light-dark(#eef6fd,#0e1a26);--card:light-dark(#fff,#15263a);--ink:light-dark(#1e3a5f,#e4f0fb);--mute:light-dark(#5b7894,#a3bdd6);--line:light-dark(#c7def3,#2a4560);--blue:#4a7fb5;--deep:light-dark(#2f5f8f,#a9d0f2);--red:#d61f26;--soft:light-dark(#dcecfb,#1d3550)}
+:root{color-scheme:light dark;--bg:light-dark(#fff3f6,#2a1016);--card:light-dark(#fff,#3a1820);--ink:light-dark(#5a1e33,#ffe4ec);--mute:light-dark(#9a5b70,#e8a9bc);--line:light-dark(#f6c9d6,#5c2a38);--blue:#e75480;--deep:light-dark(#b8325e,#ffb3c8);--red:#d61f26;--soft:light-dark(#ffe3ec,#4a1f2b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
@@ -24,16 +24,29 @@ button,input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.top{background:linear-gradient(120deg,#2f5f8f 0%,#4a7fb5 45%,#86bbe8 100%);color:#fff;padding:18px max(4vw,16px) 0}
+.top{position:relative;overflow:hidden;background:linear-gradient(120deg,#d63f6e 0%,#ff6f91 45%,#ffb3c8 100%);color:#fff;padding:18px max(4vw,16px) 0}
 .top .row{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;max-width:1440px;margin:0 auto}
 .top h1{margin:0;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800}
-.top p{margin:6px 0 0;color:#e3f0fc;font-size:15px}
+.top p{margin:6px 0 0;color:#fff0f4;font-size:15px}
 .tabs{display:flex;gap:6px;max-width:1440px;margin:16px auto 0;flex-wrap:wrap}
 .tabs a,.tabs button{border:0;background:rgba(255,255,255,.2);color:#fff;padding:10px 18px;border-radius:12px 12px 0 0;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .tabs .on{background:var(--bg);color:var(--deep)}
-.tabs a{margin-left:auto;background:#fff;color:#2f5f8f}
+.tabs a{margin-left:auto;background:#fff;color:#b8325e}
+.top .row,.top .tabs{position:relative;z-index:1}
+.love{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#ff5c8a,#ff8fab,#ff5c8a);color:#fff;font:800 17px/1 "Be Vietnam Pro",system-ui,sans-serif;padding:9px 0;position:relative;z-index:3;box-shadow:0 4px 14px -6px rgba(231,84,128,.6)}
+.love .track{display:inline-flex;animation:lovescroll 22s linear infinite}
+.love span{padding-right:56px;text-shadow:0 1px 6px rgba(150,20,60,.35);letter-spacing:.3px}
+.love span i{font-style:normal;display:inline-block;animation:beat 1.1s ease-in-out infinite;margin:0 8px}
+@keyframes lovescroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.hearts b{position:absolute;bottom:-30px;color:rgba(255,255,255,.75);animation:floatup linear infinite;font-weight:400}
+@keyframes floatup{0%{transform:translateY(0) rotate(-10deg);opacity:0}15%{opacity:1}100%{transform:translateY(-220px) rotate(15deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.love .track,.love span i,.hearts b{animation:none!important}}
+
 </style>
 <header class="top">
+  <div class="hearts" aria-hidden="true"><b style="left:4%;font-size:16px;animation-duration:7s;animation-delay:-1s">❤</b><b style="left:12%;font-size:24px;animation-duration:9s;animation-delay:-4s">❤</b><b style="left:22%;font-size:14px;animation-duration:6s;animation-delay:-2s">❤</b><b style="left:35%;font-size:20px;animation-duration:8s;animation-delay:-6s">❤</b><b style="left:48%;font-size:12px;animation-duration:7s;animation-delay:-3s">❤</b><b style="left:58%;font-size:26px;animation-duration:10s;animation-delay:-1s">❤</b><b style="left:67%;font-size:15px;animation-duration:6.5s;animation-delay:-5s">❤</b><b style="left:76%;font-size:22px;animation-duration:9s;animation-delay:-2s">❤</b><b style="left:85%;font-size:13px;animation-duration:7s;animation-delay:-4s">❤</b><b style="left:93%;font-size:19px;animation-duration:8s;animation-delay:-0s">❤</b></div>
   <div class="row"><div><h1>Báo giá MISA – chị Kiều Trinh</h1><p>Chọn mẫu, điền khách, tải PDF. Xong báo giá bấm một nút là sang làm hợp đồng.</p></div></div>
   <nav class="tabs">
     <button id="tQ" class="on" type="button">Tạo báo giá</button>
@@ -41,6 +54,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <a href="hopdong.html" id="toHdTab">Tạo hợp đồng →</a>
   </nav>
 </header>
+<div class="love" aria-label="Duy Hải yêu Kiều Trinh"><div class="track"><span><i>❤</i>Duy Hải yêu Kiều Trinh<i>❤</i>Duy Hải yêu Kiều Trinh<i>❤</i>Duy Hải yêu Kiều Trinh<i>❤</i></span><span><i>❤</i>Duy Hải yêu Kiều Trinh<i>❤</i>Duy Hải yêu Kiều Trinh<i>❤</i>Duy Hải yêu Kiều Trinh<i>❤</i></span></div></div>
 
 <style>
 main{max-width:1440px;margin:0 auto;padding:20px max(4vw,16px) 60px}
@@ -51,7 +65,7 @@ main{max-width:1440px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .f{margin-top:14px}.f>label,.lt{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
 input[type=text],input[type=date],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px}
 textarea{min-height:70px;resize:vertical}
-input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #a9d0f2;outline-offset:1px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #ffb3c8;outline-offset:1px}
 .hint{color:var(--mute);font-size:13px;margin:4px 0 0}
 .loai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .loai button{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;text-align:left;cursor:pointer;min-height:64px}
@@ -105,7 +119,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 @media(max-width:960px){#pv{position:static}}
 .pvh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
 .pvh h2{margin:0}
-#sheets{background:light-dark(#cfe4f6,#0a1520);border-radius:12px;padding:14px;display:grid;gap:14px;justify-items:center;max-height:calc(100vh - 120px);overflow:auto}
+#sheets{background:light-dark(#ffdbe5,#1e0b10);border-radius:12px;padding:14px;display:grid;gap:14px;justify-items:center;max-height:calc(100vh - 120px);overflow:auto}
 @media(max-width:960px){#sheets{max-height:none}}
 .sw{position:relative;width:100%;max-width:794px}
 .sw .page{position:absolute;top:0;left:0;transform-origin:top left;box-shadow:0 8px 26px -10px rgba(0,0,0,.5)}
