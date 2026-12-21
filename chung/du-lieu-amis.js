@@ -53,7 +53,7 @@ const PKG = {
     label: 'STANDARD', annual: 4550000, extraUser: 1350000,
     swHead: ['1. Phần mềm MISA AMIS Kế toán', 'Gói sản phẩm/dịch vụ\n3 USER', 'Đơn giá\n(VND)', 'Ưu đãi', 'Thành tiền\n(VND)'],
     desc: ['Gói Standard - 3 người dùng', '[I|- ][BI|Đơn giá: ][BI#ff0000|4.550.000/Năm/3 users/1 năm]', '[I|- Chi phí mua thêm user: 1.350.000/Năm/1 user/1 năm]', '- Thông tư 133, 99',
-      ...lines([...NHOM, ['3. Bán hàng'], ['4. Mua hàng'], ['5. Kho'], ['6. Thuế'], ['7. Công cụ dụng cụ'], ['8. Tổng hợp', TONG_HOP], ['9. Giao tiếp & trợ lý cá nhân', GIAO_TIEP], ['10. Cổng kết nối bên ngoài', KET_NOI], ['11. Trợ lý AI - AVA', AVA]])],
+      ...lines([['1. Tiền & Ngân hàng', 'Quỹ - Thủ quỹ - Ngân hàng'], ...NHOM.slice(1), ['3. Bán hàng'], ['4. Mua hàng'], ['5. Kho'], ['6. Thuế'], ['7. Công cụ dụng cụ'], ['8. Tổng hợp', TONG_HOP], ['9. Giao tiếp & trợ lý cá nhân', GIAO_TIEP], ['10. Cổng kết nối bên ngoài', KET_NOI], ['11. Trợ lý AI - AVA', AVA]])],
     pmBold: false, pmLabelBold: false,
     terms: {
       3: { lines: ['[B#ff0000|Gói 3 năm]', '[B|Thời gian sử dụng: 03 năm]', 'Tài nguyên bao gồm:', '- Thời gian sử dụng 36 tháng', '- 300 số hóa đơn GTGT', '- 300 lượt xử lý hóa đơn'], price: '13.650.000', disc: '2.821.000', total: '10.829.000', pm: '300.806' },
@@ -322,6 +322,7 @@ root.QUOTE_DATA = { PKG, SME, F360, ADDONS, RED, BLUE };
    Khóa là câu tiếng Việt đã bỏ định dạng và bỏ tiền tố "- ", "• ", "o ", "1. ", "A. ". */
 (function (root) {
 const T = {
+  'Quỹ - Thủ quỹ - Ngân hàng': ['Cash fund - Cashier - Bank', '现金 - 出纳 - 银行'],
   'Kết chuyển lãi lỗ - Báo cáo tài chính - Phân tích tài chính nâng cao': ['Profit/loss transfer - Financial statements - Advanced financial analysis', '损益结转 - 财务报表 - 高级财务分析'],
   '11. Ngân sách': ['11. Budget', '11. 预算'],
   '1. Bộ giải pháp MISA Finance 360': ['1. MISA Finance 360 solution suite', '1. MISA Finance 360 解决方案'],
