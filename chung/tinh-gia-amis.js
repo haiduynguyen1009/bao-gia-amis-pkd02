@@ -399,7 +399,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         const r = 1 + k; rows.push({ min: key === 'cks' || key === 'ckscao' || key === 'bankhub' || ad.hr ? 44 : 26, flex: 1 });
         let name = it.name, price = it.price, total = it.total;
         let tot = null;
-        if (ad.mtt) { const p2 = cfg.disc != null && cfg.disc !== '' ? +cfg.disc : ad.tier(it.count); const c = calcAddon(ad, it, yrs, p2); price = c.priceS; total = c.totalS; tot = c.total; it = Object.assign({}, it, { disc: '[#1c4587|-' + fmtPct(p2) + '%]' }); }
+        if (ad.mtt) { const p2 = cfg.disc != null && cfg.disc !== '' ? +cfg.disc : ad.tier(it.count); const c = calcAddon(cfg.kem ? Object.assign({}, ad, { fee: 0 }) : ad, it, yrs, p2); /* mua kèm phần mềm: không phí duy trì */ price = c.priceS; total = c.totalS; tot = c.total; it = Object.assign({}, it, { disc: '[#1c4587|-' + fmtPct(p2) + '%]' }); }
         else if (ad.policy) { const c = calcMeinv(ad, it, yrs, !!cfg.kem); price = c.priceS; total = c.totalS; tot = c.total;
           const dl = []; if (c.pkgRate) dl.push('[#1c4587|Hóa đơn -' + c.pkgRate + '%]'); if (c.gift) dl.push('[B#ff0000|Tặng ' + fmt(c.gift) + ' HĐ]');
           it = Object.assign({}, it, { gift: c.gift, disc: dl.length ? (c.disc ? '[B#1c4587|-' + c.discS + ']\n' : '') + dl.join('\n') : '-' }); }
@@ -423,7 +423,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       if (ad.sharedFmt && !ad.mtt && !b1g1 && !ad.policy) cells.push({ r: 1, c: 3, rs: items.length, split: 'repeat', paras: [para(ad.sharedFmt(fmtPct(pct)), 9.3, 'center', { c: ad.sharedColor })] });
       // hóa đơn đầu ra/đầu vào/máy tính tiền: số năm sử dụng theo ô nhân viên chọn + phí duy trì hằng năm
       let desc = ad.desc;
-      if (ad.policy && cfg.kem) { /* mua kèm phần mềm: không in dòng chính sách (16/12/2026) */ }
+      if ((ad.policy || ad.mtt) && cfg.kem) { /* mua kèm phần mềm: không phí duy trì, không in dòng phí (16/12, 21/12/2026) */ }
       else if (ad.fee) { const add = ['- Thời gian sử dụng và tra cứu: [B|' + String(yrs).padStart(2, '0') + ' năm]', '- Phí duy trì sử dụng dịch vụ: ' + fmt(ad.fee) + '/năm'];
         const at = desc.findIndex(s => /^=>>/.test(s)); desc = at < 0 ? [...desc, ...add] : [...desc.slice(0, at), ...add, ...desc.slice(at)]; }
       cells.push({ r: 1, c: 0, rs: items.length, split: 'flow', paras: [...desc, ...(ad.policyDesc || []), ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
