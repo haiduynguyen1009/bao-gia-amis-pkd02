@@ -129,6 +129,13 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
     <div class="f"><span class="lt">Thời hạn đưa vào báo giá</span><div class="chips" id="colBox"></div></div>
     <div id="prodBox"></div>
 
+    <div class="f"><label class="chk"><input type="checkbox" id="ivOn"> Hiện mô tả "Dịch vụ xử lý hóa đơn đầu vào" ở mục 1</label>
+      <div id="ivBox" class="hidden" style="margin-top:8px">
+        <label class="lt" for="ivTitle">Tiêu đề</label><input type="text" id="ivTitle">
+        <label class="lt" for="ivTxt" style="margin-top:8px">Nội dung (mỗi dòng một ý)</label>
+        <textarea id="ivTxt" rows="7" style="text-transform:none;min-height:170px"></textarea>
+        <button type="button" class="btn alt" id="ivReset" style="margin-top:6px">Về nội dung chuẩn</button></div></div>
+
     <h2 style="margin-top:22px">5. Quy định chung</h2>
     <div class="f"><label for="upd">Mục "Cập nhật kịp thời các thay đổi mới nhất về chế độ kế toán, chính sách thuế"</label>
       <textarea id="upd" rows="9" style="text-transform:none;min-height:200px"></textarea>
@@ -214,7 +221,8 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 .q ul.ck>li::before{content:"✓";position:absolute;left:0;color:#0b8a4a;font-weight:700}
 .q ul.dash>li::before{content:"–";position:absolute;left:2px;color:#0b5fa5;font-weight:700}
 .q ul.sub{margin-left:10px}.q ul.sub li{font-style:italic;font-size:8.5pt}
-.q .aspb{margin:6px 0 2px;padding:5px 8px;border:1.5px solid #d61f26;border-radius:8px;background:#fff7e6;color:#b91c1c;font-weight:700;font-size:9.4pt;text-align:center;line-height:1.5;white-space:nowrap;letter-spacing:-.1px}
+.q .ivs{margin:2px 0 2px}.q .ivh{display:inline-block;background:#fff200;color:#d61f26;font-weight:700;font-size:10pt;padding:0 6px;margin-bottom:2px}
+.q .aspb{margin:6px 0 2px;padding:5px 8px;border:1.5px solid #d61f26;border-radius:8px;background:#fff7e6;color:#b91c1c;font-weight:700;font-size:9.2pt;text-align:center;line-height:1.5;letter-spacing:-.1px}
 .q .aspb .pill{display:inline-block;background:#d61f26;color:#fff;border-radius:5px;padding:0 7px;margin:0 2px;line-height:1.45}
 .q ul.rl>li{font-size:9.6pt;line-height:1.28}
 .q ul.arr{margin-left:14px}.q ul.arr>li{padding-left:18px;font-size:9.6pt}.q ul.arr>li::before{content:"➢";position:absolute;left:0;color:#0b3d6e}
@@ -412,7 +420,7 @@ $("mst").addEventListener("input",()=>{ const v=$("mst").value.replace(/\s/g,"")
 const ddmmyyyy = v => { const [y,m,d]=(v||"").split("-"); return y?`${d}/${m}/${y}`:""; };
 /* ---------- thông tin sản phẩm: gói, % giảm, tặng tháng ---------- */
 const st = {};   // st[mau][ti] = {pkg, pct:{y}, gift:{y}, pct2:{y}}
-const S = (k,ti) => ((st[k]=st[k]||{})[ti] = st[k][ti] || {pkg:TPL[k].tables[ti].pkg, pct:{}, gift:{}, giftOn:{}, pct2:{}, cus:{on:false, lbl:"Tổng tiền thanh toán", tag:"", color:"dec", v:{}}});
+const S = (k,ti) => ((st[k]=st[k]||{})[ti] = st[k][ti] || {pkg:TPL[k].tables[ti].pkg, pct:{}, gift:{}, giftOn:{}, pct2:{}, cus:{on:false, lbl:"Tổng tiền thanh toán", tag:"", color:"dec", v:{}}, inv:{on:false, v:{}}, proc:{on:false, v:{}}});
 const kindOf = (k,ti) => SME_MODS[TPL[k].tables[ti].pkg] ? "sme" : "amis";
 const pprice = id => prices.__pkg[id] || 0;
 let loai = lsGet("nktrinh_bg_loai")==="le" ? "le" : (lsGet("nktrinh_bg_loai")==="bo" ? "bo" : "le");
@@ -439,7 +447,10 @@ function calc(k, ti){
   const d3 = a2.map(v=>Math.min(v, promo.amt));
   const tot = a2.map((v,c)=>v-d3[c]);
   const gs = T.cols.map((y,c)=>giftState(s,T,tdef,y,c));
-  const g = gs.map(x=> x.on && x.n ? `+ Tặng ${x.n} tháng` : "");
+  const g = T.cols.map((y,c)=>{ const L=[]; const x=gs[c]; if(x.on&&x.n) L.push(`+ Tặng ${x.n} tháng`);
+    if(s.inv.on && num(s.inv.v[y])) L.push(`+ Tặng ${fmt(num(s.inv.v[y]))} HĐ GTGT`);
+    if(s.proc.on && num(s.proc.v[y])) L.push(`+ Tặng ${fmt(num(s.proc.v[y]))} lượt xử lý HĐ`);
+    return L; });
   const rows = [{k:"ng", lbl:"Nguyên giá", v:ng}];
   if(r2>0) rows.push({k:"dc", lbl:`Ưu đãi giảm ${pctTxt(r2)}% từ năm thứ 2`, v:d1});
   if(promo.pct>0) rows.push({k:"dc", lbl:`Giảm thêm ${pctTxt(promo.pct)}%${T.cols.some(y=>y===1)?" (gói từ 2 năm)":""}`, v:d2});
@@ -471,6 +482,10 @@ function renderProd(){
        <td><div class="gift"><input type="checkbox" data-f="giftOn" data-y="${yy}" ${gs.on?"checked":""} aria-label="Có tặng tháng gói ${yy} năm"><input data-f="gift" data-y="${yy}" inputmode="numeric" value="${gs.n}" ${gs.on?"":"disabled"} aria-label="Số tháng tặng gói ${yy} năm"><span>tháng</span></div></td>
        <td class="out"><span id="o_${ti}_${yy}">${fmt(tot.v[c])}</span><span class="sub" id="s_${ti}_${yy}">giảm ${fmt(tot.saved[c])}</span></td></tr>`; }).join("")}
      </tbody></table>
+     <div class="cusbox">
+      ${[["inv","Tặng hóa đơn GTGT","số HĐ"],["proc","Tặng lượt xử lý hóa đơn","số lượt"]].map(([f,lb,ph])=>`<label class="chk" style="border:0;padding:0;background:none;display:flex"><input type="checkbox" data-f="${f}On" ${s[f].on?"checked":""}> ${lb}</label>
+      ${s[f].on?`<div class="pin" style="grid-template-columns:repeat(${Math.min(y.length,4)},minmax(0,1fr));margin:4px 0 8px">${y.map(yy=>`<label>${yy} năm<input type="text" data-f="${f}V" data-y="${yy}" inputmode="numeric" value="${s[f].v[yy]?fmt(num(s[f].v[yy])):""}" placeholder="${ph}"></label>`).join("")}</div>`:""}`).join("")}
+     </div>
      <div class="cusbox"><label class="chk" style="border:0;padding:0;background:none"><input type="checkbox" data-f="cusOn" ${s.cus.on?"checked":""}> Thêm dòng tùy chỉnh (gõ gì cũng được)</label>
      ${s.cus.on?`<div class="pin"><label>Tên dòng<input type="text" data-f="cusLbl" value="${esc(s.cus.lbl)}" style="text-align:left"></label><label>Nhãn / ngày<input type="text" data-f="cusTag" value="${esc(s.cus.tag)}" placeholder="Ví dụ: Từ tháng 01/2027" style="text-align:left"></label></div>
       <div class="pin" style="grid-template-columns:repeat(${Math.min(y.length,4)},minmax(0,1fr))">${y.map(yy=>`<label>${yy} năm<input type="text" data-f="cusV" data-y="${yy}" value="${esc(s.cus.v[yy]||"")}" placeholder="gõ tự do"></label>`).join("")}</div>
@@ -496,6 +511,8 @@ $("prodBox").addEventListener("input", e=>{
   if(f==="gift"){ s.gift[yy]=Math.min(36,num(t.value)); return later(); }
   if(f==="giftOn"){ s.giftOn[yy]=t.checked; renderProd(); return render(); }
   if(f==="cusOn"){ s.cus.on=t.checked; renderProd(); return render(); }
+  if(f==="invOn"||f==="procOn"){ s[f.slice(0,-2)].on=t.checked; renderProd(); return render(); }
+  if(f==="invV"||f==="procV"){ s[f.slice(0,-1)].v[yy]=num(t.value); return later(); }
   if(f==="cusLbl"){ s.cus.lbl=t.value; return later(); }
   if(f==="cusTag"){ s.cus.tag=t.value; return later(); }
   if(f==="cusV"){ s.cus.v[yy]=t.value; return later(); }
@@ -507,7 +524,7 @@ function cell(r, c, yrs, tb){
   if(r.k==="py"){ const ref=tb.find(x=>x.k==="total"); const i=yrs.idx[c]; return ref&&ref.v? fmt(Math.round(ref.v[i]/yrs.y[c])) : ""; }
   const i=yrs.idx[c];
   if(r.k==="cus"){ const t=String(r.txt[i]||"").trim(); return t ? `<span class="amt">${esc(/^[\d.,\s]+$/.test(t)&&num(t)?fmt(num(t)):t)}</span>` : ""; }
-  const v=r.v?r.v[i]:0; const g=r.g&&r.g[i] ? `<br><span class="tag red">${esc(r.g[i])}</span>` : "";
+  const v=r.v?r.v[i]:0; const gl=r.g?[].concat(r.g[i]||[]):[]; const g=gl.map(t=>`<br><span class="tag red">${esc(t)}</span>`).join("");
   if(r.k==="ng") return `<span class="strike">${fmt(v)}</span>`;
   if(r.k==="dc") return v ? `<span class="neg">-${fmt(v)}</span>` : "–";
   return `<span class="amt">${fmt(v)}</span>${g}`;
@@ -578,7 +595,9 @@ function blocks(){
    <div class="date">Hà Nội, ngày ${ddmmyyyy($("ngay").value)}</div>
    <div class="title"><h1>${T.t1}</h1><p>${T.t2}</p></div>${T.notice?`<div class="notice">${T.notice}</div>`:""}
    <div class="to">${cus}<div>${T.intro}</div></div>`;
-  const s1 = `<h2>1. Thông tin mua hàng</h2>${T.tables.map((_,i)=>tableHtml(mau,i)).join("")}<div class="unit">Đơn vị: VNĐ</div>${addonHtml()}`;
+  const ivL = ($("ivTxt").value||"").split(/\r?\n/).map(x=>x.trim().replace(/^[-–•]\s*/,"")).filter(Boolean);
+  const ivs = $("ivOn").checked && ivL.length ? `<div class="ivs"><span class="ivh">${esc($("ivTitle").value||"")}</span><ul class="dash rl">${ivL.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+  const s1 = `<h2>1. Thông tin mua hàng</h2>${T.tables.map((_,i)=>tableHtml(mau,i)).join("")}<div class="unit">Đơn vị: VNĐ</div>${addonHtml()}${ivs}`;
   const amisT = T.tables.some(t=>PKG_ADD[t.pkg]!=null);
   const mm = ($("ngay").value||"").slice(5,7).replace(/^0/,"") || String(new Date().getMonth()+1);
   const banner = amisT && $("aspOn").checked ? `<div class="aspb">★ KH triển khai AMIS KT trong <span class="pill">tháng ${mm}</span>: Được hỗ trợ cập nhật tool chuyển dữ liệu từ ASP sang AMIS KT <span class="pill">hoàn toàn miễn phí</span></div>` : "";
@@ -704,6 +723,18 @@ $("tQ").onclick=()=>{ $("vQ").classList.remove("hidden"); $("vP").classList.add(
 $("tP").onclick=()=>{ $("vP").classList.remove("hidden"); $("vQ").classList.add("hidden"); $("tP").classList.add("on"); $("tQ").classList.remove("on"); renderEdit(); };
 
 { const sv=lsGet("nktrinh_bg_upd"); $("upd").value = (typeof sv==="string" && sv.trim()) ? sv : UPD_DEF.join("\n"); }
+const IV_T = "* Dịch vụ xử lý hóa đơn đầu vào:";
+const IV_DEF = ["Tự động tải, lưu trữ hóa đơn đầu vào trên một hệ thống dễ dàng tìm kiếm, tra cứu, in ấn hóa đơn",
+ "Kiểm tra, cảnh báo rủi ro hóa đơn (Cảnh báo ngay NCC có dấu hiệu ngừng hoạt động, rủi ro thuế, đảm bảo hóa đơn đầu vào hợp lệ trước khi hạch toán)",
+ "Hỗ trợ đối chiếu, rà soát hóa đơn, hạn chế bỏ sót chứng từ - lập báo cáo số liệu chuẩn chỉnh",
+ "Tự động hóa nhập liệu, hạch toán chứng từ ngay trên phần mềm kế toán, tiết kiệm thời gian cho kế toán",
+ "Xuất khẩu file Excel chi tiết từng mặt hàng hóa mua vào, bán ra theo ngày/tháng/năm.",
+ "Tiết kiệm thời gian cho DN, giảm áp lực mùa quyết toán."];
+{ const iv=lsGet("nktrinh_bg_iv")||{}; $("ivOn").checked=!!iv.on; $("ivTitle").value=iv.title||IV_T; $("ivTxt").value=(typeof iv.txt==="string"&&iv.txt.trim())?iv.txt:IV_DEF.join("\n"); $("ivBox").classList.toggle("hidden",!iv.on); }
+const ivSave=()=>lsSet("nktrinh_bg_iv",{on:$("ivOn").checked,title:$("ivTitle").value,txt:$("ivTxt").value});
+$("ivOn").addEventListener("change",()=>{ $("ivBox").classList.toggle("hidden",!$("ivOn").checked); ivSave(); render(); });
+["ivTitle","ivTxt"].forEach(id=>$(id).addEventListener("input",()=>{ ivSave(); clearTimeout(render.t); render.t=setTimeout(render,250); }));
+$("ivReset").onclick=()=>{ $("ivTitle").value=IV_T; $("ivTxt").value=IV_DEF.join("\n"); ivSave(); render(); };
 { const a=lsGet("nktrinh_bg_asp"); if(a===false) $("aspOn").checked=false; }
 $("aspOn").addEventListener("change", ()=>{ lsSet("nktrinh_bg_asp",$("aspOn").checked); render(); });
 $("upd").addEventListener("input", ()=>{ lsSet("nktrinh_bg_upd",$("upd").value); clearTimeout(render.t); render.t=setTimeout(render,250); });
