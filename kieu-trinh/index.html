@@ -82,6 +82,9 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 .ptab .y{font-weight:700;white-space:nowrap}
 .ptab .sub{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .pin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.pin label{display:grid;gap:3px;font-size:13px;color:var(--mute);font-weight:600}.pin input{min-height:42px;padding:6px 10px;font-size:16px;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:8px;width:100%}
+.gift{display:flex;align-items:center;gap:6px}.gift input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);flex:none}.gift input[data-f=gift]{width:56px;flex:none}.gift input:disabled{opacity:.4}.gift span{font-size:12px;color:var(--mute)}
+.cusbox{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.chip2{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;min-height:36px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
 .prod .rst{margin-top:6px;background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0;min-height:36px;font-size:13px;text-decoration:underline}
 .addon{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 .addon .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
@@ -389,15 +392,21 @@ $("mst").addEventListener("input",()=>{ const v=$("mst").value.replace(/\s/g,"")
 const ddmmyyyy = v => { const [y,m,d]=(v||"").split("-"); return y?`${d}/${m}/${y}`:""; };
 /* ---------- thông tin sản phẩm: gói, % giảm, tặng tháng ---------- */
 const st = {};   // st[mau][ti] = {pkg, pct:{y}, gift:{y}, pct2:{y}}
-const S = (k,ti) => ((st[k]=st[k]||{})[ti] = st[k][ti] || {pkg:TPL[k].tables[ti].pkg, pct:{}, gift:{}, pct2:{}});
+const S = (k,ti) => ((st[k]=st[k]||{})[ti] = st[k][ti] || {pkg:TPL[k].tables[ti].pkg, pct:{}, gift:{}, giftOn:{}, pct2:{}, cus:{on:false, lbl:"Tổng tiền thanh toán", tag:"", color:"dec", v:{}}});
 const kindOf = (k,ti) => SME_MODS[TPL[k].tables[ti].pkg] ? "sme" : "amis";
 const pprice = id => prices.__pkg[id] || 0;
 let loai = lsGet("nktrinh_bg_loai")==="le" ? "le" : (lsGet("nktrinh_bg_loai")==="bo" ? "bo" : "le");
 const eff = id => (loai==="bo" && PKG_ADD[id]!=null) ? "B"+id : id;
 const parsePct = v => { const x=parseFloat(String(v).replace(",",".")); return Number.isFinite(x)?Math.min(100,Math.max(0,x)):0; };
 const pctTxt = x => (Math.round(x*100)/100).toString().replace(".",",");
-const promo = {y2:true, pct:0, amt:0};
+const promo = {y2:true, pct:0, amt:0, tag:null};
 const y2rate = () => Number.isFinite(prices.__y2) ? prices.__y2 : 10;
+function giftState(s, T, tdef, y, c){
+  const def = num((tdef.g||[])[c]);
+  const n = s.gift[y]!=null ? s.gift[y] : (def||1);
+  const on = s.giftOn[y]!=null ? s.giftOn[y] : def>0;
+  return {n, on};
+}
 function calc(k, ti){
   const T=TPL[k], tb=T.tables[ti], pr=prices[k][ti], s=S(k,ti);
   const P = pprice(eff(s.pkg)), r2 = promo.y2 ? y2rate() : 0;
@@ -405,58 +414,80 @@ function calc(k, ti){
   const ng = T.cols.map(y=>P*y);
   const d1 = T.cols.map(y=>Math.round(P*(y-1)*r2/100));
   const a1 = ng.map((v,c)=>v-d1[c]);
-  const d2 = a1.map(v=>Math.round(v*promo.pct/100));
+  const d2 = a1.map((v,c)=> T.cols[c]>=2 ? Math.round(v*promo.pct/100) : 0);
   const a2 = a1.map((v,c)=>v-d2[c]);
   const d3 = a2.map(v=>Math.min(v, promo.amt));
   const tot = a2.map((v,c)=>v-d3[c]);
-  const giftDef = T.cols.map((y,c)=>num((tdef.g||[])[c]));
-  const g = T.cols.map((y,c)=>{ const n = s.gift[y]!=null ? s.gift[y] : giftDef[c]; return n?`+ Tặng ${n} tháng`:""; });
+  const gs = T.cols.map((y,c)=>giftState(s,T,tdef,y,c));
+  const g = gs.map(x=> x.on && x.n ? `+ Tặng ${x.n} tháng` : "");
   const rows = [{k:"ng", lbl:"Nguyên giá", v:ng}];
   if(r2>0) rows.push({k:"dc", lbl:`Ưu đãi giảm ${pctTxt(r2)}% từ năm thứ 2`, v:d1});
-  if(promo.pct>0) rows.push({k:"dc", lbl:`Giảm thêm ${pctTxt(promo.pct)}%`, v:d2});
+  if(promo.pct>0) rows.push({k:"dc", lbl:`Giảm thêm ${pctTxt(promo.pct)}%${T.cols.some(y=>y===1)?" (gói từ 2 năm)":""}`, v:d2});
   if(promo.amt>0) rows.push({k:"dc", lbl:`Giảm thêm ${fmt(promo.amt)} đ`, v:d3});
-  rows.push({k:"total", lbl:"Tổng tiền thanh toán", tag:tdef.tag||"", v:tot, g, giftDef, saved:ng.map((v,c)=>v-tot[c])});
+  rows.push({k:"total", lbl:"Tổng tiền thanh toán", tag: promo.tag!=null ? promo.tag : (tdef.tag||""), v:tot, g, gs, saved:ng.map((v,c)=>v-tot[c])});
+  if(s.cus.on) rows.push({k:"cus", cls:s.cus.color, lbl:s.cus.lbl, tag:s.cus.tag, txt:T.cols.map(y=>s.cus.v[y]||"")});
   if(tb.rows.some(r=>r.k==="py")) rows.push({k:"py", lbl:"Số tiền/năm"});
   return rows;
 }
+const defTag = () => { const T=TPL[mau], tb=T.tables[0], j=tb.rows.findIndex(r=>r.k==="total"); return prices[mau][0][j].tag||""; };
 function renderProd(){
   const T=TPL[mau], y=colsOf(mau);
+  const tagV = promo.tag!=null ? promo.tag : defTag();
   const head = `<div class="prod promo"><h3>Chương trình khuyến mãi</h3>
     <label class="chk" style="border:0;padding:0;background:none"><input type="checkbox" id="pY2" ${promo.y2?"checked":""}> Giảm ${pctTxt(y2rate())}% từ năm thứ 2 (mặc định)</label>
     <div class="pin"><label>Giảm thêm (%)<input type="text" id="pPct" inputmode="decimal" value="${promo.pct?pctTxt(promo.pct):""}" placeholder="0"></label>
     <label>Giảm thêm (đồng)<input type="text" id="pAmt" inputmode="numeric" value="${promo.amt?fmt(promo.amt):""}" placeholder="0"></label></div>
-    <p class="hint">Tính lũy kế: nguyên giá → trừ ${pctTxt(y2rate())}% từ năm thứ 2 → trừ tiếp % giảm thêm → trừ số tiền giảm thêm.</p></div>`;
+    <p class="hint">Tính lũy kế: nguyên giá → trừ ${pctTxt(y2rate())}% từ năm thứ 2 → trừ tiếp % giảm thêm (gói 1 năm không áp dụng) → trừ số tiền giảm thêm.</p>
+    <div class="pin" style="grid-template-columns:minmax(0,1fr)"><label>Ngày ghi ở dòng "Tổng tiền thanh toán"<input type="text" id="pTag" value="${esc(tagV)}" placeholder="Ví dụ: Thanh toán ngày 21/12/2026" style="text-align:left"></label></div>
+    <div class="chips" style="margin-top:6px"><button type="button" class="chip2" data-tag="today">Thanh toán ngày hôm nay</button><button type="button" class="chip2" data-tag="">Để trống</button><button type="button" class="chip2" data-tag="def">Theo mẫu</button></div></div>`;
   $("prodBox").innerHTML = head + T.tables.map((tb,ti)=>{
     const s=S(mau,ti), rows=calc(mau,ti), tot=rows.find(r=>r.k==="total");
     const list=PKGS[kindOf(mau,ti)];
     return `<div class="prod" data-ti="${ti}"><h3>${esc(T.tables.length>1?(ti?"Bảng II":"Bảng I"):"Gói phần mềm")}</h3>
      <div class="pk">${list.map(p=>`<button type="button" data-pkg="${p.id}" aria-pressed="${p.id===s.pkg}"><b>${esc(p.name)}</b><span>${fmt(pprice(eff(p.id)))} đ/năm</span></button>`).join("")}</div>
-     <table class="ptab"><thead><tr><th>Thời hạn</th><th>Tặng (tháng)</th><th style="text-align:right">Thanh toán</th></tr></thead><tbody>
-     ${y.map(yy=>{ const c=T.cols.indexOf(yy);
+     <table class="ptab"><thead><tr><th>Thời hạn</th><th>Tặng thêm</th><th style="text-align:right">Thanh toán</th></tr></thead><tbody>
+     ${y.map(yy=>{ const c=T.cols.indexOf(yy), gs=tot.gs[c];
        return `<tr><td class="y">${yy} năm<span class="sub">${fmt(pprice(eff(s.pkg))*yy)}</span></td>
-       <td><input data-f="gift" data-y="${yy}" inputmode="numeric" value="${s.gift[yy]!=null?s.gift[yy]:tot.giftDef[c]||0}" aria-label="Tặng thêm tháng gói ${yy} năm"></td>
+       <td><div class="gift"><input type="checkbox" data-f="giftOn" data-y="${yy}" ${gs.on?"checked":""} aria-label="Có tặng tháng gói ${yy} năm"><input data-f="gift" data-y="${yy}" inputmode="numeric" value="${gs.n}" ${gs.on?"":"disabled"} aria-label="Số tháng tặng gói ${yy} năm"><span>tháng</span></div></td>
        <td class="out"><span id="o_${ti}_${yy}">${fmt(tot.v[c])}</span><span class="sub" id="s_${ti}_${yy}">giảm ${fmt(tot.saved[c])}</span></td></tr>`; }).join("")}
-     </tbody></table></div>`; }).join("");
+     </tbody></table>
+     <div class="cusbox"><label class="chk" style="border:0;padding:0;background:none"><input type="checkbox" data-f="cusOn" ${s.cus.on?"checked":""}> Thêm dòng tùy chỉnh (gõ gì cũng được)</label>
+     ${s.cus.on?`<div class="pin"><label>Tên dòng<input type="text" data-f="cusLbl" value="${esc(s.cus.lbl)}" style="text-align:left"></label><label>Nhãn / ngày<input type="text" data-f="cusTag" value="${esc(s.cus.tag)}" placeholder="Ví dụ: Từ tháng 01/2027" style="text-align:left"></label></div>
+      <div class="pin" style="grid-template-columns:repeat(${Math.min(y.length,4)},minmax(0,1fr))">${y.map(yy=>`<label>${yy} năm<input type="text" data-f="cusV" data-y="${yy}" value="${esc(s.cus.v[yy]||"")}" placeholder="gõ tự do"></label>`).join("")}</div>
+      <div class="chips" style="margin-top:6px"><label class="chk"><input type="radio" name="cc${ti}" data-f="cusColor" value="dec" ${s.cus.color==="dec"?"checked":""}> Màu xanh</label><label class="chk"><input type="radio" name="cc${ti}" data-f="cusColor" value="total" ${s.cus.color==="total"?"checked":""}> Màu đỏ</label></div>`:""}</div>
+     </div>`; }).join("");
 }
 function updOut(){ const T=TPL[mau]; T.tables.forEach((_,ti)=>{ const tot=calc(mau,ti).find(r=>r.k==="total");
   colsOf(mau).forEach(yy=>{ const c=T.cols.indexOf(yy); const a=$(`o_${ti}_${yy}`); if(a) a.textContent=fmt(tot.v[c]); const b=$(`s_${ti}_${yy}`); if(b) b.textContent="giảm "+fmt(tot.saved[c]); }); }); }
+const later = () => { clearTimeout(render.t); render.t=setTimeout(render,200); };
 $("prodBox").addEventListener("click", e=>{
+  const tg=e.target.closest("button[data-tag]");
+  if(tg){ const v=tg.dataset.tag; promo.tag = v==="def" ? null : v==="today" ? "Thanh toán ngày "+ddmmyyyy($("ngay").value) : ""; renderProd(); render(); return; }
   const box=e.target.closest(".prod[data-ti]"); if(!box) return; const ti=+box.dataset.ti, s=S(mau,ti);
   const b=e.target.closest("button[data-pkg]"); if(b){ s.pkg=b.dataset.pkg; renderProd(); render(); }
 });
 $("prodBox").addEventListener("input", e=>{
-  const t=e.target;
-  if(t.id==="pY2"){ promo.y2=t.checked; }
-  else if(t.id==="pPct"){ promo.pct=parsePct(t.value); }
-  else if(t.id==="pAmt"){ promo.amt=num(t.value); }
-  else if(t.dataset.f==="gift"){ const ti=+t.closest(".prod").dataset.ti; S(mau,ti).gift[+t.dataset.y]=Math.min(36,num(t.value)); }
-  else return;
-  updOut(); clearTimeout(render.t); render.t=setTimeout(render,200);
+  const t=e.target, f=t.dataset.f;
+  if(t.id==="pY2"){ promo.y2=t.checked; updOut(); return later(); }
+  if(t.id==="pPct"){ promo.pct=parsePct(t.value); updOut(); return later(); }
+  if(t.id==="pAmt"){ promo.amt=num(t.value); updOut(); return later(); }
+  if(t.id==="pTag"){ promo.tag=t.value; return later(); }
+  if(!f) return; const s=S(mau,+t.closest(".prod").dataset.ti), yy=+t.dataset.y;
+  if(f==="gift"){ s.gift[yy]=Math.min(36,num(t.value)); return later(); }
+  if(f==="giftOn"){ s.giftOn[yy]=t.checked; renderProd(); return render(); }
+  if(f==="cusOn"){ s.cus.on=t.checked; renderProd(); return render(); }
+  if(f==="cusLbl"){ s.cus.lbl=t.value; return later(); }
+  if(f==="cusTag"){ s.cus.tag=t.value; return later(); }
+  if(f==="cusV"){ s.cus.v[yy]=t.value; return later(); }
+  if(f==="cusColor"){ s.cus.color=t.value; return render(); }
 });
-$("prodBox").addEventListener("change", e=>{ if(e.target.id==="pAmt" && promo.amt) e.target.value=fmt(promo.amt); });
+$("prodBox").addEventListener("change", e=>{ if(e.target.id==="pAmt" && promo.amt) e.target.value=fmt(promo.amt);
+  if(e.target.dataset.f==="cusV"){ const v=e.target.value.trim(); if(/^[\d.,\s]+$/.test(v)&&num(v)){ e.target.value=fmt(num(v)); S(mau,+e.target.closest(".prod").dataset.ti).cus.v[+e.target.dataset.y]=e.target.value; render(); } } });
 function cell(r, c, yrs, tb){
   if(r.k==="py"){ const ref=tb.find(x=>x.k==="total"); const i=yrs.idx[c]; return ref&&ref.v? fmt(Math.round(ref.v[i]/yrs.y[c])) : ""; }
-  const i=yrs.idx[c]; const v=r.v?r.v[i]:0; const g=r.g&&r.g[i] ? `<br><span class="tag red">${esc(r.g[i])}</span>` : "";
+  const i=yrs.idx[c];
+  if(r.k==="cus"){ const t=String(r.txt[i]||"").trim(); return t ? `<span class="amt">${esc(/^[\d.,\s]+$/.test(t)&&num(t)?fmt(num(t)):t)}</span>` : ""; }
+  const v=r.v?r.v[i]:0; const g=r.g&&r.g[i] ? `<br><span class="tag red">${esc(r.g[i])}</span>` : "";
   if(r.k==="ng") return `<span class="strike">${fmt(v)}</span>`;
   if(r.k==="dc") return v ? `<span class="neg">-${fmt(v)}</span>` : "–";
   return `<span class="amt">${fmt(v)}</span>${g}`;
@@ -469,8 +500,9 @@ function tableHtml(k, ti){
   let n=0;
   const body=rows.map(r=>{
     const stt = r.k==="py" ? "" : (++n);
-    const tag = r.tag ? `<br><span class="tag ${r.k==="dec"?"green":"red"}">${esc(r.tag)}</span>` : "";
-    return `<tr class="${r.k}"><td class="c">${stt}</td><td><span class="lbl">${esc(r.lbl)}</span>${r.k==="ng"||r.k==="py"?"":tag}</td>${y.map((_,c)=>`<td class="n">${cell(r,c,yrs,rows)}</td>`).join("")}</tr>`;
+    const cls = r.k==="cus" ? r.cls : r.k;
+    const tag = r.tag ? `<br><span class="tag ${cls==="dec"?"green":"red"}">${esc(r.tag)}</span>` : "";
+    return `<tr class="${cls}"><td class="c">${stt}</td><td><span class="lbl">${esc(r.lbl)}</span>${r.k==="ng"||r.k==="py"?"":tag}</td>${y.map((_,c)=>`<td class="n">${cell(r,c,yrs,rows)}</td>`).join("")}</tr>`;
   }).join("");
   const secT = /Gói /.test(tb.sec||"") ? tb.sec.replace(/Gói .*/,(loai==="bo"&&PKG_ADD[S(k,ti).pkg]!=null?"Bộ giải pháp – Gói ":"Gói ")+pkgName(S(k,ti).pkg)) : tb.sec;
   return `${secT?`<div class="sec">${esc(secT)}</div>`:""}<div class="desc">${pkgDesc(eff(S(k,ti).pkg))}</div>
