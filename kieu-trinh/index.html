@@ -128,6 +128,12 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
     <h2 style="margin-top:22px">4. Thông tin sản phẩm</h2>
     <div class="f"><span class="lt">Thời hạn đưa vào báo giá</span><div class="chips" id="colBox"></div></div>
     <div id="prodBox"></div>
+
+    <h2 style="margin-top:22px">5. Quy định chung</h2>
+    <div class="f"><label for="upd">Mục "Cập nhật kịp thời các thay đổi mới nhất về chế độ kế toán, chính sách thuế"</label>
+      <textarea id="upd" rows="9" style="text-transform:none;min-height:200px"></textarea>
+      <p class="hint" id="updHint">Mỗi dòng là một ý có dấu ✔. Chữ "Đã đáp ứng", "Đã cập nhật" ở đầu dòng tự in đậm.</p>
+      <button type="button" class="btn alt" id="updReset" style="margin-top:6px">Về nội dung chuẩn</button></div>
     <div class="f hidden"><span class="lt">Dịch vụ kèm theo</span>
       <div class="addon"><label class="chk" style="border:0;padding:0"><input type="checkbox" id="aInv"> Hóa đơn đầu vào</label>
         <div class="two" id="aInvF"><label>Tên gói<input type="text" id="aInvName"></label><label>Đơn giá gốc (đ)<input type="text" id="aInvPrice" inputmode="numeric"></label><label>Giảm (%)<input type="text" id="aInvPct" inputmode="numeric"></label><label>Thành tiền<input type="text" id="aInvTotal" readonly></label></div></div>
@@ -206,6 +212,9 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 .q ul.ck>li::before{content:"✓";position:absolute;left:0;color:#0b8a4a;font-weight:700}
 .q ul.dash>li::before{content:"–";position:absolute;left:2px;color:#0b5fa5;font-weight:700}
 .q ul.sub{margin-left:10px}.q ul.sub li{font-style:italic;font-size:8.5pt}
+.q ul.rl>li{font-size:9.6pt;line-height:1.35}
+.q ul.arr{margin-left:14px}.q ul.arr>li{padding-left:18px;font-size:9.6pt}.q ul.arr>li::before{content:"➢";position:absolute;left:0;color:#0b3d6e}
+.q ul.ok{margin:1px 0 2px 16px}.q ul.ok>li{padding-left:18px;font-size:9.4pt;line-height:1.38}.q ul.ok>li::before{content:"✔";position:absolute;left:0;color:#0b3d6e;font-weight:700}
 .q ol{list-style:none;margin:0;padding:0}.q ol li{position:relative;padding-left:58px;font-size:9.2pt;line-height:1.4;margin:1px 0}.q ol li b.st{position:absolute;left:0;color:#0b5fa5}
 .q .pay{border:1.5px solid #0b5fa5;border-radius:8px;padding:5px 14px;margin:3px 0 4px 58px;background:rgba(239,246,255,.92)}
 .q table.bank{background:transparent;font-size:10pt;margin:0}.q table.bank td{border:none;padding:1.5px 6px;vertical-align:baseline}
@@ -263,7 +272,13 @@ const R_UP = {t:"Trường hợp khách hàng muốn chuyển đổi lên gói n
 const R_USER = {t:"Số lượng người dùng tại mỗi gói là số lượng cố định, quý khách hàng có thể tăng thêm người dùng tại mỗi gói bằng cách mua thêm người dùng của gói sản phẩm tương ứng."};
 const R_SMEDATA = {t:"KH đang dùng MISA SME bản cũ (offline), MISA hỗ trợ chuyển dữ liệu năm 2026 lên AMIS KT online (nếu có), dữ liệu từ 2025 trở về trước vẫn lưu trữ ở phần mềm SME."};
 const R_ONLINE = {t:"Làm việc mọi lúc, mọi nơi trên nền tảng online, dữ liệu được đồng bộ tức thời giữa các người dùng, giúp xử lý công việc liền mạch, không gián đoạn. Dữ liệu được bảo mật, an toàn tuyệt đối."};
-const RULES_AMIS = {sec:"MISA AMIS KT 2026 Online:", items:[R_FEE,{t:"Trong thời gian thuê bao, Quý khách sẽ được:", chk:CHK(SUB4)},R_UP,R_USER,R_SMEDATA]};
+const UPD_DEF = [
+ "Đã đáp ứng ký phát hành hóa đơn theo chuẩn SHA-256.",
+ "Đã cập nhật Thông tư 99/2025/TT-BTC và dự kiến Thông tư mới thay thế Thông tư 133 sắp tới.",
+ "Đã cập nhật tờ khai thuế GTGT theo Thông tư 89/2026/TT-BTC.",
+ "Đã cập nhật Nghị định số 70/2025/NĐ-CP: khi xuất hóa đơn điện tử cho cá nhân không có MST, có thể ghi số định danh cá nhân/CCCD của người mua thay cho MST. Lập hóa đơn thay thế/điều chỉnh ngay trên phần mềm kế toán.",
+ "Đã cập nhật Nghị định 254/2026/NĐ-CP quy định về hóa đơn điện tử và chứng từ điện tử, tập trung vào đối tượng sử dụng, thời điểm lập hóa đơn, nội dung hóa đơn, xử lý hóa đơn sai sót, chứng từ điện tử và trách nhiệm của doanh nghiệp, người bán, người mua trong việc lập, quản lý và lưu trữ hóa đơn, chứng từ theo quy định pháp luật."];
+const RULES_AMIS = {sec:"MISA AMIS KT 2026 Online:", items:[R_ONLINE,R_FEE,{t:"Trong thời gian thuê bao, Quý khách sẽ được:", chk:[{t:"<b>Cập nhật kịp thời các thay đổi mới nhất về chế độ kế toán, chính sách thuế:</b>", upd:true},{t:"Cập nhật liên tục các công nghệ tiên tiến và các tính năng tiện ích mới nhất của phần mềm"},{t:"Miễn phí thay đổi thông tin giấy phép sử dụng (tên công ty, địa chỉ)"}]},R_UP,R_USER,R_SMEDATA]};
 
 /* ---------- các mẫu & giá mặc định (T12/2026) ---------- */
 const G3 = ["","+ Tặng 1 tháng","+ Tặng 2 tháng","+ Tặng 3 tháng"];
@@ -299,7 +314,7 @@ const TPL = {
   ENT_mm:{name:"ENT_mm", sub:"Mua mới AMIS Enterprise", t1:"BÁO GIÁ PHẦN MỀM", t2:"AMIS KẾ TOÁN", notice:"",
     intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá phần mềm AMIS Kế toán 2026 như sau:", optCust:true,
     cols:[1,2,3], show:[1,2,3], file:"Bao_gia_AMIS_Ke_toan",
-    rules:{sec:"MISA AMIS KT 2026 Online:", items:[R_ONLINE,R_FEE,{t:"Trong thời gian thuê bao, Quý khách sẽ được:", chk:CHK()},R_UP,R_USER]},
+    rules:RULES_AMIS,
     tables:[{sec:"", pkg:"ENT", rows:[
       {k:"ng", lbl:"Nguyên giá", plain:true, v:[6450000,12900000,19350000]},
       {k:"total", lbl:"Tổng tiền thanh toán", tag:"Tháng 12/2026", v:[6450000,10416750,15351000], g:["","+ Tặng thêm 1 tháng","+ Tặng thêm 2 tháng"]}]}]},
@@ -343,6 +358,7 @@ function renderLoai(){
   const amis = TPL[mau].tables.some(t=>PKG_ADD[t.pkg]!=null);
   [...$("loaiBox").children].forEach(b=>{ b.setAttribute("aria-pressed", b.dataset.l===loai); const L=b.dataset.l==="bo"?PKGS.amisBo:PKGS.amis; b.querySelector("span").textContent=L.map(p=>p.name+" "+fmt(pprice(p.id))).join(" · "); });
   $("loaiBox").classList.toggle("off", !amis);
+  $("updHint").textContent = amis ? "Mỗi dòng là một ý có dấu ✔. Chữ \"Đã đáp ứng\", \"Đã cập nhật\" ở đầu dòng tự in đậm." : "Mẫu SME_ENT không có mục này trên báo giá.";
   $("loaiHint").textContent = amis ? (loai==="bo" ? "Bộ giải pháp: giá đã gồm hóa đơn GTGT và xử lý hóa đơn đầu vào kèm theo." : "PMKT lẻ: chỉ phần mềm kế toán.") : "Mẫu SME_ENT dùng bảng giá MISA SME, không chia loại gói.";
 }
 $("loaiBox").onclick = e => { const b=e.target.closest("button[data-l]"); if(!b) return; loai=b.dataset.l; lsSet("nktrinh_bg_loai",loai); renderLoai(); renderProd(); render(); };
@@ -520,9 +536,11 @@ function addonHtml(){
     <tr><td><b>Ngân hàng điện tử</b></td><td class="n">${esc($("aBankTx").value)}</td><td class="n">${esc($("aBankTerm").value)}</td><td class="n"><b>${b?fmt(b):"…"}</b></td></tr></tbody></table>`; }
   return h ? `<div class="sec" style="margin-top:6px">Dịch vụ kèm theo</div>${h}` : "";
 }
+function updLines(){ return ($("upd").value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean); }
+function updLi(t){ const m=t.match(/^(Đã đáp ứng|Đã cập nhật|Đã bổ sung|Đã hỗ trợ)(.*)$/i); return m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(t); }
 function rulesHtml(R){
-  const li = it => `<li>${it.t}${it.chk?`<ul class="ck">${it.chk.map(c=>`<li>${c.t}${c.sub?`<ul class="dash sub">${c.sub.map(s=>`<li>${s}</li>`).join("")}</ul>`:""}</li>`).join("")}</ul>`:""}</li>`;
-  return `<div class="sec">${R.sec}</div><ul class="dash">${R.items.map(li).join("")}</ul>`;
+  const li = it => `<li>${it.t}${it.chk?`<ul class="arr">${it.chk.map(c=>`<li>${c.t}${c.upd?`<ul class="ok">${updLines().map(x=>`<li>${updLi(x)}</li>`).join("")}</ul>`:""}</li>`).join("")}</ul>`:""}</li>`;
+  return `<ul class="dash rl">${R.items.map(li).join("")}</ul>`;
 }
 function payAmount(){
   const T=TPL[mau], y=colsOf(mau);
@@ -557,7 +575,7 @@ function blocks(){
    <div class="title"><h1>${T.t1}</h1><p>${T.t2}</p></div>${T.notice?`<div class="notice">${T.notice}</div>`:""}
    <div class="to">${cus}<div>${T.intro}</div></div>`;
   const s1 = `<h2>1. Thông tin mua hàng</h2>${T.tables.map((_,i)=>tableHtml(mau,i)).join("")}<div class="unit">Đơn vị: VNĐ</div>${addonHtml()}`;
-  const s2 = `<h2>2. Quy định chung</h2>${rulesHtml(T.rules)}`;
+  const s2 = `<h2>2. Quy định chung ${T.rules.sec}</h2>${rulesHtml(T.rules)}`;
   const s3 = `<h2>3. Quy trình triển khai phần mềm</h2>${stepsHtml(mst)}<div class="thanks">Xin chân thành cảm ơn Quý khách!</div>${FOOT}`;
   return [top, s1, s2, s3];
 }
@@ -678,6 +696,9 @@ $("pExport").onclick=exportQ;
 $("tQ").onclick=()=>{ $("vQ").classList.remove("hidden"); $("vP").classList.add("hidden"); $("tQ").classList.add("on"); $("tP").classList.remove("on"); render(); };
 $("tP").onclick=()=>{ $("vP").classList.remove("hidden"); $("vQ").classList.add("hidden"); $("tP").classList.add("on"); $("tQ").classList.remove("on"); renderEdit(); };
 
+{ const sv=lsGet("nktrinh_bg_upd"); $("upd").value = (typeof sv==="string" && sv.trim()) ? sv : UPD_DEF.join("\n"); }
+$("upd").addEventListener("input", ()=>{ lsSet("nktrinh_bg_upd",$("upd").value); clearTimeout(render.t); render.t=setTimeout(render,250); });
+$("updReset").onclick = ()=>{ $("upd").value=UPD_DEF.join("\n"); lsSet("nktrinh_bg_upd",""); render(); };
 renderLoai(); renderCols(); renderProd(); setMode(); render();
 document.fonts && document.fonts.ready.then(render);
 
