@@ -81,6 +81,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 .ptab .out{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ptab .y{font-weight:700;white-space:nowrap}
 .ptab .sub{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.pin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.pin label{display:grid;gap:3px;font-size:13px;color:var(--mute);font-weight:600}.pin input{min-height:42px;padding:6px 10px;font-size:16px;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:8px;width:100%}
 .prod .rst{margin-top:6px;background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0;min-height:36px;font-size:13px;text-decoration:underline}
 .addon{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 .addon .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
@@ -164,7 +165,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
       <button class="btn alt hidden" id="pExport" type="button">Tải bản dùng ngoài Claude</button>
       <span class="msg" id="pMsg"></span></div>
     <p class="hint" id="pExpHint" style="display:none">Bản tải về là 1 file HTML có sẵn bảng giá hiện tại. Mở bằng Chrome hoặc đưa lên trang web của nhóm thì ô MST tự lấy được thông tin từ VietQR. Để nút "Tạo hợp đồng" chạy, tải thêm bản hợp đồng ở trang Hợp đồng › Bảng giá › Tải bản cho team và để 2 file cùng một thư mục.</p>
-    <p class="hint">Sửa nhãn ngày (ví dụ "Tháng 01/2027"), giá và quà tặng tháng. Dòng "Số tiền/năm" tự tính. Dưới mỗi ô có % giảm so với nguyên giá để soát số.</p>
+    <p class="hint">Sửa giá gói, % giảm từ năm thứ 2, nhãn ngày (ví dụ "Tháng 01/2027") và số tháng tặng mặc định của từng mẫu.</p>
     <div id="pEdit"></div>
   </div>
 </section>
@@ -194,6 +195,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 .q tr.total td{background:#fff1f1;border-top:1.5px solid #d61f26;border-bottom:1.5px solid #d61f26}
 .q tr.total .lbl{color:#d61f26;font-weight:800}.q tr.total .amt{color:#d61f26;font-weight:900;font-size:12.5pt}
 .q tr.dec td{background:#ecfdf3}.q tr.dec .lbl{color:#166534;font-weight:700}.q tr.dec .amt{color:#166534;font-weight:800;font-size:11pt}
+.q tr.dc td{color:#166534;font-size:9.6pt}.q tr.dc .neg{color:#166534;font-weight:700}
 .q tr.py td{font-style:italic;color:#374151;font-size:9.3pt}
 .q .unit{text-align:right;font-style:italic;font-size:8.6pt;color:#4b5563;margin-top:2px}
 .q table.inv th{background:#0b5fa5}.q .note2{font-size:8.5pt;font-style:italic;color:#166534;background:#ecfdf3;line-height:1.3}
@@ -318,13 +320,14 @@ const TPL = {
 const ORDER = ["STD","PRO","PRO_STD","ENT_mm","STD_mm","SME_ENT"];
 const DEFAULT = JSON.parse(JSON.stringify(Object.fromEntries(ORDER.map(k=>[k,TPL[k].tables.map(t=>t.rows.map(r=>({tag:r.tag||"",v:r.v||null,g:r.g||null})))]))));
 DEFAULT.__pkg = Object.fromEntries(ALLPK().map(p=>[p.id,p.price]));
+DEFAULT.__y2 = 10;
 let prices = JSON.parse(JSON.stringify(DEFAULT));
 const PKEY = "nktrinh_bg_prices_v1";
 const STANDALONE = true;
 const EMBED = /*PR*/null/*PR_END*/;
 if(EMBED) applySaved(EMBED);
 { const loc=lsGet(PKEY); if(loc && (!EMBED || (loc.__t||"") > (EMBED.__t||""))) applySaved(loc); }
-function applySaved(p){ if(!p) return; if(p.__pkg) for(const id in prices.__pkg){ if(Number.isFinite(p.__pkg[id])) prices.__pkg[id]=p.__pkg[id]; } for(const k of ORDER){ if(!p[k]) continue; p[k].forEach((tb,i)=>tb.forEach((r,j)=>{ const d=prices[k]?.[i]?.[j]; if(!d||!r) return; if(typeof r.tag==="string") d.tag=r.tag; if(Array.isArray(r.v)&&d.v) d.v=d.v.map((x,c)=>Number.isFinite(r.v[c])?r.v[c]:x); if(Array.isArray(r.g)&&d.g) d.g=d.g.map((x,c)=>typeof r.g[c]==="string"?r.g[c]:x); })); } }
+function applySaved(p){ if(!p) return; if(Number.isFinite(p.__y2)) prices.__y2=p.__y2; if(p.__pkg) for(const id in prices.__pkg){ if(Number.isFinite(p.__pkg[id])) prices.__pkg[id]=p.__pkg[id]; } for(const k of ORDER){ if(!p[k]) continue; p[k].forEach((tb,i)=>tb.forEach((r,j)=>{ const d=prices[k]?.[i]?.[j]; if(!d||!r) return; if(typeof r.tag==="string") d.tag=r.tag; if(Array.isArray(r.v)&&d.v) d.v=d.v.map((x,c)=>Number.isFinite(r.v[c])?r.v[c]:x); if(Array.isArray(r.g)) d.g=(d.g||r.g.map(()=>"")).map((x,c)=>typeof r.g[c]==="string"?r.g[c]:x); })); } }
 
 /* ---------- trạng thái ---------- */
 let mau = lsGet("nktrinh_bg_mau") || "STD"; if(!TPL[mau]) mau="STD";
@@ -393,58 +396,69 @@ let loai = lsGet("nktrinh_bg_loai")==="le" ? "le" : (lsGet("nktrinh_bg_loai")===
 const eff = id => (loai==="bo" && PKG_ADD[id]!=null) ? "B"+id : id;
 const parsePct = v => { const x=parseFloat(String(v).replace(",",".")); return Number.isFinite(x)?Math.min(100,Math.max(0,x)):0; };
 const pctTxt = x => (Math.round(x*100)/100).toString().replace(".",",");
+const promo = {y2:true, pct:0, amt:0};
+const y2rate = () => Number.isFinite(prices.__y2) ? prices.__y2 : 10;
 function calc(k, ti){
   const T=TPL[k], tb=T.tables[ti], pr=prices[k][ti], s=S(k,ti);
-  const defP = pprice(tb.pkg), P = pprice(eff(s.pkg));
-  return tb.rows.map((r,j)=>{
-    const o=Object.assign({},r,{tag:pr[j].tag});
-    if(r.k==="ng") o.v=T.cols.map(y=>P*y);
-    else if(r.k==="total"||r.k==="dec"){
-      const map = r.k==="total"?s.pct:s.pct2;
-      o.v=T.cols.map((y,c)=>{ const ng=P*y, ratio = defP ? pr[j].v[c]/(defP*y) : 1;
-        if(map[y]!=null) return Math.round(ng*(1-map[y]/100));
-        return eff(s.pkg)===tb.pkg ? pr[j].v[c] : Math.round(ng*ratio/250)*250; });
-      o.pctDef=T.cols.map((y,c)=> defP ? (1-pr[j].v[c]/(defP*y))*100 : 0);
-      if(r.k==="total"){ o.g=T.cols.map((y,c)=>{ const n = s.gift[y]!=null ? s.gift[y] : num((pr[j].g||[])[c]); return n?`+ Tặng ${n} tháng`:""; });
-        o.giftDef=T.cols.map((y,c)=>num((pr[j].g||[])[c])); }
-    }
-    return o;
-  });
+  const P = pprice(eff(s.pkg)), r2 = promo.y2 ? y2rate() : 0;
+  const jt = tb.rows.findIndex(r=>r.k==="total"), tdef = pr[jt]||{};
+  const ng = T.cols.map(y=>P*y);
+  const d1 = T.cols.map(y=>Math.round(P*(y-1)*r2/100));
+  const a1 = ng.map((v,c)=>v-d1[c]);
+  const d2 = a1.map(v=>Math.round(v*promo.pct/100));
+  const a2 = a1.map((v,c)=>v-d2[c]);
+  const d3 = a2.map(v=>Math.min(v, promo.amt));
+  const tot = a2.map((v,c)=>v-d3[c]);
+  const giftDef = T.cols.map((y,c)=>num((tdef.g||[])[c]));
+  const g = T.cols.map((y,c)=>{ const n = s.gift[y]!=null ? s.gift[y] : giftDef[c]; return n?`+ Tặng ${n} tháng`:""; });
+  const rows = [{k:"ng", lbl:"Nguyên giá", v:ng}];
+  if(r2>0) rows.push({k:"dc", lbl:`Ưu đãi giảm ${pctTxt(r2)}% từ năm thứ 2`, v:d1});
+  if(promo.pct>0) rows.push({k:"dc", lbl:`Giảm thêm ${pctTxt(promo.pct)}%`, v:d2});
+  if(promo.amt>0) rows.push({k:"dc", lbl:`Giảm thêm ${fmt(promo.amt)} đ`, v:d3});
+  rows.push({k:"total", lbl:"Tổng tiền thanh toán", tag:tdef.tag||"", v:tot, g, giftDef, saved:ng.map((v,c)=>v-tot[c])});
+  if(tb.rows.some(r=>r.k==="py")) rows.push({k:"py", lbl:"Số tiền/năm"});
+  return rows;
 }
 function renderProd(){
   const T=TPL[mau], y=colsOf(mau);
-  $("prodBox").innerHTML = T.tables.map((tb,ti)=>{
-    const s=S(mau,ti), rows=calc(mau,ti), tot=rows.find(r=>r.k==="total"), dec=rows.find(r=>r.k==="dec");
+  const head = `<div class="prod promo"><h3>Chương trình khuyến mãi</h3>
+    <label class="chk" style="border:0;padding:0;background:none"><input type="checkbox" id="pY2" ${promo.y2?"checked":""}> Giảm ${pctTxt(y2rate())}% từ năm thứ 2 (mặc định)</label>
+    <div class="pin"><label>Giảm thêm (%)<input type="text" id="pPct" inputmode="decimal" value="${promo.pct?pctTxt(promo.pct):""}" placeholder="0"></label>
+    <label>Giảm thêm (đồng)<input type="text" id="pAmt" inputmode="numeric" value="${promo.amt?fmt(promo.amt):""}" placeholder="0"></label></div>
+    <p class="hint">Tính lũy kế: nguyên giá → trừ ${pctTxt(y2rate())}% từ năm thứ 2 → trừ tiếp % giảm thêm → trừ số tiền giảm thêm.</p></div>`;
+  $("prodBox").innerHTML = head + T.tables.map((tb,ti)=>{
+    const s=S(mau,ti), rows=calc(mau,ti), tot=rows.find(r=>r.k==="total");
     const list=PKGS[kindOf(mau,ti)];
     return `<div class="prod" data-ti="${ti}"><h3>${esc(T.tables.length>1?(ti?"Bảng II":"Bảng I"):"Gói phần mềm")}</h3>
      <div class="pk">${list.map(p=>`<button type="button" data-pkg="${p.id}" aria-pressed="${p.id===s.pkg}"><b>${esc(p.name)}</b><span>${fmt(pprice(eff(p.id)))} đ/năm</span></button>`).join("")}</div>
-     <table class="ptab"><thead><tr><th>Thời hạn</th><th>% giảm</th><th>Tặng (tháng)</th><th style="text-align:right">Thanh toán</th></tr></thead><tbody>
+     <table class="ptab"><thead><tr><th>Thời hạn</th><th>Tặng (tháng)</th><th style="text-align:right">Thanh toán</th></tr></thead><tbody>
      ${y.map(yy=>{ const c=T.cols.indexOf(yy);
        return `<tr><td class="y">${yy} năm<span class="sub">${fmt(pprice(eff(s.pkg))*yy)}</span></td>
-       <td><input data-f="pct" data-y="${yy}" inputmode="decimal" value="${pctTxt(s.pct[yy]!=null?s.pct[yy]:tot.pctDef[c])}" aria-label="% giảm gói ${yy} năm"></td>
        <td><input data-f="gift" data-y="${yy}" inputmode="numeric" value="${s.gift[yy]!=null?s.gift[yy]:tot.giftDef[c]||0}" aria-label="Tặng thêm tháng gói ${yy} năm"></td>
-       <td class="out" id="o_${ti}_${yy}">${fmt(tot.v[c])}</td></tr>`; }).join("")}
-     </tbody></table>
-     ${dec?`<table class="ptab"><thead><tr><th>Dòng xanh: ${esc(dec.tag)}</th><th>% giảm</th><th></th><th style="text-align:right">Thanh toán</th></tr></thead><tbody>
-     ${y.map(yy=>{ const c=T.cols.indexOf(yy); return `<tr><td class="y">${yy} năm</td><td><input data-f="pct2" data-y="${yy}" inputmode="decimal" value="${pctTxt(s.pct2[yy]!=null?s.pct2[yy]:dec.pctDef[c])}" aria-label="% giảm dòng xanh ${yy} năm"></td><td></td><td class="out" id="o2_${ti}_${yy}">${fmt(dec.v[c])}</td></tr>`; }).join("")}</tbody></table>`:""}
-     <button type="button" class="rst" data-rst="1">Về giá theo mẫu</button></div>`; }).join("");
+       <td class="out"><span id="o_${ti}_${yy}">${fmt(tot.v[c])}</span><span class="sub" id="s_${ti}_${yy}">giảm ${fmt(tot.saved[c])}</span></td></tr>`; }).join("")}
+     </tbody></table></div>`; }).join("");
 }
-function updOut(){ const T=TPL[mau]; T.tables.forEach((_,ti)=>{ const rows=calc(mau,ti), tot=rows.find(r=>r.k==="total"), dec=rows.find(r=>r.k==="dec");
-  colsOf(mau).forEach(yy=>{ const c=T.cols.indexOf(yy); const a=$(`o_${ti}_${yy}`); if(a) a.textContent=fmt(tot.v[c]); const b=$(`o2_${ti}_${yy}`); if(b&&dec) b.textContent=fmt(dec.v[c]); }); }); }
+function updOut(){ const T=TPL[mau]; T.tables.forEach((_,ti)=>{ const tot=calc(mau,ti).find(r=>r.k==="total");
+  colsOf(mau).forEach(yy=>{ const c=T.cols.indexOf(yy); const a=$(`o_${ti}_${yy}`); if(a) a.textContent=fmt(tot.v[c]); const b=$(`s_${ti}_${yy}`); if(b) b.textContent="giảm "+fmt(tot.saved[c]); }); }); }
 $("prodBox").addEventListener("click", e=>{
-  const box=e.target.closest(".prod"); if(!box) return; const ti=+box.dataset.ti, s=S(mau,ti);
-  const b=e.target.closest("button[data-pkg]"); if(b){ s.pkg=b.dataset.pkg; renderProd(); render(); return; }
-  if(e.target.closest("[data-rst]")){ st[mau][ti]=null; S(mau,ti); renderProd(); render(); }
+  const box=e.target.closest(".prod[data-ti]"); if(!box) return; const ti=+box.dataset.ti, s=S(mau,ti);
+  const b=e.target.closest("button[data-pkg]"); if(b){ s.pkg=b.dataset.pkg; renderProd(); render(); }
 });
 $("prodBox").addEventListener("input", e=>{
-  const t=e.target; if(!t.dataset.f) return; const ti=+t.closest(".prod").dataset.ti, s=S(mau,ti), yy=+t.dataset.y;
-  if(t.dataset.f==="gift") s.gift[yy]=Math.min(36,num(t.value)); else s[t.dataset.f][yy]=parsePct(t.value);
+  const t=e.target;
+  if(t.id==="pY2"){ promo.y2=t.checked; }
+  else if(t.id==="pPct"){ promo.pct=parsePct(t.value); }
+  else if(t.id==="pAmt"){ promo.amt=num(t.value); }
+  else if(t.dataset.f==="gift"){ const ti=+t.closest(".prod").dataset.ti; S(mau,ti).gift[+t.dataset.y]=Math.min(36,num(t.value)); }
+  else return;
   updOut(); clearTimeout(render.t); render.t=setTimeout(render,200);
 });
+$("prodBox").addEventListener("change", e=>{ if(e.target.id==="pAmt" && promo.amt) e.target.value=fmt(promo.amt); });
 function cell(r, c, yrs, tb){
   if(r.k==="py"){ const ref=tb.find(x=>x.k==="total"); const i=yrs.idx[c]; return ref&&ref.v? fmt(Math.round(ref.v[i]/yrs.y[c])) : ""; }
   const i=yrs.idx[c]; const v=r.v?r.v[i]:0; const g=r.g&&r.g[i] ? `<br><span class="tag red">${esc(r.g[i])}</span>` : "";
-  if(r.k==="ng") return `<span class="${r.plain?"":"strike"}">${fmt(v)}</span>`;
+  if(r.k==="ng") return `<span class="strike">${fmt(v)}</span>`;
+  if(r.k==="dc") return v ? `<span class="neg">-${fmt(v)}</span>` : "–";
   return `<span class="amt">${fmt(v)}</span>${g}`;
 }
 function tableHtml(k, ti){
@@ -586,24 +600,21 @@ $("pSel").innerHTML = ORDER.map(k=>`<option value="${k}">${TPL[k].name} – ${TP
 function renderEdit(){
   const k=$("pSel").value, T=TPL[k], ro=canEdit?"":"readonly";
   const pk=ALLPK();
-  const head=`<div class="ptbl"><h3>Giá gói (đ/năm, 3 người dùng)</h3><div class="scroll"><table class="pt" style="min-width:900px"><thead><tr>${pk.map(p=>`<th>${p.id[0]==="B"?"Bộ GP ":p.id[0]==="S"?"SME ":"PMKT lẻ "}${esc(p.name)}</th>`).join("")}</tr></thead><tbody><tr>${pk.map(p=>`<td><input data-a="pkg" data-id="${p.id}" inputmode="numeric" value="${fmt(pprice(p.id))}" ${ro}></td>`).join("")}</tr></tbody></table></div></div>`;
+  const head=`<div class="ptbl"><h3>Giá gói (đ/năm, 3 người dùng)</h3><div class="scroll"><table class="pt" style="min-width:900px"><thead><tr>${pk.map(p=>`<th>${p.id[0]==="B"?"Bộ GP ":p.id[0]==="S"?"SME ":"PMKT lẻ "}${esc(p.name)}</th>`).join("")}</tr></thead><tbody><tr>${pk.map(p=>`<td><input data-a="pkg" data-id="${p.id}" inputmode="numeric" value="${fmt(pprice(p.id))}" ${ro}></td>`).join("")}</tr></tbody></table></div></div>
+  <div class="ptbl"><h3>Khuyến mãi mặc định</h3><label class="pin" style="max-width:320px;display:grid">Giảm từ năm thứ 2 (%)<input data-a="y2" inputmode="decimal" value="${pctTxt(y2rate())}" ${ro}></label></div>`;
   $("pEdit").innerHTML = head + T.tables.map((tb,i)=>{
-    const P=pprice(tb.pkg);
-    return `<div class="ptbl"><h3>${esc(TPL[k].name)} · ${esc(tb.sec||"Bảng giá")} · gói mặc định ${esc(pkgName(tb.pkg))}</h3><div class="scroll"><table class="pt"><thead><tr><th style="width:150px">Dòng</th><th style="width:190px">Nhãn ngày / chương trình</th>${T.cols.map(y=>`<th>${y} năm</th>`).join("")}</tr></thead><tbody>
-    ${tb.rows.map((r,j)=>{ const p=prices[k][i][j];
-      if(r.k==="py") return `<tr><td>${esc(r.lbl)}</td><td class="kind">Tự tính = giá dòng trên ÷ số năm</td>${T.cols.map(()=>"<td></td>").join("")}</tr>`;
-      if(r.k==="ng") return `<tr><td>${esc(r.lbl)}<div class="kind">= giá gói × số năm</div></td><td></td>${T.cols.map(y=>`<td style="text-align:right;padding-right:12px">${fmt(P*y)}</td>`).join("")}</tr>`;
-      return `<tr><td>${esc(r.lbl)}<div class="kind">${r.k==="total"?"dòng đỏ":"dòng xanh"}</div></td>
-      <td><input class="l" data-a="tag" data-i="${i}" data-j="${j}" value="${esc(p.tag)}" ${ro}></td>
-      ${T.cols.map((y,c)=>`<td><input data-a="v" data-i="${i}" data-j="${j}" data-c="${c}" inputmode="numeric" value="${fmt(p.v[c])}" ${ro}>${P?`<span class="pct">giảm ${pctTxt((1-p.v[c]/(P*y))*100)}%</span>`:""}${p.g?`<input class="l" style="margin-top:4px;font-size:13px" placeholder="quà tặng" data-a="g" data-i="${i}" data-j="${j}" data-c="${c}" value="${esc(p.g[c])}" ${ro}>`:""}</td>`).join("")}</tr>`; }).join("")}
+    const j=tb.rows.findIndex(r=>r.k==="total"), p=prices[k][i][j];
+    return `<div class="ptbl"><h3>${esc(T.name)}${tb.sec?" · "+esc(tb.sec):""}</h3><div class="scroll"><table class="pt" style="min-width:560px"><thead><tr><th style="width:220px">Nhãn ngày cạnh "Tổng tiền thanh toán"</th>${T.cols.map(y=>`<th>Tặng mặc định gói ${y} năm (tháng)</th>`).join("")}</tr></thead><tbody>
+    <tr><td><input class="l" data-a="tag" data-i="${i}" data-j="${j}" value="${esc(p.tag)}" ${ro}></td>${T.cols.map((y,c)=>`<td><input data-a="g" data-i="${i}" data-j="${j}" data-c="${c}" inputmode="numeric" value="${num((p.g||[])[c])}" ${ro}></td>`).join("")}</tr>
     </tbody></table></div></div>`; }).join("");
 }
 $("pSel").onchange = renderEdit;
 $("pEdit").addEventListener("change", e=>{
   const t=e.target; if(!t.dataset.a) return;
   if(t.dataset.a==="pkg"){ prices.__pkg[t.dataset.id]=num(t.value); $("pMsg").textContent="Chưa lưu"; renderEdit(); renderLoai(); renderProd(); render(); return; }
+  if(t.dataset.a==="y2"){ prices.__y2=parsePct(t.value); $("pMsg").textContent="Chưa lưu"; renderEdit(); renderProd(); render(); return; }
   const k=$("pSel").value, p=prices[k][+t.dataset.i][+t.dataset.j];
-  if(t.dataset.a==="tag") p.tag=t.value; else if(t.dataset.a==="v") p.v[+t.dataset.c]=num(t.value); else p.g[+t.dataset.c]=t.value;
+  if(t.dataset.a==="tag") p.tag=t.value; else if(t.dataset.a==="g"){ const T=TPL[k]; if(!p.g) p.g=T.cols.map(()=>""); const n=Math.min(36,num(t.value)); p.g[+t.dataset.c]= n?`+ Tặng ${n} tháng`:""; }
   $("pMsg").textContent="Chưa lưu"; renderEdit(); renderProd(); render();
 });
 $("pReset").onclick = () => { const k=$("pSel").value; prices[k]=JSON.parse(JSON.stringify(DEFAULT[k])); renderEdit(); renderProd(); render(); $("pMsg").textContent="Đã về giá gốc của mẫu, bấm Lưu để giữ."; };
