@@ -295,23 +295,23 @@ const RULES_AMIS = {sec:"MISA AMIS KT 2026 Online:", items:[R_ONLINE,R_FEE,{t:"T
 /* ---------- các mẫu & giá mặc định (T12/2026) ---------- */
 const G3 = ["","+ Tặng 1 tháng","+ Tặng 2 tháng","+ Tặng 3 tháng"];
 const TPL = {
-  STD:{name:"STD", sub:"Cập nhật SME → AMIS Standard", t1:"BÁO GIÁ CẬP NHẬT", t2:"PHẦN MỀM KẾ TOÁN AMIS", notice:NOTICE_SME,
-    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá chuyển đổi cập nhật phần mềm AMIS Kế toán online như sau:",
+  STD:{name:"STD", sub:"Cập nhật SME → AMIS Standard", t1:"BÁO GIÁ PHẦN MỀM", t2:"MISA AMIS KẾ TOÁN DOANH NGHIỆP", notice:NOTICE_SME,
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá phần mềm AMIS Kế toán online như sau:",
     cols:[1,2,3,5], show:[1,2,3], rules:RULES_AMIS, file:"Bao_gia_AMIS_STD",
     tables:[{sec:"", pkg:"STD", rows:[
       {k:"ng", lbl:"Nguyên giá", v:[4050000,8100000,12150000,20250000]},
       {k:"total", lbl:"Tổng tiền thanh toán", tag:"12/12/2026", v:[2632500,5001750,7371000,12109500], g:G3},
       {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Tháng 12/2026", v:[3412500,6483750,9555000,15697500]}]}]},
-  PRO:{name:"PRO", sub:"Chuyển đổi SME → AMIS Professional", t1:"BÁO GIÁ CHUYỂN ĐỔI", t2:"PHẦN MỀM KẾ TOÁN", notice:NOTICE_PRO,
-    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá chuyển đổi phần mềm AMIS Kế toán online như sau:",
+  PRO:{name:"PRO", sub:"Chuyển đổi SME → AMIS Professional", t1:"BÁO GIÁ PHẦN MỀM", t2:"MISA AMIS KẾ TOÁN DOANH NGHIỆP", notice:NOTICE_PRO,
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá phần mềm AMIS Kế toán online như sau:",
     cols:[1,2,3,5], show:[1,2,3,5], rules:RULES_AMIS, file:"Bao_gia_AMIS_PRO",
     tables:[{sec:"", pkg:"PRO", rows:[
       {k:"ng", lbl:"Nguyên giá", v:[5250000,10500000,15750000,26250000]},
       {k:"total", lbl:"Tổng tiền thanh toán", tag:"FLASH SALE ngày đôi đến 12/12/2026", v:[3412500,6483750,9555000,15697500], g:G3},
       {k:"py", lbl:"Số tiền/năm (giá FLASH SALE)"},
       {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Từ tháng 01/2027", v:[4192500,7965750,11739000,19285500]}]}]},
-  PRO_STD:{name:"PRO_STD", sub:"Chuyển đổi, 2 bảng Professional + Standard", t1:"BÁO GIÁ CHUYỂN ĐỔI", t2:"PHẦN MỀM KẾ TOÁN", notice:NOTICE_PRO,
-    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá chuyển đổi phần mềm AMIS Kế toán online như sau:",
+  PRO_STD:{name:"PRO_STD", sub:"Chuyển đổi, 2 bảng Professional + Standard", t1:"BÁO GIÁ PHẦN MỀM", t2:"MISA AMIS KẾ TOÁN DOANH NGHIỆP", notice:NOTICE_PRO,
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá phần mềm AMIS Kế toán online như sau:",
     cols:[1,2,3,5], show:[1,2,3,5], rules:RULES_AMIS, file:"Bao_gia_AMIS_PRO_STD",
     tables:[{sec:"I. Gói Professional", pkg:"PRO", rows:[
       {k:"ng", lbl:"Nguyên giá", v:[5250000,10500000,15750000,26250000]},
@@ -323,14 +323,14 @@ const TPL = {
       {k:"total", lbl:"Tổng tiền thanh toán", tag:"FLASH SALE ngày đôi đến 12/12/2026", v:[2632500,5001750,7371000,12109500], g:G3},
       {k:"py", lbl:"Số tiền/năm (giá FLASH SALE)"},
       {k:"dec", lbl:"Tổng tiền thanh toán", tag:"Từ tháng 01/2027", v:[3412500,6483750,9555000,16905000]}]}]},
-  ENT_mm:{name:"ENT_mm", sub:"Mua mới AMIS Enterprise", t1:"BÁO GIÁ PHẦN MỀM", t2:"AMIS KẾ TOÁN", notice:"",
-    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá phần mềm AMIS Kế toán 2026 như sau:", optCust:true,
+  ENT_mm:{name:"ENT_mm", sub:"Mua mới AMIS Enterprise", t1:"BÁO GIÁ PHẦN MỀM", t2:"MISA AMIS KẾ TOÁN DOANH NGHIỆP", notice:"",
+    intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá phần mềm AMIS Kế toán online như sau:", optCust:true,
     cols:[1,2,3], show:[1,2,3], file:"Bao_gia_AMIS_Ke_toan",
     rules:RULES_AMIS,
     tables:[{sec:"", pkg:"ENT", rows:[
       {k:"ng", lbl:"Nguyên giá", plain:true, v:[6450000,12900000,19350000]},
       {k:"total", lbl:"Tổng tiền thanh toán", tag:"Tháng 12/2026", v:[6450000,10416750,15351000], g:["","+ Tặng thêm 1 tháng","+ Tặng thêm 2 tháng"]}]}]},
-  STD_mm:{name:"STD_mm", sub:"Mua mới AMIS Standard", t1:"BÁO GIÁ", t2:"PHẦN MỀM AMIS KẾ TOÁN", notice:"",
+  STD_mm:{name:"STD_mm", sub:"Mua mới AMIS Standard", t1:"BÁO GIÁ PHẦN MỀM", t2:"MISA AMIS KẾ TOÁN DOANH NGHIỆP", notice:"",
     intro:"Công ty Cổ phần MISA xin gửi tới Quý đơn vị báo giá phần mềm AMIS Kế toán online như sau:",
     cols:[1,2,3,5], show:[1,2,3,5], rules:RULES_AMIS, file:"Bao_gia_AMIS_STANDARD",
     tables:[{sec:"", pkg:"STD", rows:[
