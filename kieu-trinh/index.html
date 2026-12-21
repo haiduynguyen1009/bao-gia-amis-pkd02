@@ -83,6 +83,13 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 .ptab .sub{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .pin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.pin label{display:grid;gap:3px;font-size:13px;color:var(--mute);font-weight:600}.pin input{min-height:42px;padding:6px 10px;font-size:16px;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:8px;width:100%}
 .gift{display:flex;align-items:center;gap:6px}.gift input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);flex:none}.gift input[data-f=gift]{width:56px;flex:none}.gift input:disabled{opacity:.4}.gift span{font-size:12px;color:var(--mute)}
+.fsh2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 6px;flex-wrap:wrap}
+.lnk2{background:none;border:0;color:var(--blue);font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:32px;font-size:13px}
+.ibg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ibg label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);cursor:pointer;min-height:44px}
+.ibg label:has(input:checked){border-color:var(--blue);background:var(--soft);box-shadow:0 0 0 1px var(--blue) inset}
+.ibg input{width:18px;height:18px;margin-top:2px;accent-color:var(--blue);flex:none}
+.ibg b{display:block;font-size:14px}.ibg small{display:block;font-size:12.5px;color:var(--mute);line-height:1.35}
 .cusbox{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 .chip2{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;min-height:36px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
 .prod .rst{margin-top:6px;background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0;min-height:36px;font-size:13px;text-decoration:underline}
@@ -128,6 +135,12 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
     <h2 style="margin-top:22px">4. Thông tin sản phẩm</h2>
     <div class="f"><span class="lt">Thời hạn đưa vào báo giá</span><div class="chips" id="colBox"></div></div>
     <div id="prodBox"></div>
+
+    <div class="prod" id="ibBox" style="margin-top:14px"><h3>Hóa đơn đầu vào Inbot (MEIX)</h3>
+      <div class="pin"><label>Số năm duy trì<input type="text" id="ibYears" inputmode="numeric"></label><label>Giảm giá (%)<input type="text" id="ibDisc" inputmode="decimal"></label><label>Số lượng gói<input type="text" id="ibQty" inputmode="numeric"></label></div>
+      <p class="hint" id="ibHint"></p>
+      <div class="fsh2"><span class="hint" style="margin:0">Giá sau ưu đãi · tick gói nào thì báo giá có gói đó</span><span><button type="button" class="lnk2" id="ibAll">Chọn hết</button> · <button type="button" class="lnk2" id="ibNone">Bỏ</button></span></div>
+      <div class="ibg" id="ibGrid"></div></div>
 
     <div class="f"><label class="chk"><input type="checkbox" id="ivOn"> Hiện mô tả "Dịch vụ xử lý hóa đơn đầu vào" ở mục 1</label>
       <div id="ivBox" class="hidden" style="margin-top:8px">
@@ -221,6 +234,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 .q ul.ck>li::before{content:"✓";position:absolute;left:0;color:#0b8a4a;font-weight:700}
 .q ul.dash>li::before{content:"–";position:absolute;left:2px;color:#0b5fa5;font-weight:700}
 .q ul.sub{margin-left:10px}.q ul.sub li{font-style:italic;font-size:8.5pt}
+.q .ibd{font-size:8.6pt;line-height:1.28}
 .q .ivs{margin:2px 0 2px}.q .ivh{display:inline-block;background:#fff200;color:#d61f26;font-weight:700;font-size:10pt;padding:0 6px;margin-bottom:2px}
 .q .aspb{margin:6px 0 2px;padding:5px 8px;border:1.5px solid #d61f26;border-radius:8px;background:#fff7e6;color:#b91c1c;font-weight:700;font-size:9.2pt;text-align:center;line-height:1.5;letter-spacing:-.1px}
 .q .aspb .pill{display:inline-block;background:#d61f26;color:#fff;border-radius:5px;padding:0 7px;margin:0 2px;line-height:1.45}
@@ -597,7 +611,7 @@ function blocks(){
    <div class="to">${cus}<div>${T.intro}</div></div>`;
   const ivL = ($("ivTxt").value||"").split(/\r?\n/).map(x=>x.trim().replace(/^[-–•]\s*/,"")).filter(Boolean);
   const ivs = $("ivOn").checked && ivL.length ? `<div class="ivs"><span class="ivh">${esc($("ivTitle").value||"")}</span><ul class="dash rl">${ivL.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
-  const s1 = `<h2>1. Thông tin mua hàng</h2>${T.tables.map((_,i)=>tableHtml(mau,i)).join("")}<div class="unit">Đơn vị: VNĐ</div>${addonHtml()}${ivs}`;
+  const s1 = `<h2>1. Thông tin mua hàng</h2>${T.tables.map((_,i)=>tableHtml(mau,i)).join("")}<div class="unit">Đơn vị: VNĐ</div>${addonHtml()}${inbotHtml()}${ivs}`;
   const amisT = T.tables.some(t=>PKG_ADD[t.pkg]!=null);
   const mm = ($("ngay").value||"").slice(5,7).replace(/^0/,"") || String(new Date().getMonth()+1);
   const banner = amisT && $("aspOn").checked ? `<div class="aspb">★ KH triển khai AMIS KT trong <span class="pill">tháng ${mm}</span>: Được hỗ trợ cập nhật tool chuyển dữ liệu từ ASP sang AMIS KT <span class="pill">hoàn toàn miễn phí</span></div>` : "";
@@ -723,6 +737,34 @@ $("tQ").onclick=()=>{ $("vQ").classList.remove("hidden"); $("vP").classList.add(
 $("tP").onclick=()=>{ $("vP").classList.remove("hidden"); $("vQ").classList.add("hidden"); $("tP").classList.add("on"); $("tQ").classList.remove("on"); renderEdit(); };
 
 { const sv=lsGet("nktrinh_bg_upd"); $("upd").value = (typeof sv==="string" && sv.trim()) ? sv : UPD_DEF.join("\n"); }
+const IB = {fee:500000, items:[[1000,690000],[2000,1190000],[5000,2490000],[10000,4490000],[20000,7990000],[50000,17490000],[100000,30990000]],
+  desc:["- Không giới hạn số lượng người dùng",
+  "- Tự động tra cứu, phân tích và kiểm tra thông tin hóa đơn đầu vào. Kết nối đồng bộ trực tiếp với phần mềm kế toán, Lưu trữ hóa đơn điện tử đầu vào 10 năm theo quy định của Bộ Tài Chính.",
+  "- Tích hợp hóa đơn GTGT đã xuất bên các NCC khác (Viettel, BKAV, VNPT...)",
+  "- Phần mềm xử lý hóa đơn MISA meInvoice đáp ứng tính năng Tự động tải hóa đơn từ cổng thông tin hóa đơn điện tử của tổng cục thuế về để xử lý (áp dụng với hóa đơn đầu vào, đầu ra nghị định 123/2020/NĐ-CP), sau đó hóa đơn sẽ được tự động đồng bộ vào phần mềm kế toán, giúp kế toán tiết kiệm rất nhiều thời gian, công sức vì không phải tự đăng nhập vào trang tra cứu hóa đơn của TCT để tải hóa đơn về, sau đó mới up load hoặc gửi hóa đơn vào chương trình và nhập liệu hóa đơn vào phần mềm kế toán.",
+  "<b>=>> Tiết kiệm 80% thời gian nhập liệu đầu vào</b>"]};
+const ib = Object.assign({years:10, disc:30, qty:1, sel:[]}, lsGet("nktrinh_bg_inbot")||{});
+const ibCalc = (n,pkg) => { const q=Math.max(1,ib.qty), price=pkg*q+IB.fee*ib.years, total=Math.round(price*(1-ib.disc/100)); return {price,total,disc:price-total,per:total/(n*q)}; };
+function renderIb(){
+  $("ibYears").value=ib.years; $("ibDisc").value=pctTxt(ib.disc); $("ibQty").value=ib.qty;
+  $("ibHint").textContent=`Đơn giá = giá gói${ib.qty>1?" × "+ib.qty+" gói":""} + ${fmt(IB.fee)} đ/năm × ${ib.years} năm, giảm ${pctTxt(ib.disc)}%.`;
+  $("ibGrid").innerHTML=IB.items.map(([n,p])=>{ const c=ibCalc(n,p); return `<label><input type="checkbox" value="${n}" ${ib.sel.includes(n)?"checked":""}><span><b>${fmt(n)} lượt</b><small>${fmt(c.total)} đ</small><small>≈ ${fmt(Math.round(c.per))} đ/lượt</small></span></label>`; }).join("");
+}
+const ibSave=()=>{ lsSet("nktrinh_bg_inbot",ib); };
+["ibYears","ibDisc","ibQty"].forEach(id=>$(id).addEventListener("change",()=>{ ib.years=Math.min(30,Math.max(1,num($("ibYears").value)||10)); ib.disc=parsePct($("ibDisc").value); ib.qty=Math.min(99,Math.max(1,num($("ibQty").value)||1)); ibSave(); renderIb(); render(); }));
+$("ibGrid").addEventListener("change",e=>{ const v=+e.target.value; if(!v) return; ib.sel=e.target.checked?[...new Set(ib.sel.concat(v))].sort((a,b)=>a-b):ib.sel.filter(x=>x!==v); ibSave(); render(); });
+$("ibAll").onclick=()=>{ ib.sel=IB.items.map(x=>x[0]); ibSave(); renderIb(); render(); };
+$("ibNone").onclick=()=>{ ib.sel=[]; ibSave(); renderIb(); render(); };
+function inbotHtml(){
+  const its=IB.items.filter(([n])=>ib.sel.includes(n)); if(!its.length) return "";
+  const q=Math.max(1,ib.qty);
+  const rows=its.map(([n,p])=>{ const c=ibCalc(n,p);
+    return `<tr><td><b>Gói MEIX - ${fmt(n)}</b>${q>1?`<br><span style="font-size:8.8pt">Số lượng: ${String(q).padStart(2,"0")} gói (${fmt(n*q)} lượt xử lý)</span>`:""}<br><span style="font-size:8.8pt;color:#4b5563">Duy trì ${ib.years} năm · ≈ ${fmt(Math.round(c.per))} đ/lượt</span></td>
+    <td class="n">${fmt(c.price)}</td><td class="n">${c.disc?`<span style="color:#073763">-${fmt(c.disc)}</span><br><span class="tag red">Giảm ${pctTxt(ib.disc)}%</span>`:"–"}</td><td class="n"><b style="color:#0b3d6e">${fmt(c.total)}</b></td></tr>`; }).join("");
+  return `<div class="sec" style="margin-top:6px">Phần mềm xử lý hóa đơn MISA Inbot</div><div class="desc ibd">${IB.desc.join("<br>")}</div>
+   <table class="inv"><thead><tr><th style="width:40%">Gói sản phẩm/dịch vụ</th><th>Đơn giá (VND)</th><th>Giảm giá (VND)</th><th>Thành tiền (VND)</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+renderIb();
 const IV_T = "* Dịch vụ xử lý hóa đơn đầu vào:";
 const IV_DEF = ["Tự động tải, lưu trữ hóa đơn đầu vào trên một hệ thống dễ dàng tìm kiếm, tra cứu, in ấn hóa đơn",
  "Kiểm tra, cảnh báo rủi ro hóa đơn (Cảnh báo ngay NCC có dấu hiệu ngừng hoạt động, rủi ro thuế, đảm bảo hóa đơn đầu vào hợp lệ trước khi hạch toán)",
