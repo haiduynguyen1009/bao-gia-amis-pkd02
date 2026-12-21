@@ -67,7 +67,7 @@ function addonLine(D, key, id, cfgAll) {
     else if (ad.giftMax && cfg.promo === 'b1g1') { pct = 0; gift = Math.min(+it.id, ad.giftMax); }
     else pct = cfg.disc != null && cfg.disc !== '' ? +cfg.disc : ad.disc;
     const qty = ad.qty ? Math.max(1, Math.min(999, Math.round(cfg.qty || 1))) : 1;
-    const kem = ad.mtt && cfg.kem; // MTT mua kèm phần mềm: không phí duy trì
+    const kem = !!cfg.kem; // MTT / Inbot mua kèm phần mềm: không phí duy trì
     const g = root.calcAddon(kem ? Object.assign({}, ad, { fee: 0 }) : ad, it, yrs, pct, qty);
     const goi = plain(it.name).replace(/^Gói\s*/i, '').replace(/\s*-\s*/, '-') + (ad.unit ? ' ' + ad.unit : '');
     const ten = title + ' – gói ' + goi + (gift ? ', tặng thêm ' + fmt(gift) + ' hóa đơn' : '') + (qty > 1 ? ', số lượng ' + pad2(qty) + ' gói (tổng ' + fmt((it.count || +it.id) * qty) + ' ' + (ad.unit || 'hóa đơn') + ')' : '') + (kem ? ' (mua kèm phần mềm kế toán)' : '');

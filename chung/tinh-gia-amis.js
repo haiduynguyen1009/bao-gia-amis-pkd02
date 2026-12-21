@@ -409,7 +409,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
         else if (ad.perYear) { const c = calcBankhub(ad, it, yrs, pct); price = c.priceS; total = c.totalS;
           name = '[B|' + fmt(c.tx) + ' giao dịch]\nThời gian sử dụng: ' + String(yrs).padStart(2, '0') + ' năm';
           it = Object.assign({}, it, { disc: c.disc ? '[#1c4587|-' + fmtPct(pct) + '%]' : '-' }); }
-        else if (ad.fee) { const c = calcAddon(ad, it, yrs, pct, qty); price = c.priceS; total = c.totalS; tot = c.total; }
+        else if (ad.fee) { const c = calcAddon(cfg.kem ? Object.assign({}, ad, { fee: 0 }) : ad, it, yrs, pct, qty); /* Inbot mua kèm phần mềm: không phí duy trì */ price = c.priceS; total = c.totalS; tot = c.total; }
         if (tot != null) { const n = (it.count || +it.id) * qty + (it.gift || 0); name = it.name + (qty > 1 ? '\nSố lượng: ' + String(qty).padStart(2, '0') + ' gói (' + fmt((it.count || +it.id) * qty) + ' ' + (ad.unit || 'hóa đơn') + ')' : '') + (it.gift ? '\n+ tặng ' + fmt(it.gift) + ' hóa đơn' : '') + '\n[I#1c4587|Tương đương ' + fmt(tot / n) + ' đ/' + (ad.unit || 'hóa đơn') + ']'; }
         if (ad.hr) { const hs = Math.max(1, Math.round(cfg.staff || ad.staff)); const c = calcHR(ad, hs, it.years);
           name = '[B|Gói ' + String(it.years).padStart(2, '0') + ' năm - ' + c.staffBilled + ' nhân sự]'; price = c.priceS; total = c.totalS; it = Object.assign({}, it, { disc: c.disc ? c.discS : '-' }); }
@@ -423,7 +423,7 @@ function buildQuote(PDFLib, fontkit, A, D, o) {
       if (ad.sharedFmt && !ad.mtt && !b1g1 && !ad.policy) cells.push({ r: 1, c: 3, rs: items.length, split: 'repeat', paras: [para(ad.sharedFmt(fmtPct(pct)), 9.3, 'center', { c: ad.sharedColor })] });
       // hóa đơn đầu ra/đầu vào/máy tính tiền: số năm sử dụng theo ô nhân viên chọn + phí duy trì hằng năm
       let desc = ad.desc;
-      if ((ad.policy || ad.mtt) && cfg.kem) { /* mua kèm phần mềm: không phí duy trì, không in dòng phí (16/12, 21/12/2026) */ }
+      if (ad.fee && cfg.kem) { /* mua kèm phần mềm: không phí duy trì, không in dòng phí (16/12, 21/12/2026) */ }
       else if (ad.fee) { const add = ['- Thời gian sử dụng và tra cứu: [B|' + String(yrs).padStart(2, '0') + ' năm]', '- Phí duy trì sử dụng dịch vụ: ' + fmt(ad.fee) + '/năm'];
         const at = desc.findIndex(s => /^=>>/.test(s)); desc = at < 0 ? [...desc, ...add] : [...desc.slice(0, at), ...add, ...desc.slice(at)]; }
       cells.push({ r: 1, c: 0, rs: items.length, split: 'flow', paras: [...desc, ...(ad.policyDesc || []), ...(b1g1 ? ['[B#ff0000|- Ưu đãi mua 1 tặng 1: mua bao nhiêu hóa đơn tặng bấy nhiêu, tối đa tặng ' + fmt(ad.giftMax) + ' hóa đơn.]'] : [])].map(s => para(s, ad.descSize)) });
