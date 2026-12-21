@@ -53,6 +53,12 @@ input[type=text],input[type=date],textarea,select{width:100%;background:var(--bg
 textarea{min-height:70px;resize:vertical}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #a9d0f2;outline-offset:1px}
 .hint{color:var(--mute);font-size:13px;margin:4px 0 0}
+.loai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.loai button{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;text-align:left;cursor:pointer;min-height:64px}
+.loai button b{display:block;font-size:16px;color:var(--deep)}.loai button span{display:block;font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:3px}
+.loai button[aria-pressed=true]{border-color:var(--blue);background:var(--soft);box-shadow:0 0 0 1px var(--blue) inset}
+.loai.off{opacity:.45;pointer-events:none}
+@media(max-width:420px){.loai{grid-template-columns:minmax(0,1fr)}}
 .mau{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mau button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer;min-height:44px}
 .mau button b{display:block;font-size:15px}.mau button span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
@@ -96,10 +102,17 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
 <main>
 <section id="vQ" class="grid">
   <div class="card">
-    <h2>1. Chọn mẫu báo giá</h2>
+    <h2>1. Chọn loại gói</h2>
+    <div class="loai" id="loaiBox">
+      <button type="button" data-l="bo"><b>Gói Bộ giải pháp</b><span>Standard 4.550.000 · Professional 5.750.000 · Enterprise 6.950.000</span></button>
+      <button type="button" data-l="le"><b>Gói PMKT lẻ</b><span>Standard 4.050.000 · Professional 5.250.000 · Enterprise 6.450.000</span></button>
+    </div>
+    <p class="hint" id="loaiHint"></p>
+
+    <h2 style="margin-top:22px">2. Chọn mẫu báo giá</h2>
     <div class="mau" id="mauBox"></div>
 
-    <h2 style="margin-top:22px">2. Thông tin khách</h2>
+    <h2 style="margin-top:22px">3. Thông tin khách</h2>
     <div class="f"><label for="mst">Mã số thuế</label>
       <div class="mstrow"><input type="text" id="mst" inputmode="numeric" autocomplete="off" placeholder="Nhập MST rồi bấm Lấy thông tin"><button class="btn" id="mstGo" type="button">Lấy thông tin</button></div>
       <p class="hint" id="mstMsg">Tự lấy tên công ty và địa chỉ từ VietQR theo mã số thuế.</p></div>
@@ -108,7 +121,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #
     <div class="f"><label for="ngay">Ngày báo giá</label><input type="date" id="ngay"></div>
     <p class="hint" id="custHint"></p>
 
-    <h2 style="margin-top:22px">3. Thông tin sản phẩm</h2>
+    <h2 style="margin-top:22px">4. Thông tin sản phẩm</h2>
     <div class="f"><span class="lt">Thời hạn đưa vào báo giá</span><div class="chips" id="colBox"></div></div>
     <div id="prodBox"></div>
     <div class="f hidden"><span class="lt">Dịch vụ kèm theo</span>
@@ -224,13 +237,17 @@ const D_STDMM = `<b>Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán 
 const D_SME = `<b>Nghiệp vụ:</b> ${MODS_PRO}.<br><i>* Đơn giá tính trên 1 MST công ty</i>`;
 const PKGS = {
   amis:[{id:"STD",name:"Standard",price:4050000},{id:"PRO",name:"Professional",price:5250000},{id:"ENT",name:"Enterprise",price:6450000}],
+  amisBo:[{id:"BSTD",name:"Standard",price:4550000},{id:"BPRO",name:"Professional",price:5750000},{id:"BENT",name:"Enterprise",price:6950000}],
   sme:[{id:"SSTD",name:"Standard",price:6150000},{id:"SPRO",name:"Professional",price:7650000},{id:"SENT",name:"Enterprise",price:9150000}]};
 const PKG_ADD = {STD:"", PRO:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương", ENT:", Khế ước vay, Hợp đồng, Tài sản cố định, Tiền lương, Giá thành"};
 const SME_MODS = {SSTD:[12, MODS], SPRO:[16, MODS+", Tài sản cố định, Hợp đồng, Khế ước vay, Tiền lương"], SENT:[18, MODS+", Tài sản cố định, Hợp đồng, Khế ước vay, Tiền lương, Giá thành, Ngân sách"]};
-const pkgName = id => (PKGS.amis.concat(PKGS.sme).find(p=>p.id===id)||{}).name||id;
+const ALLPK = () => PKGS.amis.concat(PKGS.amisBo, PKGS.sme);
+const pkgName = id => (ALLPK().find(p=>p.id===id)||{}).name||id;
+const BO_RES = "<br><b>Tài nguyên kèm theo mỗi năm:</b> 100 số hóa đơn GTGT (meInvoice) và 100 lượt xử lý hóa đơn đầu vào.";
 function pkgDesc(id){
   if(SME_MODS[id]){ const [n,m]=SME_MODS[id]; return `<b>MISA SME 2026 – Gói ${pkgName(id)}_3 người dùng (${n} nghiệp vụ):</b> ${m}.<br><i>* Đơn giá tính trên 1 MST công ty</i>`; }
-  return `<b>Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán – Gói ${pkgName(id)}_3 người dùng:</b> ${MODS}${PKG_ADD[id]||""}, <b>Trợ lý AI – AVA, App mobile.</b>`;
+  const bo=id[0]==="B", base=bo?id.slice(1):id;
+  return `<b>${bo?"Bộ giải pháp MISA AMIS Kế toán":"Phần mềm kế toán Doanh nghiệp MISA AMIS Kế toán"} – Gói ${pkgName(id)}_3 người dùng:</b> ${MODS}${PKG_ADD[base]||""}, <b>Trợ lý AI – AVA, App mobile.</b>${bo?BO_RES:""}`;
 }
 const NOTICE_SME = "Kể từ <b>01/10/2026</b> MISA chính thức ngừng cung cấp dịch vụ hỗ trợ cập nhật/ nâng cấp/ mua mới đối với bản <b>MISA SME</b>";
 const NOTICE_PRO = "Kể từ <b>1/10/2026</b> MISA ngừng cung cấp dịch vụ cập nhật/ nâng cấp/ mua mới/ hỗ trợ đối với bản <b>MISA SME offline</b>";
@@ -300,7 +317,7 @@ const TPL = {
 };
 const ORDER = ["STD","PRO","PRO_STD","ENT_mm","STD_mm","SME_ENT"];
 const DEFAULT = JSON.parse(JSON.stringify(Object.fromEntries(ORDER.map(k=>[k,TPL[k].tables.map(t=>t.rows.map(r=>({tag:r.tag||"",v:r.v||null,g:r.g||null})))]))));
-DEFAULT.__pkg = Object.fromEntries(PKGS.amis.concat(PKGS.sme).map(p=>[p.id,p.price]));
+DEFAULT.__pkg = Object.fromEntries(ALLPK().map(p=>[p.id,p.price]));
 let prices = JSON.parse(JSON.stringify(DEFAULT));
 const PKEY = "nktrinh_bg_prices_v1";
 const STANDALONE = true;
@@ -315,7 +332,14 @@ const showCols = lsGet("nktrinh_bg_cols") || {};
 const colsOf = k => (showCols[k] || TPL[k].show).filter(y=>TPL[k].cols.includes(y)).sort((a,b)=>a-b);
 
 $("mauBox").innerHTML = ORDER.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===mau}"><b>${TPL[k].name}</b><span>${TPL[k].sub}</span></button>`).join("");
-$("mauBox").onclick = e => { const b=e.target.closest("button[data-k]"); if(!b) return; mau=b.dataset.k; lsSet("nktrinh_bg_mau",mau); [...$("mauBox").children].forEach(x=>x.setAttribute("aria-pressed", x===b)); renderCols(); renderProd(); render(); };
+$("mauBox").onclick = e => { const b=e.target.closest("button[data-k]"); if(!b) return; mau=b.dataset.k; lsSet("nktrinh_bg_mau",mau); [...$("mauBox").children].forEach(x=>x.setAttribute("aria-pressed", x===b)); renderLoai(); renderCols(); renderProd(); render(); };
+function renderLoai(){
+  const amis = TPL[mau].tables.some(t=>PKG_ADD[t.pkg]!=null);
+  [...$("loaiBox").children].forEach(b=>{ b.setAttribute("aria-pressed", b.dataset.l===loai); const L=b.dataset.l==="bo"?PKGS.amisBo:PKGS.amis; b.querySelector("span").textContent=L.map(p=>p.name+" "+fmt(pprice(p.id))).join(" · "); });
+  $("loaiBox").classList.toggle("off", !amis);
+  $("loaiHint").textContent = amis ? (loai==="bo" ? "Bộ giải pháp: giá đã gồm hóa đơn GTGT và xử lý hóa đơn đầu vào kèm theo." : "PMKT lẻ: chỉ phần mềm kế toán.") : "Mẫu SME_ENT dùng bảng giá MISA SME, không chia loại gói.";
+}
+$("loaiBox").onclick = e => { const b=e.target.closest("button[data-l]"); if(!b) return; loai=b.dataset.l; lsSet("nktrinh_bg_loai",loai); renderLoai(); renderProd(); render(); };
 function renderCols(){
   const sel = colsOf(mau);
   $("colBox").innerHTML = TPL[mau].cols.map(y=>`<label class="chk"><input type="checkbox" value="${y}" ${sel.includes(y)?"checked":""}> ${y} năm</label>`).join("");
@@ -365,11 +389,13 @@ const st = {};   // st[mau][ti] = {pkg, pct:{y}, gift:{y}, pct2:{y}}
 const S = (k,ti) => ((st[k]=st[k]||{})[ti] = st[k][ti] || {pkg:TPL[k].tables[ti].pkg, pct:{}, gift:{}, pct2:{}});
 const kindOf = (k,ti) => SME_MODS[TPL[k].tables[ti].pkg] ? "sme" : "amis";
 const pprice = id => prices.__pkg[id] || 0;
+let loai = lsGet("nktrinh_bg_loai")==="le" ? "le" : (lsGet("nktrinh_bg_loai")==="bo" ? "bo" : "le");
+const eff = id => (loai==="bo" && PKG_ADD[id]!=null) ? "B"+id : id;
 const parsePct = v => { const x=parseFloat(String(v).replace(",",".")); return Number.isFinite(x)?Math.min(100,Math.max(0,x)):0; };
 const pctTxt = x => (Math.round(x*100)/100).toString().replace(".",",");
 function calc(k, ti){
   const T=TPL[k], tb=T.tables[ti], pr=prices[k][ti], s=S(k,ti);
-  const defP = pprice(tb.pkg), P = pprice(s.pkg);
+  const defP = pprice(tb.pkg), P = pprice(eff(s.pkg));
   return tb.rows.map((r,j)=>{
     const o=Object.assign({},r,{tag:pr[j].tag});
     if(r.k==="ng") o.v=T.cols.map(y=>P*y);
@@ -377,7 +403,7 @@ function calc(k, ti){
       const map = r.k==="total"?s.pct:s.pct2;
       o.v=T.cols.map((y,c)=>{ const ng=P*y, ratio = defP ? pr[j].v[c]/(defP*y) : 1;
         if(map[y]!=null) return Math.round(ng*(1-map[y]/100));
-        return s.pkg===tb.pkg ? pr[j].v[c] : Math.round(ng*ratio/250)*250; });
+        return eff(s.pkg)===tb.pkg ? pr[j].v[c] : Math.round(ng*ratio/250)*250; });
       o.pctDef=T.cols.map((y,c)=> defP ? (1-pr[j].v[c]/(defP*y))*100 : 0);
       if(r.k==="total"){ o.g=T.cols.map((y,c)=>{ const n = s.gift[y]!=null ? s.gift[y] : num((pr[j].g||[])[c]); return n?`+ Tặng ${n} tháng`:""; });
         o.giftDef=T.cols.map((y,c)=>num((pr[j].g||[])[c])); }
@@ -391,10 +417,10 @@ function renderProd(){
     const s=S(mau,ti), rows=calc(mau,ti), tot=rows.find(r=>r.k==="total"), dec=rows.find(r=>r.k==="dec");
     const list=PKGS[kindOf(mau,ti)];
     return `<div class="prod" data-ti="${ti}"><h3>${esc(T.tables.length>1?(ti?"Bảng II":"Bảng I"):"Gói phần mềm")}</h3>
-     <div class="pk">${list.map(p=>`<button type="button" data-pkg="${p.id}" aria-pressed="${p.id===s.pkg}"><b>${esc(p.name)}</b><span>${fmt(pprice(p.id))} đ/năm</span></button>`).join("")}</div>
+     <div class="pk">${list.map(p=>`<button type="button" data-pkg="${p.id}" aria-pressed="${p.id===s.pkg}"><b>${esc(p.name)}</b><span>${fmt(pprice(eff(p.id)))} đ/năm</span></button>`).join("")}</div>
      <table class="ptab"><thead><tr><th>Thời hạn</th><th>% giảm</th><th>Tặng (tháng)</th><th style="text-align:right">Thanh toán</th></tr></thead><tbody>
      ${y.map(yy=>{ const c=T.cols.indexOf(yy);
-       return `<tr><td class="y">${yy} năm<span class="sub">${fmt(pprice(s.pkg)*yy)}</span></td>
+       return `<tr><td class="y">${yy} năm<span class="sub">${fmt(pprice(eff(s.pkg))*yy)}</span></td>
        <td><input data-f="pct" data-y="${yy}" inputmode="decimal" value="${pctTxt(s.pct[yy]!=null?s.pct[yy]:tot.pctDef[c])}" aria-label="% giảm gói ${yy} năm"></td>
        <td><input data-f="gift" data-y="${yy}" inputmode="numeric" value="${s.gift[yy]!=null?s.gift[yy]:tot.giftDef[c]||0}" aria-label="Tặng thêm tháng gói ${yy} năm"></td>
        <td class="out" id="o_${ti}_${yy}">${fmt(tot.v[c])}</td></tr>`; }).join("")}
@@ -432,8 +458,8 @@ function tableHtml(k, ti){
     const tag = r.tag ? `<br><span class="tag ${r.k==="dec"?"green":"red"}">${esc(r.tag)}</span>` : "";
     return `<tr class="${r.k}"><td class="c">${stt}</td><td><span class="lbl">${esc(r.lbl)}</span>${r.k==="ng"||r.k==="py"?"":tag}</td>${y.map((_,c)=>`<td class="n">${cell(r,c,yrs,rows)}</td>`).join("")}</tr>`;
   }).join("");
-  const secT = /Gói /.test(tb.sec||"") ? tb.sec.replace(/Gói .*/,"Gói "+pkgName(S(k,ti).pkg)) : tb.sec;
-  return `${secT?`<div class="sec">${esc(secT)}</div>`:""}<div class="desc">${pkgDesc(S(k,ti).pkg)}</div>
+  const secT = /Gói /.test(tb.sec||"") ? tb.sec.replace(/Gói .*/,(loai==="bo"&&PKG_ADD[S(k,ti).pkg]!=null?"Bộ giải pháp – Gói ":"Gói ")+pkgName(S(k,ti).pkg)) : tb.sec;
+  return `${secT?`<div class="sec">${esc(secT)}</div>`:""}<div class="desc">${pkgDesc(eff(S(k,ti).pkg))}</div>
   <table><thead><tr><th style="width:${w[0]}">STT</th><th style="width:${w[1]}">Diễn giải</th>${y.map(x=>`<th>${x} Năm</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
 }
 function addonHtml(){
@@ -559,8 +585,8 @@ let canEdit=true, db=null, pDoc=null;
 $("pSel").innerHTML = ORDER.map(k=>`<option value="${k}">${TPL[k].name} – ${TPL[k].sub}</option>`).join("");
 function renderEdit(){
   const k=$("pSel").value, T=TPL[k], ro=canEdit?"":"readonly";
-  const pk=PKGS.amis.concat(PKGS.sme);
-  const head=`<div class="ptbl"><h3>Giá gói (đ/năm, 3 người dùng)</h3><div class="scroll"><table class="pt" style="min-width:520px"><thead><tr>${pk.map(p=>`<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody><tr>${pk.map(p=>`<td><input data-a="pkg" data-id="${p.id}" inputmode="numeric" value="${fmt(pprice(p.id))}" ${ro}></td>`).join("")}</tr></tbody></table></div></div>`;
+  const pk=ALLPK();
+  const head=`<div class="ptbl"><h3>Giá gói (đ/năm, 3 người dùng)</h3><div class="scroll"><table class="pt" style="min-width:900px"><thead><tr>${pk.map(p=>`<th>${p.id[0]==="B"?"Bộ GP ":p.id[0]==="S"?"SME ":"PMKT lẻ "}${esc(p.name)}</th>`).join("")}</tr></thead><tbody><tr>${pk.map(p=>`<td><input data-a="pkg" data-id="${p.id}" inputmode="numeric" value="${fmt(pprice(p.id))}" ${ro}></td>`).join("")}</tr></tbody></table></div></div>`;
   $("pEdit").innerHTML = head + T.tables.map((tb,i)=>{
     const P=pprice(tb.pkg);
     return `<div class="ptbl"><h3>${esc(TPL[k].name)} · ${esc(tb.sec||"Bảng giá")} · gói mặc định ${esc(pkgName(tb.pkg))}</h3><div class="scroll"><table class="pt"><thead><tr><th style="width:150px">Dòng</th><th style="width:190px">Nhãn ngày / chương trình</th>${T.cols.map(y=>`<th>${y} năm</th>`).join("")}</tr></thead><tbody>
@@ -575,7 +601,7 @@ function renderEdit(){
 $("pSel").onchange = renderEdit;
 $("pEdit").addEventListener("change", e=>{
   const t=e.target; if(!t.dataset.a) return;
-  if(t.dataset.a==="pkg"){ prices.__pkg[t.dataset.id]=num(t.value); $("pMsg").textContent="Chưa lưu"; renderEdit(); renderProd(); render(); return; }
+  if(t.dataset.a==="pkg"){ prices.__pkg[t.dataset.id]=num(t.value); $("pMsg").textContent="Chưa lưu"; renderEdit(); renderLoai(); renderProd(); render(); return; }
   const k=$("pSel").value, p=prices[k][+t.dataset.i][+t.dataset.j];
   if(t.dataset.a==="tag") p.tag=t.value; else if(t.dataset.a==="v") p.v[+t.dataset.c]=num(t.value); else p.g[+t.dataset.c]=t.value;
   $("pMsg").textContent="Chưa lưu"; renderEdit(); renderProd(); render();
@@ -609,7 +635,7 @@ $("pExport").onclick=exportQ;
 $("tQ").onclick=()=>{ $("vQ").classList.remove("hidden"); $("vP").classList.add("hidden"); $("tQ").classList.add("on"); $("tP").classList.remove("on"); render(); };
 $("tP").onclick=()=>{ $("vP").classList.remove("hidden"); $("vQ").classList.add("hidden"); $("tP").classList.add("on"); $("tQ").classList.remove("on"); renderEdit(); };
 
-renderCols(); renderProd(); setMode(); render();
+renderLoai(); renderCols(); renderProd(); setMode(); render();
 document.fonts && document.fonts.ready.then(render);
 
 if(STANDALONE){ $("pMode").textContent="Bản online: giá theo lần cập nhật gần nhất. Sửa ở đây chỉ lưu trên máy này."; }
