@@ -35,7 +35,7 @@
   const badge = document.createElement('div'); badge.className = 'noel-badge' + (hidden ? ' hide' : ''); badge.title = 'Bấm để ẩn';
   badge.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3 5h-2l4 6h-2.5l5 7H8.5l5-7H11l4-6h-2z" fill="#2fbf5b" stroke="#fff" stroke-width="1"/><rect x="14" y="21" width="4" height="5" rx="1" fill="#8b5a2b"/><circle cx="16" cy="3.5" r="2" fill="#ffd23b"/><circle cx="13" cy="12" r="1.2" fill="#ff3b3b"/><circle cx="19" cy="16" r="1.2" fill="#3bb5ff"/><circle cx="12" cy="19" r="1.2" fill="#ffd23b"/></svg><span>Giáng sinh an lành – PKD02</span>';
   badge.addEventListener('click', () => { badge.classList.add('hide'); try { sessionStorage.setItem('noelBadge', '0'); } catch (e) {} });
-  document.body.appendChild(badge);
+  // 24/12/2026: anh Hải bỏ nút lời chúc vì chiếm chỗ trên điện thoại
 
 
   // cảnh Noel: cây thông, người tuyết, quà, ông già Noel cưỡi xe tuần lộc bay ngang
