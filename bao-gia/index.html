@@ -259,10 +259,10 @@ dialog.chot::backdrop{background:rgba(4,40,48,.55)}
   <section class="card" id="pv" aria-label="Xem trước">
     <div class="head">
       <h2 id="pvTitle">Xem trước báo giá</h2>
-      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt zoombtn" id="zoom" type="button" aria-pressed="false">Phóng to</button><button class="btn" id="dlOne" type="button" disabled>Tải PDF</button><button class="btn alt" id="dlWord" type="button" disabled>Tải Word</button><button class="btn alt" id="toDrive" type="button" disabled hidden>Lưu lên Drive</button></span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt zoombtn" id="zoom" type="button" aria-pressed="false">Phóng to</button><button class="btn" id="dlOne" type="button" disabled>Tải PDF</button><button class="btn alt" id="dlWord" type="button" disabled>Tải Word</button><button class="btn alt" id="toSheet" type="button" disabled title="Tạo file Google Sheet và lấy link">Google Sheet</button><button class="btn alt" id="toDrive" type="button" disabled hidden>Lưu lên Drive</button></span>
     </div>
     <div id="status">Nhập tên công ty để xem bản báo giá.</div>
-    <div id="driveBox" class="drivebox" hidden><b>Link Google Drive</b><div class="dlink"><input id="driveLink" type="text" readonly aria-label="Link Google Drive"><button class="btn" id="copyLink" type="button">Copy</button></div><a id="openLink" href="#" target="_blank" rel="noopener">Mở file trên Drive</a><span class="hint" id="driveNote"></span></div>
+    <div id="driveBox" class="drivebox" hidden><b id="driveTitle">Link Google Drive</b><div class="dlink"><input id="driveLink" type="text" readonly aria-label="Link Google Drive"><button class="btn" id="copyLink" type="button">Copy</button></div><a id="openLink" href="#" target="_blank" rel="noopener">Mở file trên Drive</a><span class="hint" id="driveNote"></span></div>
     <div id="pages"></div>
   </section>
 </main>
@@ -278,6 +278,7 @@ dialog.chot::backdrop{background:rgba(4,40,48,.55)}
 <script src="../chung/du-lieu-amis.js"></script>
 <script src="../chung/tinh-gia-amis.js"></script>
 <script src="../chung/chot-phuong-an.js"></script>
+<script src="../chung/xuat-sheet.js"></script>
 <script>
 {
 const D=window.QUOTE_DATA;
@@ -376,7 +377,7 @@ let tok=0;
 const isMobile=()=>matchMedia('(max-width: 960px)').matches;
 async function preview(force){
   const my=++tok;const r=st.rows[st.cur];const pages=$('#pages');
-  $('#dlOne').disabled=!r||!anySel();$('#dlWord').disabled=!r||!anySel();$('#toDrive').disabled=!r||!anySel();
+  $('#dlOne').disabled=!r||!anySel();$('#dlWord').disabled=!r||!anySel();$('#toSheet').disabled=!r||!anySel();$('#toDrive').disabled=!r||!anySel();
   if(!r){$('#pvTitle').textContent='Xem trước báo giá';$('#status').textContent='Nhập tên công ty để xem bản báo giá.';pages.innerHTML='';return}
   $('#pvTitle').textContent=r.name;
   if(!anySel()){$('#status').textContent='Chưa chọn gói sản phẩm nào.';pages.innerHTML='';return}
@@ -424,7 +425,7 @@ const findKey=(o,k,d=0)=>{if(!o||typeof o!=='object'||d>5)return undefined;if(ty
 const toB64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
 async function toDrive(i){
   const r=st.rows[i];if(!r||!mcp)return;if(!anySel()){toast('Chưa chọn gói sản phẩm nào.');return}
-  const box=$('#driveBox');box.hidden=false;$('#driveLink').value='';$('#openLink').hidden=true;$('#driveNote').textContent='Đang tạo PDF và tải lên Google Drive…';
+  const box=$('#driveBox');box.hidden=false;$('#driveTitle').textContent='Link Google Drive';$('#openLink').textContent='Mở file trên Drive';$('#driveLink').value='';$('#openLink').hidden=true;$('#driveNote').textContent='Đang tạo PDF và tải lên Google Drive…';
   $('#pv').scrollIntoView({block:'start'});
   try{
     const bytes=await build(r);
@@ -437,6 +438,25 @@ async function toDrive(i){
     if(!/^https:\/\//.test(link))link='https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';
     $('#driveLink').value=link;const a=$('#openLink');a.href=link;a.hidden=false;toast('Đã lưu lên Google Drive');
   }catch(e){const c=e&&e.code;$('#driveNote').textContent=c==='server_not_connected'||c==='not_granted'?'Bạn chưa kết nối Google Drive với Claude, hoặc chưa cho phép trang dùng Drive. Vào Cài đặt > Kết nối của Claude để kết nối Google Drive rồi thử lại.':'Không lưu được lên Drive: '+((e&&e.message)||'lỗi không rõ')}
+}
+let sheetBusy=false;
+async function toSheet(i){
+  const r=st.rows[i];if(!r||sheetBusy)return;if(!anySel()){toast('Chưa chọn gói sản phẩm nào.');return}
+  const btn=$('#toSheet'),box=$('#driveBox'),note=$('#driveNote'),a=$('#openLink');
+  sheetBusy=true;btn.disabled=true;btn.textContent='Đang tạo Sheet…';
+  box.hidden=false;$('#driveTitle').textContent='Link Google Sheet';a.textContent='Mở Google Sheet';$('#driveLink').value='';a.hidden=true;
+  note.textContent='Đang tạo Google Sheet, mất khoảng 10–20 giây…';box.scrollIntoView({block:'nearest'});
+  try{
+    const m=await window.buildQuote(window.PDFLib,window.fontkit,await assets(),D,Object.assign({},opts(r),{output:'model',theme:'goc'}));
+    const spec=window.quoteSheetSpec(m);spec.title=fileName(r).replace(/\.pdf$/i,'');
+    const res=await fetch(window.XUAT_SHEET_URL,{method:'POST',body:JSON.stringify({ma:'PKD02',hanhDong:'xuatSheet',sheet:spec,nguoiTao:(st.contact&&st.contact.name)||''})});
+    const j=await res.json();
+    if(!j.ok||!j.url)throw new Error(j.loi==='Thiếu tên hoặc nội dung'?'CU':(j.loi||'Không tạo được Sheet'));
+    $('#driveLink').value=j.url;a.href=j.url;a.hidden=false;
+    note.textContent='Ai có link đều xem được. Muốn sửa thì mở link, chọn Tệp > Tạo bản sao.';toast('Đã tạo Google Sheet');
+  }catch(e){const msg=(e&&e.message)||'';
+    note.textContent=!navigator.onLine?'Máy đang mất mạng, kết nối lại rồi bấm lại.':msg==='CU'?'Google Sheet của anh Hải chưa cập nhật chức năng xuất Sheet. Báo anh Hải nhé.':/fetch|network|load|JSON|token/i.test(msg)?'Chưa kết nối được tới Google (lỗi phía Google). Thử lại sau ít phút hoặc tải PDF/Word.':'Không tạo được Sheet: '+msg}
+  sheetBusy=false;btn.textContent='Google Sheet';btn.disabled=!st.rows[st.cur]||!anySel();
 }
 let tm=null;const later=()=>{clearTimeout(tm);tm=setTimeout(preview,250)};
 let tn=null;
@@ -463,6 +483,7 @@ $('#rows').addEventListener('change',e=>{const t=e.target;if(t.matches('input[da
 $('#dlOne').addEventListener('click',()=>downloadOne(st.cur));
 $('#dlWord').addEventListener('click',()=>downloadWord(st.cur));
 $('#toDrive').addEventListener('click',()=>toDrive(st.cur));
+$('#toSheet').addEventListener('click',()=>toSheet(st.cur));
 $('#copyLink').addEventListener('click',async()=>{const v=$('#driveLink').value;if(!v)return;try{await navigator.clipboard.writeText(v);toast('Đã copy link')}catch(e){$('#driveLink').select();toast('Hãy nhấn giữ để copy link')}});
 $('#mbDl').addEventListener('click',()=>downloadOne(st.cur));
 $('#mbView').addEventListener('click',()=>{preview(true);$('#pv').scrollIntoView({block:'start'})});
